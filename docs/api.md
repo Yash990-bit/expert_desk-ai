@@ -28,3 +28,12 @@ Base URL: `/api/v1`
 - `PATCH /api/v1/cases/{case_id}` (`200 OK`) — Update permitted fields (`title`, `description`, `vehicle_registration_number`, `claimant_name`, `accident_date`; `assigned_to` restricted to `ADMIN` / `SENIOR_REVIEWER`).
 - `PATCH /api/v1/cases/{case_id}/status` (`200 OK`) — Controlled status transition via state machine (`400` on invalid transition).
 - `DELETE /api/v1/cases/{case_id}` (`204 No Content`) — Soft-delete case (`is_deleted = true`), restricted to `ADMIN`.
+
+## Phase 3 — Document Intelligence (Implemented)
+- `POST /api/v1/cases/{case_id}/documents` (`201 Created`) — Upload and validate a PDF (`<= 20 MB`), store with UUID key, and queue Docling processing.
+- `GET /api/v1/cases/{case_id}/documents` (`200 OK`) — Paginated list of documents for an authorized case.
+- `GET /api/v1/documents/{document_id}` (`200 OK`) — Retrieve document metadata and extracted text.
+- `GET /api/v1/documents/{document_id}/status` (`200 OK`) — Retrieve current processing status and error details.
+- `GET /api/v1/documents/{document_id}/extraction` (`200 OK`) — Retrieve classification, structured extraction, tables, and source provenance.
+- `POST /api/v1/documents/{document_id}/retry` (`202 Accepted`) — Re-queue document processing.
+- `GET /api/v1/documents/{document_id}/download` (`200 OK`) — Download the original uploaded PDF (authorized users only).

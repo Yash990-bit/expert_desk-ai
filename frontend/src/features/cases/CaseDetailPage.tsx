@@ -11,6 +11,7 @@ import {
 } from "../../services/casesApi";
 import type { CaseStatus } from "../../types/case";
 import { useAuth } from "../auth/AuthContext";
+import { CaseDocumentsSection } from "../documents/CaseDocumentsSection";
 
 const NEXT_STATUS_OPTIONS: Record<CaseStatus, CaseStatus[]> = {
   CREATED: ["DOCUMENTS_PENDING"],
@@ -337,6 +338,8 @@ export function CaseDetailPage() {
           )}
         </div>
       </div>
+
+      <CaseDocumentsSection caseId={claimCase.id} canModify={Boolean(canModify)} />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { CaseDetailPage } from "./features/cases/CaseDetailPage";
 import { CasesListPage } from "./features/cases/CasesListPage";
 import { CreateCasePage } from "./features/cases/CreateCasePage";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
+import { DocumentDetailPage } from "./features/documents/DocumentDetailPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,6 +35,7 @@ export function App() {
                 <Route path="/cases" element={<CasesListPage />} />
                 <Route path="/cases/new" element={<CreateCasePage />} />
                 <Route path="/cases/:caseId" element={<CaseDetailPage />} />
+                <Route path="/documents/:documentId" element={<DocumentDetailPage />} />
               </Route>
             </Route>
 

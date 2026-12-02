@@ -41,7 +41,15 @@ class Settings(BaseSettings):
     OLLAMA_TIMEOUT_SECONDS: int = 60
 
     STORAGE_ROOT: str = "./storage/documents"
+    DOCUMENT_STORAGE_DIR: str = "./storage/documents"
     MAX_UPLOAD_SIZE_MB: int = 20
+
+    @property
+    def storage_dir_path(self) -> Path:
+        """Resolve configured document storage directory relative to project root."""
+        raw = self.DOCUMENT_STORAGE_DIR or self.STORAGE_ROOT
+        p = Path(raw)
+        return p if p.is_absolute() else (ROOT_DIR / p).resolve()
 
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
 
