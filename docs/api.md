@@ -1,0 +1,30 @@
+# ExpertDesk AI — API Contracts
+
+Base URL: `/api/v1`
+
+## Phase 1 — Health Checks (Implemented)
+- `GET /health` — Liveness check (`200 OK`)
+- `GET /api/v1/health/ready` — Readiness check verifying PostgreSQL connectivity (`200 OK` / `503 Service Unavailable`)
+
+## Phase 2 — Authentication, Users & Case Management (Implemented)
+
+### Authentication (`/api/v1/auth`)
+- `POST /api/v1/auth/register` (`201 Created`) — Public employee registration. Always assigns `CLAIMS_PROCESSOR` role. Rejects duplicate emails (`409`) and weak passwords (`422`).
+- `POST /api/v1/auth/login` (`200 OK`) — Validates email/password and active status; returns `{ access_token, token_type: "bearer", expires_in, user }`.
+- `GET /api/v1/auth/me` (`200 OK`) — Returns authenticated user profile (never includes `password_hash`).
+- `POST /api/v1/auth/logout` (`200 OK`) — Stateless JWT logout acknowledgement; client discards in-memory token.
+
+### User Management (`/api/v1/users`)
+- `GET /api/v1/users` (`200 OK`) — List users (`ADMIN` only).
+- `GET /api/v1/users/assignable` (`200 OK`) — List active users for case assignment (`ADMIN`, `SENIOR_REVIEWER`).
+- `POST /api/v1/users` (`201 Created`) — Provision a user with an explicit role (`ADMIN` only).
+- `PATCH /api/v1/users/{user_id}` (`200 OK`) — Update user name, role, or `is_active` (`ADMIN` only).
+
+### Case Management (`/api/v1/cases`)
+- `GET /api/v1/cases/dashboard` (`200 OK`) — Total accessible cases, counts by status, and 5 most recent cases.
+- `POST /api/v1/cases` (`201 Created`) — Create a `MOTOR_INSURANCE` claim case; auto-generates unique `case_number` and sets `created_by` from JWT.
+- `GET /api/v1/cases` (`200 OK`) — Paginated listing (`page`, `page_size`, `search`, `status`, `claim_type`, `sort_order`), scoped by role & ownership.
+- `GET /api/v1/cases/{case_id}` (`200 OK`) — Retrieve authorized case details (`404` if missing or unauthorized).
+- `PATCH /api/v1/cases/{case_id}` (`200 OK`) — Update permitted fields (`title`, `description`, `vehicle_registration_number`, `claimant_name`, `accident_date`; `assigned_to` restricted to `ADMIN` / `SENIOR_REVIEWER`).
+- `PATCH /api/v1/cases/{case_id}/status` (`200 OK`) — Controlled status transition via state machine (`400` on invalid transition).
+- `DELETE /api/v1/cases/{case_id}` (`204 No Content`) — Soft-delete case (`is_deleted = true`), restricted to `ADMIN`.

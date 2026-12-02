@@ -1,0 +1,33 @@
+# Environments & Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Local Storage & Data (never commit uploaded documents or DBs)
+storage/
+*.db
+*.sqlite
+*.sqlite3
+
+# OS & IDE
+.DS_Store
+.vscode/
+.idea/
