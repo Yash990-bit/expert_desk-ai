@@ -13,6 +13,7 @@ ExpertDesk AI helps insurance claim-processing employees analyze claim documents
 - **Phase 3 (Document Intelligence):** Complete
 - **Phase 4 (Policy Retrieval Engine):** Complete
 - **Phase 5 (Verification & Rules Engine):** Complete
+- **Phase 6 (LangGraph Agentic Workflow):** Complete
 
 ## Tech Stack
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Axios (`pnpm`)

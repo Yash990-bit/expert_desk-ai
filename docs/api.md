@@ -51,3 +51,13 @@ Base URL: `/api/v1`
 - `GET /api/v1/cases/{case_id}/verification` (`200 OK`) — Retrieve the latest verification run and historical run list.
 - `GET /api/v1/cases/{case_id}/verification/rules` (`200 OK`) — List all registered verification rules and their metadata.
 - `GET /api/v1/cases/{case_id}/verification/{run_id}` (`200 OK`) — Retrieve a specific historical verification run for an authorized case.
+
+## Phase 6 — LangGraph Agentic Workflow (Implemented)
+- `POST /api/v1/cases/{case_id}/workflow/run` (`201 Created`) — Execute the stateful LangGraph claim workflow.
+- `GET /api/v1/cases/{case_id}/workflow` (`200 OK`) — List workflow execution history for an authorized case.
+- `GET /api/v1/cases/{case_id}/workflow/{workflow_id}` (`200 OK`) — Retrieve workflow details, status, and review records.
+- `GET /api/v1/cases/{case_id}/workflow/{workflow_id}/events` (`200 OK`) — Retrieve ordered workflow audit events.
+- `GET /api/v1/cases/{case_id}/workflow/{workflow_id}/report` (`200 OK`) — Retrieve the grounded workflow report.
+- `POST /api/v1/cases/{case_id}/workflow/{workflow_id}/review` (`201 Created`) — Submit human review (`SENIOR_REVIEWER` / `ADMIN` only).
+- `POST /api/v1/cases/{case_id}/workflow/{workflow_id}/resume` (`200 OK`) — Resume reviewed workflow (`SENIOR_REVIEWER` / `ADMIN` only).
+- `POST /api/v1/cases/{case_id}/workflow/{workflow_id}/cancel` (`200 OK`) — Cancel a non-terminal workflow.

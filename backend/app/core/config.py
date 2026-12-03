@@ -61,6 +61,11 @@ class Settings(BaseSettings):
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "qwen2.5:3b-instruct"
     OLLAMA_TIMEOUT_SECONDS: int = 60
+    OLLAMA_ENABLED: bool = True
+
+    LANGGRAPH_CHECKPOINT_ENABLED: bool = True
+    WORKFLOW_MAX_RETRIES: int = 2
+    WORKFLOW_TIMEOUT_SECONDS: int = 120
 
     STORAGE_ROOT: str = "./storage/documents"
     DOCUMENT_STORAGE_DIR: str = "./storage/documents"

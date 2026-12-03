@@ -17,6 +17,7 @@ from app.api.routes.health import router as health_router
 from app.api.routes.retrieval import router as retrieval_router
 from app.api.routes.users import router as users_router
 from app.api.routes.verification import router as verification_router
+from app.api.routes.workflows import router as workflows_router
 from app.core.config import get_settings
 
 
@@ -49,6 +50,7 @@ def create_app() -> FastAPI:
     application.include_router(documents_router, prefix=settings.API_V1_PREFIX)
     application.include_router(retrieval_router, prefix=settings.API_V1_PREFIX)
     application.include_router(verification_router, prefix=settings.API_V1_PREFIX)
+    application.include_router(workflows_router, prefix=settings.API_V1_PREFIX)
 
     return application
 

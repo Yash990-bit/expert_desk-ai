@@ -1,0 +1,368 @@
+"""Phase 6 tests: LangGraph orchestration, routing, Phase 3-5 integration, human review, Ollama fallback & security."""
+
+import uuid
+from datetime import date, datetime, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+from app.core.security import hash_password
+from app.models.case import Case, CaseStatus, ClaimType
+from app.models.document import Document, DocumentProcessingStatus, DocumentType
+from app.models.user import User, UserRole
+from app.repositories import case_repository, document_repository, user_repository
+from app.workflows import report_generator
+from app.workflows.graph import build_claim_workflow_graph
+
+
+def _fld(name: str, val: object, page: int = 1) -> dict:
+    return {
+        "field_name": name,
+        "value": val,
+        "raw_value": str(val) if val is not None else None,
+        "validation_status": "VALID" if val is not None else "MISSING",
+        "source": {"page_number": page, "element_id": "wf-1", "text": f"{name}: {val}"},
+    }
+
+
+def _create_user_and_headers(
+    client: TestClient, db_session: Session, email: str, role: UserRole
+) -> tuple[User, dict[str, str]]:
+    user = user_repository.create(
+        db_session,
+        User(
+            full_name=f"User {role.value}",
+            email=email,
+            password_hash=hash_password("StrongPassword123"),
+            role=role,
+            is_active=True,
+        ),
+    )
+    token = client.post(
+        "/api/v1/auth/login",
+        json={"email": email, "password": "StrongPassword123"},
+    ).json()["access_token"]
+    return user, {"Authorization": f"Bearer {token}"}
+
+
+def _seed_consistent_case(
+    db_session: Session, owner: User, *, conflict: bool = False
+) -> Case:
+    case = case_repository.create(
+        db_session,
+        Case(
+            case_number=case_repository.generate_unique_case_number(db_session),
+            title="Workflow Claim Case",
+            claim_type=ClaimType.MOTOR_INSURANCE,
+            vehicle_registration_number="DL01AB1234",
+            claimant_name="Rohan Sharma",
+            accident_date=date(2026, 6, 15),
+            status=CaseStatus.DOCUMENTS_PENDING,
+            created_by=owner.id,
+        ),
+    )
+    for fname, dtype, flds in (
+        (
+            "policy.pdf",
+            DocumentType.MOTOR_INSURANCE_POLICY,
+            [
+                _fld("policy_number", "POL-100"),
+                _fld("policyholder_name", "Rohan Sharma"),
+                _fld("vehicle_registration_number", "DL01AB1234"),
+                _fld("policy_start_date", "2026-01-01"),
+                _fld("policy_end_date", "2026-12-31"),
+            ],
+        ),
+        (
+            "claim.pdf",
+            DocumentType.CLAIM_FORM,
+            [
+                _fld("policy_number", "POL-999" if conflict else "POL-100"),
+                _fld("claimant_name", "Rohan Sharma"),
+                _fld("vehicle_registration_number", "DL01AB1234"),
+                _fld("accident_date", "2026-06-15"),
+                _fld("claimed_amount", "20000"),
+            ],
+        ),
+        (
+            "invoice.pdf",
+            DocumentType.REPAIR_INVOICE,
+            [
+                _fld("vehicle_registration_number", "DL01AB1234"),
+                _fld("total_invoice_amount", "20000"),
+            ],
+        ),
+    ):
+        document_repository.create(
+            db_session,
+            Document(
+                case_id=case.id,
+                uploaded_by=owner.id,
+                original_filename=fname,
+                storage_key=f"{uuid.uuid4()}.pdf",
+                mime_type="application/pdf",
+                file_extension=".pdf",
+                file_size_bytes=512,
+                sha256_hash=uuid.uuid4().hex * 2,
+                document_type=dtype,
+                processing_status=DocumentProcessingStatus.COMPLETED,
+                page_count=1,
+                extracted_text="synthetic",
+                structured_content={"extraction": {"fields": flds}},
+                processed_at=datetime.now(timezone.utc),
+            ),
+        )
+    return case
+
+
+def test_graph_compiles_cleanly() -> None:
+    compiled = build_claim_workflow_graph().compile()
+    assert compiled is not None
+
+
+def test_workflow_all_pass_completes_with_deterministic_fallback(
+    client: TestClient, db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(report_generator, "_call_ollama_summary", lambda prompt: None)
+    owner, h_owner = _create_user_and_headers(
+        client, db_session, "wf_pass@example.com", UserRole.CLAIMS_PROCESSOR
+    )
+    case = _seed_consistent_case(db_session, owner, conflict=False)
+
+    r_run = client.post(f"/api/v1/cases/{case.id}/workflow/run", headers=h_owner)
+    assert r_run.status_code == 201
+    wf = r_run.json()
+    assert wf["status"] == "COMPLETED"
+    assert wf["document_readiness"] == "READY"
+    assert wf["final_outcome"] == "PASS"
+    assert wf["requires_human_review"] is False
+    assert wf["verification_run_id"] is not None
+
+    # Events & Report persisted
+    r_events = client.get(
+        f"/api/v1/cases/{case.id}/workflow/{wf['id']}/events", headers=h_owner
+    )
+    assert r_events.status_code == 200
+    node_names = [ev["node_name"] for ev in r_events.json()]
+    assert "validate_case_access" in node_names
+    assert "run_deterministic_verification" in node_names
+    assert "persist_workflow_result" in node_names
+
+    r_report = client.get(
+        f"/api/v1/cases/{case.id}/workflow/{wf['id']}/report", headers=h_owner
+    )
+    assert r_report.status_code == 200
+    rep = r_report.json()
+    assert rep["generation_method"] == "DETERMINISTIC_TEMPLATE"
+    assert rep["report_content"]["overall_verification_status"] == "PASS"
+
+
+def test_workflow_blocked_when_no_documents(
+    client: TestClient, db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(report_generator, "_call_ollama_summary", lambda prompt: None)
+    owner, h_owner = _create_user_and_headers(
+        client, db_session, "wf_empty@example.com", UserRole.CLAIMS_PROCESSOR
+    )
+    case = case_repository.create(
+        db_session,
+        Case(
+            case_number=case_repository.generate_unique_case_number(db_session),
+            title="Empty Workflow Case",
+            claim_type=ClaimType.MOTOR_INSURANCE,
+            vehicle_registration_number="DL01AB1234",
+            claimant_name="Rohan Sharma",
+            accident_date=date(2026, 6, 15),
+            status=CaseStatus.CREATED,
+            created_by=owner.id,
+        ),
+    )
+
+    r_run = client.post(f"/api/v1/cases/{case.id}/workflow/run", headers=h_owner)
+    assert r_run.status_code == 201
+    wf = r_run.json()
+    assert wf["status"] == "BLOCKED"
+    assert wf["document_readiness"] == "BLOCKED"
+    assert wf["verification_run_id"] is None
+    assert wf["requires_human_review"] is True
+
+
+def test_workflow_human_review_resume_ollama_and_security(
+    client: TestClient, db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Simulate Ollama returning narrative text; verify it cannot alter PASS/NEEDS_REVIEW
+    monkeypatch.setattr(
+        report_generator,
+        "_call_ollama_summary",
+        lambda prompt: "Policy number conflict detected; human review required.",
+    )
+
+    owner, h_owner = _create_user_and_headers(
+        client, db_session, "wf_rev_owner@example.com", UserRole.CLAIMS_PROCESSOR
+    )
+    other, h_other = _create_user_and_headers(
+        client, db_session, "wf_rev_other@example.com", UserRole.CLAIMS_PROCESSOR
+    )
+    reviewer, h_reviewer = _create_user_and_headers(
+        client, db_session, "wf_senior@example.com", UserRole.SENIOR_REVIEWER
+    )
+
+    case = _seed_consistent_case(db_session, owner, conflict=True)
+    case.assigned_to = reviewer.id
+    db_session.commit()
+
+    r_run = client.post(f"/api/v1/cases/{case.id}/workflow/run", headers=h_owner)
+    assert r_run.status_code == 201
+    wf = r_run.json()
+    assert wf["status"] == "WAITING_FOR_REVIEW"
+    assert wf["final_outcome"] == "NEEDS_REVIEW"
+    assert wf["requires_human_review"] is True
+    ver_run_id = wf["verification_run_id"]
+
+    # Report used Ollama narrative while keeping deterministic NEEDS_REVIEW
+    rep = client.get(
+        f"/api/v1/cases/{case.id}/workflow/{wf['id']}/report", headers=h_owner
+    ).json()
+    assert rep["generation_method"] == "OLLAMA_QWEN_WITH_DETERMINISTIC_GROUNDING"
+    assert rep["report_content"]["overall_verification_status"] == "NEEDS_REVIEW"
+
+    # Claims processor cannot submit review or resume
+    assert (
+        client.post(
+            f"/api/v1/cases/{case.id}/workflow/{wf['id']}/review",
+            headers=h_owner,
+            json={"review_status": "REVIEW_COMPLETED", "review_notes": "Attempt"},
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(
+            f"/api/v1/cases/{case.id}/workflow/{wf['id']}/resume", headers=h_owner
+        ).status_code
+        == 403
+    )
+
+    # Unrelated user cannot access any workflow endpoint (404)
+    assert client.post(f"/api/v1/cases/{case.id}/workflow/run", headers=h_other).status_code == 404
+    assert client.get(f"/api/v1/cases/{case.id}/workflow", headers=h_other).status_code == 404
+    assert client.get(f"/api/v1/cases/{case.id}/workflow/{wf['id']}", headers=h_other).status_code == 404
+    assert client.get(f"/api/v1/cases/{case.id}/workflow/{wf['id']}/events", headers=h_other).status_code == 404
+    assert client.get(f"/api/v1/cases/{case.id}/workflow/{wf['id']}/report", headers=h_other).status_code == 404
+    assert (
+        client.post(
+            f"/api/v1/cases/{case.id}/workflow/{wf['id']}/review",
+            headers=h_other,
+            json={"review_status": "REVIEW_COMPLETED", "review_notes": "Cross-user"},
+        ).status_code
+        in (403, 404)
+    )
+    assert client.post(f"/api/v1/cases/{case.id}/workflow/{wf['id']}/resume", headers=h_other).status_code in (403, 404)
+    assert client.post(f"/api/v1/cases/{case.id}/workflow/{wf['id']}/cancel", headers=h_other).status_code == 404
+
+    # Senior reviewer submits review and resumes
+    r_rev = client.post(
+        f"/api/v1/cases/{case.id}/workflow/{wf['id']}/review",
+        headers=h_reviewer,
+        json={
+            "review_status": "ADDITIONAL_INFORMATION_REQUIRED",
+            "review_notes": "Requested corrected policy schedule from claimant.",
+        },
+    )
+    assert r_rev.status_code == 201
+
+    r_res = client.post(
+        f"/api/v1/cases/{case.id}/workflow/{wf['id']}/resume", headers=h_reviewer
+    )
+    assert r_res.status_code == 200
+    resumed = r_res.json()
+    assert resumed["status"] == "COMPLETED"
+    assert resumed["final_outcome"] == "ADDITIONAL_INFORMATION_REQUIRED"
+    # Same verification_run_id preserved (no duplicate run)
+    assert resumed["verification_run_id"] == ver_run_id
+
+    # Original Phase 5 verification result remains NEEDS_REVIEW
+    ver_detail = client.get(
+        f"/api/v1/cases/{case.id}/verification/{ver_run_id}", headers=h_owner
+    ).json()
+    assert ver_detail["overall_status"] == "NEEDS_REVIEW"
+
+    # Cannot cancel already COMPLETED workflow
+    assert (
+        client.post(
+            f"/api/v1/cases/{case.id}/workflow/{wf['id']}/cancel", headers=h_owner
+        ).status_code
+        == 400
+    )
+
+
+def test_workflow_cancel_waiting_run(
+    client: TestClient, db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(report_generator, "_call_ollama_summary", lambda prompt: None)
+    owner, h_owner = _create_user_and_headers(
+        client, db_session, "wf_cancel@example.com", UserRole.CLAIMS_PROCESSOR
+    )
+    case = _seed_consistent_case(db_session, owner, conflict=True)
+    wf = client.post(f"/api/v1/cases/{case.id}/workflow/run", headers=h_owner).json()
+    assert wf["status"] == "WAITING_FOR_REVIEW"
+
+    r_cancel = client.post(
+        f"/api/v1/cases/{case.id}/workflow/{wf['id']}/cancel", headers=h_owner
+    )
+    assert r_cancel.status_code == 200
+    assert r_cancel.json()["status"] == "CANCELLED"
+
+
+def test_restart_recovery_resumes_from_postgres_without_rerunning_retrieval_or_verification(
+    client: TestClient, db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(report_generator, "_call_ollama_summary", lambda prompt: None)
+    owner, h_owner = _create_user_and_headers(
+        client, db_session, "wf_restart@example.com", UserRole.CLAIMS_PROCESSOR
+    )
+    reviewer, h_reviewer = _create_user_and_headers(
+        client, db_session, "wf_restart_rev@example.com", UserRole.SENIOR_REVIEWER
+    )
+    case = _seed_consistent_case(db_session, owner, conflict=True)
+    case.assigned_to = reviewer.id
+    db_session.commit()
+
+    wf = client.post(f"/api/v1/cases/{case.id}/workflow/run", headers=h_owner).json()
+    assert wf["status"] == "WAITING_FOR_REVIEW"
+    assert wf["state_snapshot"] is not None
+    assert wf["state_snapshot"]["verification_run_id"] == wf["verification_run_id"]
+
+    # Simulate complete process restart: wipe compiled graph + MemorySaver
+    from app.services.retrieval import hybrid_retrieval
+    from app.services.verification import engine as verification_engine
+    from app.workflows.graph import get_compiled_workflow
+
+    get_compiled_workflow.cache_clear()
+
+    # Ensure retrieval and Phase 5 verification are NOT re-executed on review/resume
+    monkeypatch.setattr(
+        hybrid_retrieval,
+        "retrieve_evidence",
+        lambda *a, **kw: (_ for _ in ()).throw(AssertionError("Retrieval must not rerun on resume")),
+    )
+    monkeypatch.setattr(
+        verification_engine,
+        "run_case_verification",
+        lambda *a, **kw: (_ for _ in ()).throw(AssertionError("Verification must not rerun on resume")),
+    )
+
+    assert (
+        client.post(
+            f"/api/v1/cases/{case.id}/workflow/{wf['id']}/review",
+            headers=h_reviewer,
+            json={"review_status": "REVIEW_COMPLETED", "review_notes": "Resumed after restart."},
+        ).status_code
+        == 201
+    )
+    r_res = client.post(
+        f"/api/v1/cases/{case.id}/workflow/{wf['id']}/resume", headers=h_reviewer
+    )
+    assert r_res.status_code == 200
+    assert r_res.json()["status"] == "COMPLETED"
+    assert r_res.json()["verification_run_id"] == wf["verification_run_id"]

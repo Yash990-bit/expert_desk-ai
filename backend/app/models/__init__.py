@@ -17,6 +17,14 @@ from app.models.verification import (
     VerificationRun,
     VerificationRunStatus,
 )
+from app.models.workflow import (
+    HumanReviewOutcome,
+    WorkflowEvent,
+    WorkflowReport,
+    WorkflowReview,
+    WorkflowRun,
+    WorkflowStatus,
+)
 
 __all__ = [
     "User",
@@ -35,4 +43,10 @@ __all__ = [
     "VerificationRunStatus",
     "VerificationRuleStatus",
     "RuleSeverity",
+    "WorkflowRun",
+    "WorkflowEvent",
+    "WorkflowReview",
+    "WorkflowReport",
+    "WorkflowStatus",
+    "HumanReviewOutcome",
 ]
