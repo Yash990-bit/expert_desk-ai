@@ -13,6 +13,7 @@ import type { CaseStatus } from "../../types/case";
 import { useAuth } from "../auth/AuthContext";
 import { CaseDocumentsSection } from "../documents/CaseDocumentsSection";
 import { CaseSearchSection } from "../retrieval/CaseSearchSection";
+import { CaseVerificationSection } from "../verification/CaseVerificationSection";
 
 const NEXT_STATUS_OPTIONS: Record<CaseStatus, CaseStatus[]> = {
   CREATED: ["DOCUMENTS_PENDING"],
@@ -341,6 +342,8 @@ export function CaseDetailPage() {
       </div>
 
       <CaseDocumentsSection caseId={claimCase.id} canModify={Boolean(canModify)} />
+
+      <CaseVerificationSection caseId={claimCase.id} />
 
       <CaseSearchSection caseId={claimCase.id} />
     </div>

@@ -9,6 +9,14 @@ from app.models.document import (
 )
 from app.models.document_chunk import DocumentChunk
 from app.models.user import User, UserRole
+from app.models.verification import (
+    RuleSeverity,
+    VerificationEvidence,
+    VerificationResult,
+    VerificationRuleStatus,
+    VerificationRun,
+    VerificationRunStatus,
+)
 
 __all__ = [
     "User",
@@ -21,4 +29,10 @@ __all__ = [
     "DocumentProcessingStatus",
     "DocumentType",
     "DocumentChunk",
+    "VerificationRun",
+    "VerificationResult",
+    "VerificationEvidence",
+    "VerificationRunStatus",
+    "VerificationRuleStatus",
+    "RuleSeverity",
 ]

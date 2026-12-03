@@ -39,7 +39,7 @@ class LocalEmbeddingService:
                     settings.EMBEDDING_DEVICE,
                 )
                 model = SentenceTransformer(model_source, device=settings.EMBEDDING_DEVICE)
-                actual_dim = model.get_sentence_embedding_dimension()
+                actual_dim = model.get_embedding_dimension()
                 if actual_dim != settings.EMBEDDING_DIMENSION:
                     raise EmbeddingServiceError(
                         f"Configured EMBEDDING_DIMENSION ({settings.EMBEDDING_DIMENSION}) "

@@ -45,3 +45,9 @@ Base URL: `/api/v1`
 - `DELETE /api/v1/documents/{document_id}/index` (`200 OK`) — Remove Qdrant vectors, BM25 entries, and chunk records while preserving the source PDF.
 - `POST /api/v1/cases/{case_id}/search` (`200 OK`) — Case-scoped `dense`, `bm25`, or `hybrid` RRF search with optional cross-encoder reranking.
 - `POST /api/v1/documents/{document_id}/search` (`200 OK`) — Document-scoped `dense`, `bm25`, or `hybrid` RRF search.
+
+## Phase 5 — Verification & Business Rules Engine (Implemented)
+- `POST /api/v1/cases/{case_id}/verification/run` (`201 Created`) — Execute all 8 deterministic verification rules and persist the run, results, and evidence.
+- `GET /api/v1/cases/{case_id}/verification` (`200 OK`) — Retrieve the latest verification run and historical run list.
+- `GET /api/v1/cases/{case_id}/verification/rules` (`200 OK`) — List all registered verification rules and their metadata.
+- `GET /api/v1/cases/{case_id}/verification/{run_id}` (`200 OK`) — Retrieve a specific historical verification run for an authorized case.

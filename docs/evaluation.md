@@ -13,6 +13,9 @@ Executed via [retrieval_eval.py](file:///Users/yashraghubanshi/Desktop/expert_de
 | `hybrid+rerank` | `1.000` | `1.000` | `1.000` | `0.250` |
 
 *Limitation:* This is a small 4-document synthetic corpus; it validates end-to-end retrieval mechanics and exact-ID recall (`MRR` improved from `0.905` dense-only to `1.000` with BM25/hybrid), not production-scale retrieval quality.
+
+## Phase 5 Synthetic Verification Evaluation (Observed)
+Executed via [verification_eval.py](file:///Users/yashraghubanshi/Desktop/expert_desk-ai/ai_engine/evaluation/verification_eval.py) across 10 synthetic motor-claim scenarios (consistent claim, policy/registration/date mismatches, out-of-period incident, missing policy/invoice, failed processing, conflicting amounts, multi-field conflicts): **10 / 10 scenarios matched expected rule and overall outcomes**.
 1. **Field Extraction Accuracy:** Exact match & normalized match against ground-truth JSON per document type.
 2. **Retrieval Quality:**
    - Precision@K (K=3, 5)
