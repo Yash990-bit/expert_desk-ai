@@ -15,7 +15,7 @@ ExpertDesk AI helps insurance claim-processing employees analyze claim documents
 - **Phase 5 (Verification & Rules Engine):** Complete
 - **Phase 6 (LangGraph Agentic Workflow):** Complete
 - **Phase 7 (Complete Frontend Integration):** Complete
-- **Phase 8 (Evaluation, QA & Release Readiness):** Complete (see [PHASE_8.md](PHASE_8.md))
+- **Phase 8 (Evaluation, QA & Release Readiness):** Complete
 
 ## Tech Stack
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Axios (`pnpm`)
