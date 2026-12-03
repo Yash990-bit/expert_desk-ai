@@ -35,6 +35,16 @@ class DocumentProcessingStatus(str, enum.Enum):
     FAILED = "FAILED"
 
 
+class DocumentIndexingStatus(str, enum.Enum):
+    """Controlled lifecycle statuses for retrieval indexing."""
+
+    PENDING = "PENDING"
+    PROCESSING = "PROCESSING"
+    INDEXED = "INDEXED"
+    FAILED = "FAILED"
+    DELETING = "DELETING"
+
+
 class DocumentType(str, enum.Enum):
     """Supported insurance document classification categories."""
 
@@ -111,6 +121,18 @@ class Document(Base):
         JsonDictType, nullable=True
     )
     processing_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    indexing_status: Mapped[DocumentIndexingStatus] = mapped_column(
+        SAEnum(DocumentIndexingStatus, name="document_indexing_status"),
+        nullable=False,
+        default=DocumentIndexingStatus.PENDING,
+        index=True,
+    )
+    embedding_model: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    indexing_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    indexed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now, index=True

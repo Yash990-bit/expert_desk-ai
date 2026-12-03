@@ -11,6 +11,7 @@ ExpertDesk AI helps insurance claim-processing employees analyze claim documents
 - **Phase 1 (Project Foundation):** Complete
 - **Phase 2 (Authentication, RBAC & Case Management):** Complete
 - **Phase 3 (Document Intelligence):** Complete
+- **Phase 4 (Policy Retrieval Engine):** Complete
 
 ## Tech Stack
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Axios (`pnpm`)

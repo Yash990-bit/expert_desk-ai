@@ -8,6 +8,7 @@ import {
   retryDocumentProcessingApi,
   uploadCaseDocumentApi,
 } from "../../services/documentsApi";
+import { indexDocumentApi } from "../../services/retrievalApi";
 import type { DocumentProcessingStatus } from "../../types/document";
 
 const MAX_SIZE_BYTES = 20 * 1024 * 1024;
@@ -82,6 +83,18 @@ export function CaseDocumentsSection({
     mutationFn: (documentId: string) => retryDocumentProcessingApi(documentId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["case-documents", caseId] });
+    },
+  });
+
+  const indexMutation = useMutation({
+    mutationFn: (documentId: string) => indexDocumentApi(documentId),
+    onSuccess: async () => {
+      setUploadError(null);
+      setUploadSuccess("Document indexed for evidence search.");
+      await queryClient.invalidateQueries({ queryKey: ["case-documents", caseId] });
+    },
+    onError: (err) => {
+      setUploadError(extractApiError(err, "Indexing failed."));
     },
   });
 
@@ -251,6 +264,16 @@ export function CaseDocumentsSection({
                     >
                       Download
                     </button>
+                    {canModify && doc.processing_status === "COMPLETED" && (
+                      <button
+                        type="button"
+                        disabled={indexMutation.isPending}
+                        onClick={() => indexMutation.mutate(doc.id)}
+                        className="font-medium text-indigo-700 hover:underline disabled:opacity-50"
+                      >
+                        Index
+                      </button>
+                    )}
                     {canModify && doc.processing_status === "FAILED" && (
                       <button
                         type="button"

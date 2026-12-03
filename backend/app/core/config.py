@@ -34,7 +34,29 @@ class Settings(BaseSettings):
 
     QDRANT_HOST: str = "localhost"
     QDRANT_PORT: int = 6333
+    QDRANT_URL: str = "http://localhost:6333"
     QDRANT_COLLECTION: str = "policy_chunks"
+    QDRANT_COLLECTION_NAME: str = "expert_desk_document_chunks"
+
+    EMBEDDING_MODEL_NAME: str = "BAAI/bge-small-en-v1.5"
+    EMBEDDING_MODEL_PATH: str = ""
+    EMBEDDING_DEVICE: str = "cpu"
+    EMBEDDING_BATCH_SIZE: int = 32
+    EMBEDDING_DIMENSION: int = 384
+
+    RERANKER_MODEL_NAME: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    RERANKER_MODEL_PATH: str = ""
+    RERANKER_ENABLED: bool = True
+    RERANKER_FALLBACK_TO_RRF: bool = True
+
+    RETRIEVAL_CHUNK_SIZE: int = 700
+    RETRIEVAL_CHUNK_OVERLAP: int = 100
+    RETRIEVAL_MIN_CHUNK_TOKENS: int = 5
+    RETRIEVAL_MAX_CHUNK_TOKENS: int = 1000
+    RETRIEVAL_DENSE_TOP_K: int = 20
+    RETRIEVAL_BM25_TOP_K: int = 20
+    RETRIEVAL_RRF_K: int = 60
+    RETRIEVAL_FINAL_TOP_K: int = 5
 
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "qwen2.5:3b-instruct"

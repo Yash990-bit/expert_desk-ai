@@ -37,3 +37,11 @@ Base URL: `/api/v1`
 - `GET /api/v1/documents/{document_id}/extraction` (`200 OK`) — Retrieve classification, structured extraction, tables, and source provenance.
 - `POST /api/v1/documents/{document_id}/retry` (`202 Accepted`) — Re-queue document processing.
 - `GET /api/v1/documents/{document_id}/download` (`200 OK`) — Download the original uploaded PDF (authorized users only).
+
+## Phase 4 — Policy Retrieval Engine (Implemented)
+- `POST /api/v1/documents/{document_id}/index` (`200 OK`) — Chunk, embed, and index a completed Phase 3 document (idempotent).
+- `POST /api/v1/documents/{document_id}/reindex` (`200 OK`) — Rebuild chunks, Qdrant vectors, and BM25 entries for a document.
+- `GET /api/v1/documents/{document_id}/index-status` (`200 OK`) — Retrieve indexing status, chunk count, and embedding model.
+- `DELETE /api/v1/documents/{document_id}/index` (`200 OK`) — Remove Qdrant vectors, BM25 entries, and chunk records while preserving the source PDF.
+- `POST /api/v1/cases/{case_id}/search` (`200 OK`) — Case-scoped `dense`, `bm25`, or `hybrid` RRF search with optional cross-encoder reranking.
+- `POST /api/v1/documents/{document_id}/search` (`200 OK`) — Document-scoped `dense`, `bm25`, or `hybrid` RRF search.

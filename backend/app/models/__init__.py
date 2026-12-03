@@ -1,7 +1,13 @@
 """SQLAlchemy ORM models."""
 
 from app.models.case import Case, CaseStatus, ClaimType
-from app.models.document import Document, DocumentProcessingStatus, DocumentType
+from app.models.document import (
+    Document,
+    DocumentIndexingStatus,
+    DocumentProcessingStatus,
+    DocumentType,
+)
+from app.models.document_chunk import DocumentChunk
 from app.models.user import User, UserRole
 
 __all__ = [
@@ -11,6 +17,8 @@ __all__ = [
     "CaseStatus",
     "ClaimType",
     "Document",
+    "DocumentIndexingStatus",
     "DocumentProcessingStatus",
     "DocumentType",
+    "DocumentChunk",
 ]
