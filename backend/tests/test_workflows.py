@@ -224,7 +224,8 @@ def test_workflow_human_review_resume_ollama_and_security(
     rep = client.get(
         f"/api/v1/cases/{case.id}/workflow/{wf['id']}/report", headers=h_owner
     ).json()
-    assert rep["generation_method"] == "OLLAMA_QWEN_WITH_DETERMINISTIC_GROUNDING"
+    assert rep["generation_method"].startswith("OLLAMA_")
+    assert rep["generation_method"].endswith("_GROUNDED")
     assert rep["report_content"]["overall_verification_status"] == "NEEDS_REVIEW"
 
     # Claims processor cannot submit review or resume

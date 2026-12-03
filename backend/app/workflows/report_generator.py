@@ -1,6 +1,7 @@
 """Grounded report generator with optional local Ollama explanation and deterministic fallback."""
 
 import logging
+import re
 from typing import Any
 
 import httpx
@@ -129,8 +130,10 @@ def generate_grounded_report(state: WorkflowState) -> tuple[dict[str, Any], str,
 
     llm_text = _call_ollama_summary(prompt)
     warning_msg: str | None = None
+    settings = get_settings()
     if llm_text:
-        generation_method = "OLLAMA_QWEN_WITH_DETERMINISTIC_GROUNDING"
+        model_tag = re.sub(r"[^A-Za-z0-9]+", "_", settings.OLLAMA_MODEL).strip("_").upper()
+        generation_method = f"OLLAMA_{model_tag}_GROUNDED"[:64]
         narrative = llm_text
     else:
         generation_method = "DETERMINISTIC_TEMPLATE"
@@ -160,6 +163,7 @@ def generate_grounded_report(state: WorkflowState) -> tuple[dict[str, Any], str,
         "limitations": limitations,
         "narrative_summary": narrative,
         "report_generation_method": generation_method,
+        "llm_model": settings.OLLAMA_MODEL if llm_text else None,
     }
 
     return report, generation_method, warning_msg
