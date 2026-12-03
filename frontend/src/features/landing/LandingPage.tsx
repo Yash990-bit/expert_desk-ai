@@ -1,38 +1,37 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { Link, NavLink, useNavigate, useSearchParams } from "react-router-dom";
+import { getDashboardApi } from "../../services/casesApi";
+import { getLatestVerificationApi } from "../../services/verificationApi";
 import { AuthModal, type AuthModalMode } from "../auth/AuthModal";
 import { useAuth } from "../auth/AuthContext";
 
-const FEATURES = [
-  {
-    title: "Intelligent Document Processing",
-    description:
-      "Parses multi-page motor policies, claim forms, repair estimates, invoices, and police reports via Docling with field-level provenance.",
-  },
-  {
-    title: "Hybrid Evidence Retrieval",
-    description:
-      "Combines dense Qdrant vector search, BM25 lexical matching, Reciprocal Rank Fusion, and Cross-Encoder reranking with exact page citations.",
-  },
+export type PublicSection = "home" | "features" | "how-it-works";
+
+const SECONDARY_FEATURES = [
   {
     title: "Deterministic Claims Verification",
-    description:
+    detail:
       "Evaluates eight auditable Python rules covering policy validity, vehicle registration, incident dates, and invoice-to-claim consistency.",
+    meta: "NEEDS_REVIEW > FAIL > INSUFFICIENT_EVIDENCE > PASS",
   },
   {
     title: "Explainable AI Reports",
-    description:
+    detail:
       "Generates structured verification reports grounded strictly in persisted evidence, with local Ollama narrative support and deterministic fallback.",
+    meta: "Exportable JSON & Printable Audit View",
   },
   {
     title: "Human-in-the-Loop Review",
-    description:
+    detail:
       "Pauses LangGraph execution in PostgreSQL whenever review is required, letting authorized reviewers inspect evidence and resume without repeating checks.",
+    meta: "Preserves original verification_run_id",
   },
   {
     title: "Role-Based Access Control",
-    description:
+    detail:
       "Enforces backend authorization and cross-user case isolation across Claims Processors, Senior Reviewers, and Administrators.",
+    meta: "Argon2id + In-Memory JWT + RBAC",
   },
 ];
 
@@ -40,32 +39,38 @@ const WORKFLOW_STEPS = [
   {
     step: "01",
     title: "Upload claim documents",
-    detail: "Attach motor insurance policy schedules, claim forms, repair estimates, invoices, and police reports as PDFs.",
+    detail: "Attach motor policy schedules, claim forms, repair estimates, invoices, and police reports as PDFs.",
+    output: "Validated PDF stored & queued",
   },
   {
     step: "02",
     title: "Extract and structure document information",
-    detail: "Docling parses tables and text into validated schemas with source document and page-number provenance.",
+    detail: "Docling parses tables and text into Pydantic-validated schemas with source page provenance.",
+    output: "Structured fields + page refs",
   },
   {
     step: "03",
     title: "Retrieve relevant evidence",
-    detail: "Index chunks into Qdrant and BM25 to surface supporting clauses and exact identifiers.",
+    detail: "Index chunks into Qdrant and BM25 to surface supporting clauses and exact policy identifiers.",
+    output: "RRF-fused & reranked passages",
   },
   {
     step: "04",
     title: "Run deterministic verification",
-    detail: "Execute all eight rules with strict precedence (NEEDS_REVIEW > FAIL > INSUFFICIENT_EVIDENCE > PASS).",
+    detail: "Execute all eight Python rules across documents without LLM guesswork or silent overrides.",
+    output: "Persisted verification run",
   },
   {
     step: "05",
     title: "Request human review when necessary",
     detail: "Route conflicts or missing documentation to Senior Reviewers with full audit trails.",
+    output: "Signed reviewer decision",
   },
   {
     step: "06",
     title: "Generate a grounded report",
-    detail: "Produce a structured, exportable claim report linking every finding to its source evidence.",
+    detail: "Produce a structured claim report linking every finding to its exact source document and page.",
+    output: "Audit-ready final report",
   },
 ];
 
@@ -75,10 +80,16 @@ const STACK_ITEMS = [
   { name: "Qdrant + BM25", role: "Hybrid dense/lexical retrieval & RRF reranking" },
   { name: "Docling + Pydantic", role: "Structured PDF extraction & schema validation" },
   { name: "LangGraph + Ollama", role: "Stateful orchestration & local narrative fallback" },
-  { name: "React 19 + TypeScript", role: "Responsive claims workbench & report viewer" },
+  { name: "React 19 + TypeScript", role: "Warm ledger workbench & structured report UI" },
 ];
 
-export function LandingPage({ defaultAuthMode }: { defaultAuthMode?: AuthModalMode }) {
+export function LandingPage({
+  defaultAuthMode,
+  section = "home",
+}: {
+  defaultAuthMode?: AuthModalMode;
+  section?: PublicSection;
+}) {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -86,6 +97,22 @@ export function LandingPage({ defaultAuthMode }: { defaultAuthMode?: AuthModalMo
   const [modalOpen, setModalOpen] = useState(Boolean(defaultAuthMode));
   const [modalMode, setModalMode] = useState<AuthModalMode>(defaultAuthMode ?? "login");
   const [redirectTo, setRedirectTo] = useState("/dashboard");
+
+  const dashboardQuery = useQuery({
+    queryKey: ["landing", "live-dashboard"],
+    queryFn: getDashboardApi,
+    enabled: isAuthenticated && section === "home",
+  });
+
+  const latestCase = dashboardQuery.data?.recent_cases?.[0] ?? null;
+
+  const latestVerificationQuery = useQuery({
+    queryKey: ["landing", "live-verification", latestCase?.id],
+    queryFn: () => getLatestVerificationApi(latestCase!.id),
+    enabled: Boolean(isAuthenticated && section === "home" && latestCase?.id),
+  });
+
+  const liveRun = latestVerificationQuery.data?.latest_run ?? null;
 
   useEffect(() => {
     const authParam = searchParams.get("auth");
@@ -124,29 +151,45 @@ export function LandingPage({ defaultAuthMode }: { defaultAuthMode?: AuthModalMo
   };
 
   return (
-    <div id="top" className="min-h-screen bg-white text-slate-900">
+    <div id="top" className="min-h-screen bg-[#f7f4ee] text-[#1f1b16]">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
+      <header className="sticky top-0 z-40 border-b border-[#1f1b16]/10 bg-[#fdfbf7]/95 backdrop-blur-xs">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <a href="#top" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0b1f3a] text-xs font-semibold text-white">
+          <Link to="/" className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0f5c54] text-xs font-medium text-white">
               ED
             </span>
-            <span className="text-base font-semibold tracking-tight text-[#0b1f3a]">
+            <span className="text-[15px] font-medium tracking-tight text-[#1f1b16]">
               ExpertDesk AI
             </span>
-          </a>
+          </Link>
 
-          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
-            <a href="#top" className="hover:text-[#0b1f3a]">
+          <nav className="hidden items-center gap-7 text-sm font-medium md:flex">
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                isActive ? "text-[#0f5c54]" : "text-[#5e554a] hover:text-[#1f1b16]"
+              }
+            >
               Home
-            </a>
-            <a href="#features" className="hover:text-[#0b1f3a]">
+            </NavLink>
+            <NavLink
+              to="/features"
+              className={({ isActive }) =>
+                isActive ? "text-[#0f5c54]" : "text-[#5e554a] hover:text-[#1f1b16]"
+              }
+            >
               Features
-            </a>
-            <a href="#how-it-works" className="hover:text-[#0b1f3a]">
+            </NavLink>
+            <NavLink
+              to="/how-it-works"
+              className={({ isActive }) =>
+                isActive ? "text-[#0f5c54]" : "text-[#5e554a] hover:text-[#1f1b16]"
+              }
+            >
               How It Works
-            </a>
+            </NavLink>
           </nav>
 
           <div className="flex items-center gap-2.5">
@@ -154,7 +197,7 @@ export function LandingPage({ defaultAuthMode }: { defaultAuthMode?: AuthModalMo
               <button
                 type="button"
                 onClick={() => navigate("/dashboard")}
-                className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
+                className="h-9 rounded-lg bg-[#0f5c54] px-4 text-sm font-medium text-white hover:bg-[#0b4842]"
               >
                 Open Dashboard
               </button>
@@ -163,14 +206,14 @@ export function LandingPage({ defaultAuthMode }: { defaultAuthMode?: AuthModalMo
                 <button
                   type="button"
                   onClick={() => openAuthModal("login", "/dashboard")}
-                  className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                  className="h-9 rounded-lg px-3.5 text-sm font-medium text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
                 >
                   Sign In
                 </button>
                 <button
                   type="button"
                   onClick={() => openAuthModal("register", "/dashboard")}
-                  className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
+                  className="h-9 rounded-lg bg-[#0f5c54] px-4 text-sm font-medium text-white hover:bg-[#0b4842]"
                 >
                   Get Started
                 </button>
@@ -180,246 +223,460 @@ export function LandingPage({ defaultAuthMode }: { defaultAuthMode?: AuthModalMo
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="border-b border-slate-200 bg-slate-50/70">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
-          <div className="space-y-6 lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-800">
-              Motor Insurance Claims Decision Support
-            </div>
+      {/* HOME VIEW */}
+      {section === "home" && (
+        <>
+          <section className="border-b border-[#1f1b16]/10">
+            <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
+              <div className="space-y-6 lg:col-span-6">
+                <div className="inline-flex items-center gap-2 rounded-md border border-[#1f1b16]/10 bg-[#fdfbf7] px-3 py-1 text-xs font-medium text-[#0f5c54]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0f5c54]" />
+                  Motor Insurance Claims Decision Support
+                </div>
 
-            <h1 className="text-4xl font-semibold tracking-tight text-[#0b1f3a] sm:text-5xl">
-              Intelligent Claims. Verified Decisions.
-            </h1>
+                <h1 className="font-display text-4xl font-medium leading-[1.06] tracking-[-0.025em] text-[#1f1b16] sm:text-[52px]">
+                  Intelligent Claims. Verified Decisions.
+                </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              An AI-powered insurance claims intelligence platform that transforms documents into
-              traceable evidence, deterministic verification, and explainable review workflows.
-            </p>
+                <p className="max-w-xl text-base leading-relaxed text-[#5e554a]">
+                  An AI-powered insurance claims intelligence platform that transforms documents
+                  into traceable evidence, deterministic verification, and explainable review
+                  workflows.
+                </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => handleProtectedAction("/dashboard", "register")}
-                className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800"
-              >
-                Get Started
-              </button>
-              <a
-                href="#features"
-                className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
-              >
-                Explore Features
-              </a>
-            </div>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleProtectedAction("/dashboard", "register")}
+                    className="h-11 rounded-lg bg-[#0f5c54] px-5 text-sm font-medium text-white hover:bg-[#0b4842]"
+                  >
+                    Get Started
+                  </button>
+                  <Link
+                    to="/features"
+                    className="inline-flex h-11 items-center rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] px-5 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+                  >
+                    Explore Features
+                  </Link>
+                </div>
 
-            {/* Quick Protected Workspace Shortcuts */}
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-medium text-slate-600">
-              <span>Jump to workspace:</span>
-              <button
-                type="button"
-                onClick={() => handleProtectedAction("/cases/new", "login")}
-                className="text-blue-700 hover:underline"
-              >
-                New Case
-              </button>
-              <button
-                type="button"
-                onClick={() => handleProtectedAction("/cases", "login")}
-                className="text-blue-700 hover:underline"
-              >
-                Upload Documents
-              </button>
-              <button
-                type="button"
-                onClick={() => handleProtectedAction("/dashboard", "login")}
-                className="text-blue-700 hover:underline"
-              >
-                View Dashboard
-              </button>
-            </div>
-          </div>
+                <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-medium text-[#7b7266]">
+                  <span>Workspace actions:</span>
+                  <button
+                    type="button"
+                    onClick={() => handleProtectedAction("/cases/new", "login")}
+                    className="text-[#0f5c54] hover:underline"
+                  >
+                    New Case
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleProtectedAction("/cases", "login")}
+                    className="text-[#0f5c54] hover:underline"
+                  >
+                    Upload Documents
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleProtectedAction("/dashboard", "login")}
+                    className="text-[#0f5c54] hover:underline"
+                  >
+                    View Dashboard
+                  </button>
+                </div>
+              </div>
 
-          {/* Right Product Preview Card */}
-          <div className="lg:col-span-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <div>
-                  <div className="font-mono text-xs font-semibold text-blue-700">
-                    CLM-2026-0142 · KA01MN4455
+              {/* Tactile Desk Mat + Verification Ledger Preview (Live when authenticated, Sample when logged out) */}
+              <div className="lg:col-span-6">
+                <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#efe9df]/70 p-4 sm:p-5 space-y-3">
+                  {/* Pipeline Stage Indicator */}
+                  <div className="flex items-center justify-between px-1 font-mono text-[11px] text-[#5e554a]">
+                    <span className="font-medium text-[#0f5c54]">01 Ingest</span>
+                    <span aria-hidden="true">→</span>
+                    <span className="font-medium text-[#0f5c54]">02 Retrieve</span>
+                    <span aria-hidden="true">→</span>
+                    <span className="font-medium text-[#0f5c54]">03 Verify</span>
+                    <span aria-hidden="true">→</span>
+                    <span>04 Human Review</span>
                   </div>
-                  <div className="text-sm font-medium text-slate-900">
-                    Deterministic Verification &amp; Review Snapshot
+                  <div className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 shadow-[0_10px_28px_rgba(31,27,22,0.06)] space-y-4">
+                    {isAuthenticated ? (
+                      latestCase ? (
+                        <>
+                          <div className="flex items-center justify-between border-b border-[#1f1b16]/10 pb-4">
+                            <div>
+                              <div className="font-mono text-xs font-medium text-[#0f5c54] tabular-nums">
+                                {latestCase.case_number} · {latestCase.vehicle_registration_number}
+                              </div>
+                              <div className="mt-0.5 text-sm font-medium text-[#1f1b16]">
+                                {latestCase.title}
+                              </div>
+                            </div>
+                            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#1f1b16]/10 bg-[#f7f4ee] px-2.5 py-0.5 text-xs font-medium text-[#1f1b16]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#0f5c54]" />
+                              {liveRun?.overall_status?.replace(/_/g, " ") ??
+                                latestCase.status.replace(/_/g, " ")}
+                            </span>
+                          </div>
+
+                          <div className="space-y-2.5 text-xs">
+                            {liveRun && liveRun.results.length > 0 ? (
+                              liveRun.results.slice(0, 3).map((r) => (
+                                <div
+                                  key={r.id}
+                                  className="flex items-center justify-between rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5"
+                                >
+                                  <div>
+                                    <div className="font-medium text-[#1f1b16]">{r.rule_name}</div>
+                                    <div className="font-mono text-[11px] text-[#7b7266]">
+                                      {r.evidence_items[0]?.original_filename
+                                        ? `${r.evidence_items[0].original_filename}${
+                                            r.evidence_items[0].page_number != null
+                                              ? ` · Page ${r.evidence_items[0].page_number}`
+                                              : ""
+                                          }`
+                                        : r.rule_id}
+                                    </div>
+                                  </div>
+                                  <span
+                                    className={`font-mono font-medium ${
+                                      r.status === "PASS"
+                                        ? "text-emerald-700"
+                                        : r.status === "FAIL"
+                                          ? "text-red-700"
+                                          : "text-amber-700"
+                                    }`}
+                                  >
+                                    {r.status}
+                                  </span>
+                                </div>
+                              ))
+                            ) : (
+                              <div className="rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-3 text-xs text-[#5e554a]">
+                                No verification run recorded for this case yet. Open the case to
+                                upload PDFs and run claim analysis.
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-between border-t border-[#1f1b16]/10 pt-3 text-xs text-[#7b7266]">
+                            <span>Live data from your workspace</span>
+                            <Link
+                              to={`/cases/${latestCase.id}`}
+                              className="font-medium text-[#0f5c54] hover:underline"
+                            >
+                              Open Case &rarr;
+                            </Link>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="space-y-3 py-4 text-center">
+                          <div className="text-sm font-medium text-[#1f1b16]">
+                            {dashboardQuery.isLoading
+                              ? "Loading your latest claim..."
+                              : "No cases in your workspace yet"}
+                          </div>
+                          <p className="text-xs text-[#5e554a]">
+                            Create your first motor claim case to upload PDFs and run verification.
+                          </p>
+                          <Link
+                            to="/cases/new"
+                            className="inline-flex h-9 items-center rounded-lg bg-[#0f5c54] px-4 text-xs font-medium text-white hover:bg-[#0b4842]"
+                          >
+                            Create First Case
+                          </Link>
+                        </div>
+                      )
+                    ) : (
+                      <>
+                        <div className="flex items-center justify-between border-b border-[#1f1b16]/10 pb-4">
+                          <div>
+                            <div className="font-mono text-xs font-medium text-[#0f5c54] tabular-nums">
+                              CLM-2026-0142 · KA01MN4455
+                            </div>
+                            <div className="mt-0.5 text-sm font-medium text-[#1f1b16]">
+                              Sample Verification &amp; Review Snapshot
+                            </div>
+                          </div>
+                          <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-900">
+                            <span className="h-1.5 w-1.5 rounded-full bg-amber-600" />
+                            Waiting for Review
+                          </span>
+                        </div>
+
+                        <div className="space-y-2.5 text-xs">
+                          <div className="flex items-center justify-between rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5">
+                            <div>
+                              <div className="font-medium text-[#1f1b16]">
+                                Policy Coverage Validity
+                              </div>
+                              <div className="font-mono text-[11px] text-[#7b7266]">
+                                motor_policy.pdf · Page 2
+                              </div>
+                            </div>
+                            <span className="font-mono font-medium text-emerald-700">PASS</span>
+                          </div>
+
+                          <div className="flex items-center justify-between rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5">
+                            <div>
+                              <div className="font-medium text-[#1f1b16]">
+                                Vehicle Registration Consistency
+                              </div>
+                              <div className="font-mono text-[11px] text-[#7b7266]">
+                                claim_form.pdf · Page 1
+                              </div>
+                            </div>
+                            <span className="font-mono font-medium text-emerald-700">PASS</span>
+                          </div>
+
+                          <div className="flex items-center justify-between rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5">
+                            <div>
+                              <div className="font-medium text-[#1f1b16]">
+                                Claim Amount vs Repair Invoice
+                              </div>
+                              <div className="font-mono text-[11px] text-[#7b7266]">
+                                repair_invoice.pdf · Page 1
+                              </div>
+                            </div>
+                            <span className="font-mono font-medium text-amber-700">
+                              NEEDS_REVIEW
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between border-t border-[#1f1b16]/10 pt-3 text-xs text-[#7b7266]">
+                          <span>Sign in to inspect your real cases</span>
+                          <button
+                            type="button"
+                            onClick={() => handleProtectedAction("/cases/new", "login")}
+                            className="font-medium text-[#0f5c54] hover:underline"
+                          >
+                            Start a Claim &rarr;
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-600" />
-                  Waiting for Review
+              </div>
+            </div>
+          </section>
+
+          {/* Measured Guarantees + Supported Motor Documents Strip */}
+          <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-6 py-4">
+              <span className="text-xs font-medium text-[#5e554a]">
+                Supported claim packet inputs
+              </span>
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#1f1b16]">
+                {[
+                  "Motor Policy",
+                  "Claim Form",
+                  "Repair Estimate",
+                  "Repair Invoice",
+                  "Police Report",
+                ].map((doc) => (
+                  <span
+                    key={doc}
+                    className="rounded-md border border-[#1f1b16]/10 bg-[#f7f4ee] px-2.5 py-1"
+                  >
+                    {doc}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 divide-y divide-[#1f1b16]/10 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] md:grid-cols-3 md:divide-x md:divide-y-0">
+              <div className="p-6 space-y-1">
+                <div className="font-mono text-xs text-[#0f5c54] tabular-nums">01 · DETERMINISTIC</div>
+                <div className="text-base font-medium text-[#1f1b16]">Eight Verification Rules</div>
+                <p className="text-sm text-[#5e554a]">
+                  Consistent cross-document checks across policies, claim forms, estimates, and invoices.
+                </p>
+              </div>
+              <div className="p-6 space-y-1">
+                <div className="font-mono text-xs text-[#0f5c54] tabular-nums">02 · GROUNDED</div>
+                <div className="text-base font-medium text-[#1f1b16]">Hybrid RAG Citations</div>
+                <p className="text-sm text-[#5e554a]">
+                  Qdrant dense vectors fused with BM25 lexical matching link findings to exact pages.
+                </p>
+              </div>
+              <div className="p-6 space-y-1">
+                <div className="font-mono text-xs text-[#0f5c54] tabular-nums">03 · AUDITABLE</div>
+                <div className="text-base font-medium text-[#1f1b16]">Human Review Control</div>
+                <p className="text-sm text-[#5e554a]">
+                  LangGraph pauses in PostgreSQL for Senior Reviewer sign-off before finalizing reports.
+                </p>
+              </div>
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* FEATURES VIEW */}
+      {section === "features" && (
+        <section id="features" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20 space-y-10">
+          <div className="max-w-2xl space-y-2">
+            <div className="font-mono text-xs font-medium text-[#0f5c54]">PLATFORM CAPABILITIES</div>
+            <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-[#1f1b16] sm:text-4xl">
+              Built for auditable insurance operations
+            </h1>
+            <p className="text-sm leading-relaxed text-[#5e554a] sm:text-base">
+              Every capability in ExpertDesk AI is backed by persisted data, deterministic logic, and
+              role-based access control.
+            </p>
+          </div>
+
+          {/* 2 Spotlight Feature Cards */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-medium text-[#0f5c54]">PHASE 3 · DOCLING</span>
+                <span className="rounded-md bg-[#efe9df] px-2 py-0.5 font-mono text-[11px] text-[#5e554a]">
+                  5 Motor Claim Types
                 </span>
               </div>
-
-              <div className="space-y-2.5 text-xs">
-                <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-                  <div>
-                    <div className="font-medium text-slate-900">Policy Coverage Validity</div>
-                    <div className="font-mono text-[11px] text-slate-500">
-                      motor_policy.pdf · Page 2
-                    </div>
-                  </div>
-                  <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-mono font-semibold text-emerald-800">
-                    PASS
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-                  <div>
-                    <div className="font-medium text-slate-900">Vehicle Registration Consistency</div>
-                    <div className="font-mono text-[11px] text-slate-500">
-                      claim_form.pdf · Page 1
-                    </div>
-                  </div>
-                  <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-mono font-semibold text-emerald-800">
-                    PASS
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-                  <div>
-                    <div className="font-medium text-slate-900">Claim Amount vs Repair Invoice</div>
-                    <div className="font-mono text-[11px] text-slate-500">
-                      repair_invoice.pdf · Page 1
-                    </div>
-                  </div>
-                  <span className="rounded-md bg-amber-100 px-2 py-0.5 font-mono font-semibold text-amber-800">
-                    NEEDS_REVIEW
-                  </span>
-                </div>
+              <h2 className="font-display text-2xl font-medium text-[#1f1b16]">
+                Intelligent Document Processing
+              </h2>
+              <p className="text-sm leading-relaxed text-[#5e554a]">
+                Parses multi-page motor policies, claim forms, repair estimates, invoices, and police
+                reports into Pydantic-validated schemas with field-level page provenance.
+              </p>
+              <div className="rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5 font-mono text-xs text-[#5e554a]">
+                policy_number · vehicle_registration · policy_dates · total_invoice_amount
               </div>
+            </div>
 
-              <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
-                <span>AI never auto-approves or rejects claims</span>
-                <button
-                  type="button"
-                  onClick={() => handleProtectedAction("/cases/new", "login")}
-                  className="font-medium text-blue-700 hover:underline"
-                >
-                  Start a Claim &rarr;
-                </button>
+            <div className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-medium text-[#0f5c54]">
+                  PHASE 4 · QDRANT + BM25
+                </span>
+                <span className="rounded-md bg-[#efe9df] px-2 py-0.5 font-mono text-[11px] text-[#5e554a]">
+                  RRF + Cross-Encoder
+                </span>
+              </div>
+              <h2 className="font-display text-2xl font-medium text-[#1f1b16]">
+                Hybrid Evidence Retrieval
+              </h2>
+              <p className="text-sm leading-relaxed text-[#5e554a]">
+                Combines dense Qdrant vector search, BM25 lexical matching, Reciprocal Rank Fusion,
+                and Cross-Encoder reranking so both exact IDs and semantic clauses surface reliably.
+              </p>
+              <div className="rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5 font-mono text-xs text-[#5e554a] tabular-nums">
+                Recall@3 1.000 · MRR 1.000 · Provenance 1.000 (v1.0.0 synthetic benchmark)
               </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Features Section */}
-      <section id="features" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
-        <div className="max-w-2xl space-y-2">
-          <h2 className="text-2xl font-semibold tracking-tight text-[#0b1f3a] sm:text-3xl">
-            Built for auditable insurance operations
-          </h2>
-          <p className="text-sm text-slate-600 sm:text-base">
-            Every capability in ExpertDesk AI is backed by persisted data, deterministic logic, and
-            role-based access control.
-          </p>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feat) => (
-            <div
-              key={feat.title}
-              className="rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-blue-300"
-            >
-              <h3 className="text-base font-semibold text-[#0b1f3a]">{feat.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{feat.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* How It Works Section */}
-      <section id="how-it-works" className="border-y border-slate-200 bg-slate-50/70 py-16 lg:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-2xl space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight text-[#0b1f3a] sm:text-3xl">
-              How It Works
-            </h2>
-            <p className="text-sm text-slate-600 sm:text-base">
-              Six traceable stages from raw claim PDFs to human-reviewed verification reports.
-            </p>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {WORKFLOW_STEPS.map((item) => (
+          {/* 4 Core Ledger Capabilities */}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            {SECONDARY_FEATURES.map((feat) => (
               <div
-                key={item.step}
-                className="rounded-xl border border-slate-200 bg-white p-5 space-y-2"
+                key={feat.title}
+                className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2.5"
               >
-                <div className="font-mono text-xs font-semibold text-blue-700">
-                  Step {item.step}
-                </div>
-                <h3 className="text-base font-semibold text-[#0b1f3a]">{item.title}</h3>
-                <p className="text-sm text-slate-600">{item.detail}</p>
+                <h3 className="text-base font-medium text-[#1f1b16]">{feat.title}</h3>
+                <p className="text-sm leading-relaxed text-[#5e554a]">{feat.detail}</p>
+                <div className="pt-1 font-mono text-xs text-[#0f5c54]">{feat.meta}</div>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* Architecture & Security Highlights */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-          <div className="space-y-4">
-            <h2 className="text-2xl font-semibold tracking-tight text-[#0b1f3a]">
-              Product Architecture &amp; Technology
-            </h2>
-            <p className="text-sm leading-relaxed text-slate-600">
-              Designed with strict separation between document extraction, hybrid retrieval,
-              deterministic verification, and stateful orchestration.
-            </p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {STACK_ITEMS.map((item) => (
+      {/* HOW IT WORKS VIEW */}
+      {section === "how-it-works" && (
+        <>
+          <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20 space-y-10">
+            <div className="max-w-2xl space-y-2">
+              <div className="font-mono text-xs font-medium text-[#0f5c54]">CLAIM LIFECYCLE</div>
+              <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-[#1f1b16] sm:text-4xl">
+                How It Works
+              </h1>
+              <p className="text-sm leading-relaxed text-[#5e554a] sm:text-base">
+                Six traceable stages from raw claim PDFs to human-reviewed verification reports.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {WORKFLOW_STEPS.map((item) => (
                 <div
-                  key={item.name}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3"
+                  key={item.step}
+                  className="flex flex-col justify-between rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4"
                 >
-                  <div className="text-sm font-semibold text-[#0b1f3a]">{item.name}</div>
-                  <div className="mt-0.5 text-xs text-slate-600">{item.role}</div>
+                  <div className="space-y-2">
+                    <div className="font-mono text-xs font-medium text-[#0f5c54] tabular-nums">
+                      Step {item.step}
+                    </div>
+                    <h2 className="text-base font-medium text-[#1f1b16]">{item.title}</h2>
+                    <p className="text-sm leading-relaxed text-[#5e554a]">{item.detail}</p>
+                  </div>
+                  <div className="border-t border-[#1f1b16]/10 pt-3 font-mono text-[11px] text-[#7b7266]">
+                    Output: {item.output}
+                  </div>
                 </div>
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="rounded-2xl border border-slate-200 bg-[#0b1f3a] p-8 text-white space-y-5">
-            <h2 className="text-2xl font-semibold tracking-tight">
-              Security &amp; Reliability Highlights
-            </h2>
-            <ul className="space-y-3 text-sm text-slate-200">
-              <li>• In-memory JWT sessions with Argon2id password hashing and backend RBAC.</li>
-              <li>• Cross-user case, document, workflow, and report isolation enforced by API.</li>
-              <li>• Deterministic 8-rule authority prevents LLM hallucination in claim outcomes.</li>
-              <li>• PostgreSQL workflow snapshots preserve state across restarts and resumes.</li>
-              <li>• Reproducible Phase 8 evaluation suite with 50/50 passing backend tests.</li>
-            </ul>
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={() => handleProtectedAction("/dashboard", "login")}
-                className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#0b1f3a] hover:bg-slate-100"
-              >
-                Access Claims Workspace
-              </button>
+          <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:pb-20">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+              <div className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-7 space-y-4">
+                <h2 className="font-display text-2xl font-medium text-[#1f1b16]">
+                  Product Architecture &amp; Technology
+                </h2>
+                <p className="text-sm leading-relaxed text-[#5e554a]">
+                  Strict separation between document extraction, hybrid retrieval, deterministic
+                  verification, and stateful orchestration.
+                </p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {STACK_ITEMS.map((item) => (
+                    <div
+                      key={item.name}
+                      className="rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-4 py-3"
+                    >
+                      <div className="text-sm font-medium text-[#1f1b16]">{item.name}</div>
+                      <div className="mt-0.5 text-xs text-[#5e554a]">{item.role}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-[#0f5c54] p-8 text-white space-y-5">
+                <h2 className="font-display text-2xl font-medium">
+                  Security &amp; Reliability Highlights
+                </h2>
+                <ul className="space-y-3 text-sm text-white/90">
+                  <li>• In-memory JWT sessions with Argon2id password hashing and backend RBAC.</li>
+                  <li>• Cross-user case, document, workflow, and report isolation enforced by API.</li>
+                  <li>• Deterministic 8-rule authority prevents LLM hallucination in claim outcomes.</li>
+                  <li>• PostgreSQL workflow snapshots preserve state across restarts and resumes.</li>
+                  <li>• Reproducible Phase 8 evaluation suite with 50/50 passing backend tests.</li>
+                </ul>
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => handleProtectedAction("/dashboard", "login")}
+                    className="h-10 rounded-lg bg-[#fdfbf7] px-4 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+                  >
+                    Access Claims Workspace
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        </>
+      )}
 
       {/* Final CTA */}
-      <section className="border-t border-slate-200 bg-slate-50 py-14">
+      <section className="border-t border-[#1f1b16]/10 bg-[#fdfbf7] py-14">
         <div className="mx-auto flex max-w-4xl flex-col items-center px-4 text-center sm:px-6 space-y-5">
-          <h2 className="text-2xl font-semibold tracking-tight text-[#0b1f3a] sm:text-3xl">
+          <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-[#1f1b16] sm:text-3xl">
             Ready to review claims with verifiable evidence?
           </h2>
-          <p className="max-w-xl text-sm text-slate-600 sm:text-base">
+          <p className="max-w-xl text-sm text-[#5e554a] sm:text-base">
             Sign in or create an employee account to upload motor claim documents, run deterministic
             verification, and inspect grounded reports.
           </p>
@@ -427,14 +684,14 @@ export function LandingPage({ defaultAuthMode }: { defaultAuthMode?: AuthModalMo
             <button
               type="button"
               onClick={() => handleProtectedAction("/dashboard", "register")}
-              className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800"
+              className="h-10 rounded-lg bg-[#0f5c54] px-5 text-sm font-medium text-white hover:bg-[#0b4842]"
             >
               Get Started
             </button>
             <button
               type="button"
               onClick={() => handleProtectedAction("/cases/new", "login")}
-              className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              className="h-10 rounded-lg border border-[#1f1b16]/15 bg-[#f7f4ee] px-5 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
             >
               New Case
             </button>
@@ -443,8 +700,8 @@ export function LandingPage({ defaultAuthMode }: { defaultAuthMode?: AuthModalMo
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white py-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:px-6">
+      <footer className="border-t border-[#1f1b16]/10 bg-[#f7f4ee] py-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#7b7266] sm:px-6">
           <span>ExpertDesk AI — Explainable Motor Insurance Claims Decision Support</span>
           <span>Decision-support platform · Human review remains final authority</span>
         </div>

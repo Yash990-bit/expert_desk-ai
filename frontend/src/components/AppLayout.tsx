@@ -45,6 +45,15 @@ export function AppLayout() {
   const navItems = (
     <nav className="space-y-1">
       <NavLink
+        to="/"
+        end
+        className={navClass}
+        onClick={() => setMobileOpen(false)}
+      >
+        <NavIcon path="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+        <span>Home</span>
+      </NavLink>
+      <NavLink
         to="/dashboard"
         className={navClass}
         onClick={() => setMobileOpen(false)}
@@ -87,7 +96,7 @@ export function AppLayout() {
       {/* Desktop Warm Ledger Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-[#1f1b16]/10 lg:bg-[#fdfbf7] lg:p-5 print:hidden">
         <div className="space-y-8">
-          <Link to="/dashboard" className="flex items-center gap-3 px-2 py-1">
+          <Link to="/" className="flex items-center gap-3 px-2 py-1">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0f5c54] text-xs font-medium text-white">
               ED
             </span>
@@ -127,7 +136,7 @@ export function AppLayout() {
       {/* Mobile Header */}
       <header className="border-b border-[#1f1b16]/10 bg-[#fdfbf7] lg:hidden print:hidden">
         <div className="flex h-14 items-center justify-between px-4">
-          <Link to="/dashboard" className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0f5c54] text-xs font-medium text-white">
               ED
             </span>

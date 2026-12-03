@@ -163,13 +163,15 @@ export function CaseDetailPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-sm font-semibold text-slate-700">
+            <span className="font-mono text-sm font-medium text-[#0f5c54] tabular-nums">
               {claimCase.case_number}
             </span>
             <StatusBadge status={claimCase.status} />
           </div>
-          <h1 className="mt-1 text-xl font-semibold text-slate-900">{claimCase.title}</h1>
-          <p className="mt-1 text-xs text-slate-500">
+          <h1 className="font-display mt-1.5 text-2xl font-medium tracking-[-0.015em] text-[#1f1b16]">
+            {claimCase.title}
+          </h1>
+          <p className="mt-1 text-xs text-[#7b7266] tabular-nums">
             Created {new Date(claimCase.created_at).toLocaleString()}
             {claimCase.creator ? ` by ${claimCase.creator.full_name}` : ""}
           </p>
@@ -177,7 +179,7 @@ export function CaseDetailPage() {
 
         <Link
           to="/cases"
-          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] px-3.5 py-2 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
         >
           Back to Cases
         </Link>
@@ -198,9 +200,9 @@ export function CaseDetailPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <form
           onSubmit={handleSave}
-          className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2"
+          className="space-y-4 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 lg:col-span-2"
         >
-          <h2 className="text-sm font-semibold text-slate-900">Case Information</h2>
+          <h2 className="text-sm font-medium text-[#1f1b16]">Case Information</h2>
 
           <div>
             <label htmlFor="detailTitle" className="block text-sm font-medium text-slate-700">
@@ -298,8 +300,8 @@ export function CaseDetailPage() {
         </form>
 
         <div className="space-y-4">
-          <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-sm font-semibold text-slate-900">Workflow Status</h2>
+          <div className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5">
+            <h2 className="text-sm font-medium text-[#1f1b16]">Workflow Status</h2>
             <p className="mt-1 text-xs text-slate-500">
               Controlled status transitions enforced by the backend state machine.
             </p>
@@ -327,8 +329,8 @@ export function CaseDetailPage() {
             )}
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs text-xs text-slate-600 space-y-2">
-            <h2 className="text-sm font-semibold text-slate-900">Case Metadata</h2>
+          <div className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 text-xs text-[#5e554a] space-y-2">
+            <h2 className="text-sm font-medium text-[#1f1b16]">Case Metadata</h2>
             <p>
               <span className="font-medium text-slate-700">Case ID:</span>{" "}
               <span className="font-mono">{claimCase.id}</span>

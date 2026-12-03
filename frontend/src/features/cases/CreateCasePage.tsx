@@ -4,6 +4,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { extractApiError } from "../../services/api";
 import { createCaseApi } from "../../services/casesApi";
 
+const SUPPORTED_DOCUMENTS = [
+  "Motor Insurance Policy",
+  "Signed Claim Form",
+  "Garage Repair Estimate",
+  "Final Repair Invoice",
+  "Police / Incident Report",
+];
+
 export function CreateCasePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -20,7 +28,11 @@ export function CreateCasePage() {
     e.preventDefault();
     setError(null);
 
-    if (title.trim().length < 3 || claimantName.trim().length < 2 || vehicleReg.trim().length < 2) {
+    if (
+      title.trim().length < 3 ||
+      claimantName.trim().length < 2 ||
+      vehicleReg.trim().length < 2
+    ) {
       setError("Please fill in all required fields with valid values.");
       return;
     }
@@ -49,135 +61,179 @@ export function CreateCasePage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">Create Claim Case</h1>
-          <p className="text-sm text-slate-600">
-            Register a new motor insurance claim case.
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-[#1f1b16]">
+            Create Claim Case
+          </h1>
+          <p className="text-sm text-[#5e554a]">
+            Register a new motor insurance claim case to begin document intake and verification
           </p>
         </div>
-        <Link to="/cases" className="text-sm font-medium text-slate-600 hover:text-slate-900">
-          Cancel
+        <Link
+          to="/cases"
+          className="inline-flex h-9 items-center rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] px-3.5 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+        >
+          Back to Cases
         </Link>
       </div>
 
       {error && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
           {error}
         </div>
       )}
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-xs"
-      >
-        <div>
-          <label htmlFor="title" className="block text-sm font-medium text-slate-700">
-            Case Title *
-          </label>
-          <input
-            id="title"
-            type="text"
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Motor Claim - Rear Bumper Collision"
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
-          />
-        </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-5 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 lg:col-span-8"
+        >
+          <div className="border-b border-[#1f1b16]/10 pb-3">
+            <h2 className="text-sm font-medium text-[#1f1b16]">Claim Intake Details</h2>
+            <p className="mt-0.5 text-xs text-[#7b7266]">
+              These baseline fields are cross-checked against uploaded PDFs during verification.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="claimantName" className="block text-sm font-medium text-slate-700">
-              Claimant Name *
+            <label htmlFor="title" className="block text-sm font-medium text-[#1f1b16]">
+              Case Title *
             </label>
             <input
-              id="claimantName"
+              id="title"
               type="text"
               required
-              value={claimantName}
-              onChange={(e) => setClaimantName(e.target.value)}
-              placeholder="Rohan Sharma"
-              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Motor Claim - Rear Bumper Collision"
+              className="mt-1.5 block h-10 w-full rounded-lg border border-[#1f1b16]/15 bg-white px-3 text-sm text-[#1f1b16] placeholder:text-[#7b7266] focus:border-[#0f5c54] focus:outline-none"
             />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="claimantName" className="block text-sm font-medium text-[#1f1b16]">
+                Claimant Name *
+              </label>
+              <input
+                id="claimantName"
+                type="text"
+                required
+                value={claimantName}
+                onChange={(e) => setClaimantName(e.target.value)}
+                placeholder="Rohan Sharma"
+                className="mt-1.5 block h-10 w-full rounded-lg border border-[#1f1b16]/15 bg-white px-3 text-sm text-[#1f1b16] placeholder:text-[#7b7266] focus:border-[#0f5c54] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="vehicleReg" className="block text-sm font-medium text-[#1f1b16]">
+                Vehicle Registration Number *
+              </label>
+              <input
+                id="vehicleReg"
+                type="text"
+                required
+                value={vehicleReg}
+                onChange={(e) => setVehicleReg(e.target.value)}
+                placeholder="DL01AB1234"
+                className="mt-1.5 block h-10 w-full rounded-lg border border-[#1f1b16]/15 bg-white px-3 font-mono text-sm uppercase text-[#1f1b16] placeholder:text-[#7b7266] focus:border-[#0f5c54] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="claimType" className="block text-sm font-medium text-[#1f1b16]">
+                Claim Type
+              </label>
+              <input
+                id="claimType"
+                type="text"
+                disabled
+                value="MOTOR_INSURANCE"
+                className="mt-1.5 block h-10 w-full rounded-lg border border-[#1f1b16]/10 bg-[#efe9df]/60 px-3 font-mono text-xs text-[#5e554a]"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="accidentDate" className="block text-sm font-medium text-[#1f1b16]">
+                Accident Date *
+              </label>
+              <input
+                id="accidentDate"
+                type="date"
+                required
+                value={accidentDate}
+                onChange={(e) => setAccidentDate(e.target.value)}
+                className="mt-1.5 block h-10 w-full rounded-lg border border-[#1f1b16]/15 bg-white px-3 text-sm text-[#1f1b16] focus:border-[#0f5c54] focus:outline-none"
+              />
+            </div>
           </div>
 
           <div>
-            <label htmlFor="vehicleReg" className="block text-sm font-medium text-slate-700">
-              Vehicle Registration Number *
+            <label htmlFor="description" className="block text-sm font-medium text-[#1f1b16]">
+              Incident Description
             </label>
-            <input
-              id="vehicleReg"
-              type="text"
-              required
-              value={vehicleReg}
-              onChange={(e) => setVehicleReg(e.target.value)}
-              placeholder="DL01AB1234"
-              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-sm uppercase focus:border-slate-900 focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="claimType" className="block text-sm font-medium text-slate-700">
-              Claim Type
-            </label>
-            <input
-              id="claimType"
-              type="text"
-              disabled
-              value="MOTOR_INSURANCE"
-              className="mt-1 block w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600"
+            <textarea
+              id="description"
+              rows={4}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Briefly describe the reported accident, damage scope, and supporting context..."
+              className="mt-1.5 block w-full rounded-lg border border-[#1f1b16]/15 bg-white px-3 py-2.5 text-sm text-[#1f1b16] placeholder:text-[#7b7266] focus:border-[#0f5c54] focus:outline-none"
             />
           </div>
 
-          <div>
-            <label htmlFor="accidentDate" className="block text-sm font-medium text-slate-700">
-              Accident Date *
-            </label>
-            <input
-              id="accidentDate"
-              type="date"
-              required
-              value={accidentDate}
-              onChange={(e) => setAccidentDate(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
-            />
+          <div className="flex items-center justify-end gap-3 border-t border-[#1f1b16]/10 pt-4">
+            <Link
+              to="/cases"
+              className="inline-flex h-10 items-center rounded-lg border border-[#1f1b16]/15 bg-white px-4 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+            >
+              Cancel
+            </Link>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="h-10 rounded-lg bg-[#0f5c54] px-5 text-sm font-medium text-white hover:bg-[#0b4842] disabled:opacity-50"
+            >
+              {isSubmitting ? "Creating Case..." : "Create Claim Case"}
+            </button>
           </div>
-        </div>
+        </form>
 
-        <div>
-          <label htmlFor="description" className="block text-sm font-medium text-slate-700">
-            Description
-          </label>
-          <textarea
-            id="description"
-            rows={4}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Brief description of the incident..."
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
-          />
-        </div>
+        {/* Right Context Panel */}
+        <aside className="space-y-4 lg:col-span-4">
+          <div className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 space-y-3">
+            <h2 className="text-sm font-medium text-[#1f1b16]">Supported Claim Documents</h2>
+            <p className="text-xs text-[#5e554a]">
+              After creating the case, upload PDF documents for Docling parsing and indexing:
+            </p>
+            <ul className="space-y-2 text-xs text-[#1f1b16]">
+              {SUPPORTED_DOCUMENTS.map((doc) => (
+                <li
+                  key={doc}
+                  className="flex items-center gap-2.5 rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3 py-2"
+                >
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0f5c54]" />
+                  <span>{doc}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-        <div className="flex justify-end gap-3 pt-2">
-          <Link
-            to="/cases"
-            className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            Cancel
-          </Link>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-          >
-            {isSubmitting ? "Creating..." : "Create Case"}
-          </button>
-        </div>
-      </form>
+          <div className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 space-y-2.5">
+            <h2 className="text-sm font-medium text-[#1f1b16]">Verification Pipeline</h2>
+            <ol className="space-y-2 text-xs text-[#5e554a]">
+              <li>1. Docling extracts structured fields with page provenance.</li>
+              <li>2. Hybrid RAG (Qdrant + BM25) indexes evidence passages.</li>
+              <li>3. Eight deterministic rules evaluate consistency before human review.</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

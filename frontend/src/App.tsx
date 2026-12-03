@@ -27,7 +27,9 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<LandingPage />} />
+            <Route path="/" element={<LandingPage section="home" />} />
+            <Route path="/features" element={<LandingPage section="features" />} />
+            <Route path="/how-it-works" element={<LandingPage section="how-it-works" />} />
             <Route path="/login" element={<LandingPage defaultAuthMode="login" />} />
             <Route path="/register" element={<LandingPage defaultAuthMode="register" />} />
 
