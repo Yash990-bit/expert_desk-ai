@@ -3,14 +3,13 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/AppLayout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./features/auth/AuthContext";
-import { LoginPage } from "./features/auth/LoginPage";
-import { RegisterPage } from "./features/auth/RegisterPage";
 import { UsersAdminPage } from "./features/auth/UsersAdminPage";
 import { CaseDetailPage } from "./features/cases/CaseDetailPage";
 import { CasesListPage } from "./features/cases/CasesListPage";
 import { CreateCasePage } from "./features/cases/CreateCasePage";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { DocumentDetailPage } from "./features/documents/DocumentDetailPage";
+import { LandingPage } from "./features/landing/LandingPage";
 import { WorkflowReportPage } from "./features/reports/WorkflowReportPage";
 
 const queryClient = new QueryClient({
@@ -28,8 +27,9 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<LandingPage defaultAuthMode="login" />} />
+            <Route path="/register" element={<LandingPage defaultAuthMode="register" />} />
 
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
@@ -46,7 +46,7 @@ export function App() {
               </Route>
             </Route>
 
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
       </AuthProvider>

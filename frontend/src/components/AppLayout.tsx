@@ -32,7 +32,7 @@ export function AppLayout() {
 
   const handleLogout = async () => {
     await logout();
-    navigate("/login");
+    navigate("/", { replace: true });
   };
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
