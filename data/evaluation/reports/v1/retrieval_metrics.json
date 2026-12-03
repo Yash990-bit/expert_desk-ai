@@ -1,0 +1,55 @@
+{
+  "dataset_version": "v1.0.0",
+  "total_queries": 10,
+  "modes": {
+    "dense": {
+      "queries_with_ground_truth": 9,
+      "recall_at_1": 0.8333,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "precision_at_5": 0.3056,
+      "mrr": 0.9444,
+      "ndcg_at_5": 0.9659,
+      "evidence_coverage_at_5": 1.0,
+      "provenance_accuracy": 1.0
+    },
+    "bm25": {
+      "queries_with_ground_truth": 9,
+      "recall_at_1": 0.7778,
+      "recall_at_3": 0.9444,
+      "recall_at_5": 0.9444,
+      "recall_at_10": 0.9444,
+      "precision_at_5": 0.6019,
+      "mrr": 0.9444,
+      "ndcg_at_5": 0.916,
+      "evidence_coverage_at_5": 1.0,
+      "provenance_accuracy": 1.0
+    },
+    "hybrid": {
+      "queries_with_ground_truth": 9,
+      "recall_at_1": 0.8889,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "precision_at_5": 0.3056,
+      "mrr": 1.0,
+      "ndcg_at_5": 0.9911,
+      "evidence_coverage_at_5": 1.0,
+      "provenance_accuracy": 1.0
+    },
+    "hybrid+rerank": {
+      "queries_with_ground_truth": 9,
+      "recall_at_1": 0.8889,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "precision_at_5": 0.3056,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "evidence_coverage_at_5": 1.0,
+      "provenance_accuracy": 1.0
+    }
+  },
+  "failed_queries": []
+}

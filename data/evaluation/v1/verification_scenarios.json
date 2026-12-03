@@ -1,0 +1,20 @@
+{
+  "dataset_version": "v1.0.0",
+  "scenarios": [
+    {"id": "VER-01", "name": "Complete consistent claim", "expected_overall": "PASS", "expected_rules": {"POLICY_NUMBER_CONSISTENCY": "PASS", "POLICY_COVERAGE_VALIDITY": "PASS", "VEHICLE_REGISTRATION_CONSISTENCY": "PASS", "ACCIDENT_DATE_CONSISTENCY": "PASS", "CLAIM_AMOUNT_VS_REPAIR_INVOICE": "PASS", "REQUIRED_DOCUMENT_COMPLETENESS": "PASS", "DOCUMENT_PROCESSING_READINESS": "PASS", "CROSS_DOCUMENT_INFORMATION_CONSISTENCY": "PASS"}},
+    {"id": "VER-02", "name": "Missing policy document", "expected_overall": "INSUFFICIENT_EVIDENCE", "expected_rules": {"REQUIRED_DOCUMENT_COMPLETENESS": "INSUFFICIENT_EVIDENCE", "POLICY_COVERAGE_VALIDITY": "INSUFFICIENT_EVIDENCE"}},
+    {"id": "VER-03", "name": "Missing repair invoice and estimate", "expected_overall": "INSUFFICIENT_EVIDENCE", "expected_rules": {"CLAIM_AMOUNT_VS_REPAIR_INVOICE": "INSUFFICIENT_EVIDENCE"}},
+    {"id": "VER-04", "name": "Missing vehicle registration field", "expected_overall": "INSUFFICIENT_EVIDENCE", "expected_rules": {"VEHICLE_REGISTRATION_CONSISTENCY": "INSUFFICIENT_EVIDENCE"}},
+    {"id": "VER-05", "name": "Expired policy (accident after policy_end_date)", "expected_overall": "FAIL", "expected_rules": {"POLICY_COVERAGE_VALIDITY": "FAIL"}},
+    {"id": "VER-06", "name": "Accident date inconsistency across docs", "expected_overall": "NEEDS_REVIEW", "expected_rules": {"ACCIDENT_DATE_CONSISTENCY": "NEEDS_REVIEW", "CROSS_DOCUMENT_INFORMATION_CONSISTENCY": "NEEDS_REVIEW"}},
+    {"id": "VER-07", "name": "Policy number inconsistency", "expected_overall": "NEEDS_REVIEW", "expected_rules": {"POLICY_NUMBER_CONSISTENCY": "FAIL", "CROSS_DOCUMENT_INFORMATION_CONSISTENCY": "NEEDS_REVIEW"}},
+    {"id": "VER-08", "name": "Vehicle registration mismatch", "expected_overall": "NEEDS_REVIEW", "expected_rules": {"VEHICLE_REGISTRATION_CONSISTENCY": "FAIL", "CROSS_DOCUMENT_INFORMATION_CONSISTENCY": "NEEDS_REVIEW"}},
+    {"id": "VER-09", "name": "Claim amount exceeds invoice amount", "expected_overall": "NEEDS_REVIEW", "expected_rules": {"CLAIM_AMOUNT_VS_REPAIR_INVOICE": "NEEDS_REVIEW"}},
+    {"id": "VER-10", "name": "Conflicting claimant information", "expected_overall": "NEEDS_REVIEW", "expected_rules": {"CROSS_DOCUMENT_INFORMATION_CONSISTENCY": "NEEDS_REVIEW"}},
+    {"id": "VER-11", "name": "Document processing failure", "expected_overall": "NEEDS_REVIEW", "expected_rules": {"DOCUMENT_PROCESSING_READINESS": "NEEDS_REVIEW"}},
+    {"id": "VER-12", "name": "Empty / no documents uploaded", "expected_overall": "INSUFFICIENT_EVIDENCE", "expected_rules": {"DOCUMENT_PROCESSING_READINESS": "INSUFFICIENT_EVIDENCE", "REQUIRED_DOCUMENT_COMPLETENESS": "INSUFFICIENT_EVIDENCE"}},
+    {"id": "VER-13", "name": "Policy boundary: accident on exact policy_start_date", "expected_overall": "PASS", "expected_rules": {"POLICY_COVERAGE_VALIDITY": "PASS"}},
+    {"id": "VER-14", "name": "Policy boundary: accident on exact policy_end_date", "expected_overall": "PASS", "expected_rules": {"POLICY_COVERAGE_VALIDITY": "PASS"}},
+    {"id": "VER-15", "name": "Multiple policies with unequal dates", "expected_overall": "NEEDS_REVIEW", "expected_rules": {"POLICY_COVERAGE_VALIDITY": "NEEDS_REVIEW"}}
+  ]
+}

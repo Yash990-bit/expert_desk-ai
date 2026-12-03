@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import List
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -84,6 +85,27 @@ class Settings(BaseSettings):
     def cors_origins_list(self) -> List[str]:
         """Return parsed list of allowed CORS origins."""
         return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+
+    @model_validator(mode="after")
+    def validate_production_security(self) -> "Settings":
+        """Fail fast if insecure development defaults are used when APP_ENV=production."""
+        if self.APP_ENV.lower() == "production":
+            if (
+                not self.SECRET_KEY
+                or "change-me" in self.SECRET_KEY
+                or len(self.SECRET_KEY) < 32
+            ):
+                raise ValueError(
+                    "APP_ENV=production requires a strong SECRET_KEY (>=32 chars, not the dev default)."
+                )
+            if self.DEBUG:
+                raise ValueError("APP_ENV=production requires DEBUG=false.")
+            for origin in self.cors_origins_list:
+                if origin == "*" or origin.startswith("http://localhost") or origin.startswith("http://127.0.0.1"):
+                    raise ValueError(
+                        f"APP_ENV=production does not allow insecure CORS origin '{origin}'."
+                    )
+        return self
 
 
 @lru_cache

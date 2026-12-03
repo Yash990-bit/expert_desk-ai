@@ -1,0 +1,15 @@
+{
+  "dataset_version": "v1.0.0",
+  "queries": [
+    {"query_id": "RET-001", "category": "exact_keyword", "query": "POL-2026-7741", "expected_docs": ["motor_policy.pdf"], "expected_pages": [1]},
+    {"query_id": "RET-002", "category": "exact_keyword", "query": "INV-9082", "expected_docs": ["repair_invoice.pdf"], "expected_pages": [1]},
+    {"query_id": "RET-003", "category": "exact_keyword", "query": "FIR-2026-312", "expected_docs": ["police_report.pdf"], "expected_pages": [1]},
+    {"query_id": "RET-004", "category": "policy_interpretation", "query": "policy start date expiry date insured declared value", "expected_docs": ["motor_policy.pdf"], "expected_pages": [2]},
+    {"query_id": "RET-005", "category": "semantic", "query": "rear bumper repair cost and workshop", "expected_docs": ["repair_invoice.pdf"], "expected_pages": [1]},
+    {"query_id": "RET-006", "category": "date_consistency", "query": "accident date location MG Road Pune", "expected_docs": ["claim_form.pdf", "police_report.pdf"], "expected_pages": [1]},
+    {"query_id": "RET-007", "category": "paraphrased", "query": "who is the policyholder and vehicle plate number", "expected_docs": ["motor_policy.pdf"], "expected_pages": [1]},
+    {"query_id": "RET-008", "category": "amount_comparison", "query": "total invoice amount 34500", "expected_docs": ["repair_invoice.pdf"], "expected_pages": [1]},
+    {"query_id": "RET-009", "category": "multi_document", "query": "MH12XY4321", "expected_docs": ["motor_policy.pdf", "police_report.pdf"], "expected_pages": [1]},
+    {"query_id": "RET-010", "category": "no_evidence", "query": "flood tsunami earthquake marine hull", "expected_docs": [], "expected_pages": []}
+  ]
+}

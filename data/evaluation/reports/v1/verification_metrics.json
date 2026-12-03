@@ -1,0 +1,899 @@
+{
+  "dataset_version": "v1.0.0",
+  "scenarios_evaluated": 15,
+  "determinism_repeat_passed": true,
+  "overall_metrics": {
+    "total": 15,
+    "correct": 15,
+    "exact_agreement": 1.0,
+    "confusion_matrix": {
+      "PASS": {
+        "PASS": 3,
+        "FAIL": 0,
+        "NEEDS_REVIEW": 0,
+        "INSUFFICIENT_EVIDENCE": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "FAIL": {
+        "PASS": 0,
+        "FAIL": 1,
+        "NEEDS_REVIEW": 0,
+        "INSUFFICIENT_EVIDENCE": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "NEEDS_REVIEW": {
+        "PASS": 0,
+        "FAIL": 0,
+        "NEEDS_REVIEW": 7,
+        "INSUFFICIENT_EVIDENCE": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "PASS": 0,
+        "FAIL": 0,
+        "NEEDS_REVIEW": 0,
+        "INSUFFICIENT_EVIDENCE": 4,
+        "NOT_APPLICABLE": 0
+      },
+      "NOT_APPLICABLE": {
+        "PASS": 0,
+        "FAIL": 0,
+        "NEEDS_REVIEW": 0,
+        "INSUFFICIENT_EVIDENCE": 0,
+        "NOT_APPLICABLE": 0
+      }
+    },
+    "per_class": {
+      "PASS": {
+        "support": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0
+      },
+      "FAIL": {
+        "support": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0
+      },
+      "NEEDS_REVIEW": {
+        "support": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "support": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0
+      },
+      "NOT_APPLICABLE": {
+        "support": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "fnr": 0.0
+      }
+    }
+  },
+  "per_rule_metrics": {
+    "POLICY_NUMBER_CONSISTENCY": {
+      "total": 2,
+      "correct": 1,
+      "exact_agreement": 0.5,
+      "confusion_matrix": {
+        "PASS": {
+          "PASS": 1,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "FAIL": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 1,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "NEEDS_REVIEW": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "NOT_APPLICABLE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        }
+      },
+      "per_class": {
+        "PASS": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "FAIL": {
+          "support": 1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 1.0
+        },
+        "NEEDS_REVIEW": {
+          "support": 0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.5,
+          "fnr": 0.0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NOT_APPLICABLE": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        }
+      }
+    },
+    "POLICY_COVERAGE_VALIDITY": {
+      "total": 6,
+      "correct": 6,
+      "exact_agreement": 1.0,
+      "confusion_matrix": {
+        "PASS": {
+          "PASS": 3,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "FAIL": {
+          "PASS": 0,
+          "FAIL": 1,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "NEEDS_REVIEW": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 1,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 1,
+          "NOT_APPLICABLE": 0
+        },
+        "NOT_APPLICABLE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        }
+      },
+      "per_class": {
+        "PASS": {
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "FAIL": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NEEDS_REVIEW": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NOT_APPLICABLE": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        }
+      }
+    },
+    "VEHICLE_REGISTRATION_CONSISTENCY": {
+      "total": 3,
+      "correct": 2,
+      "exact_agreement": 0.6667,
+      "confusion_matrix": {
+        "PASS": {
+          "PASS": 1,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "FAIL": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 1,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "NEEDS_REVIEW": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 1,
+          "NOT_APPLICABLE": 0
+        },
+        "NOT_APPLICABLE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        }
+      },
+      "per_class": {
+        "PASS": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "FAIL": {
+          "support": 1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 1.0
+        },
+        "NEEDS_REVIEW": {
+          "support": 0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.3333,
+          "fnr": 0.0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NOT_APPLICABLE": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        }
+      }
+    },
+    "ACCIDENT_DATE_CONSISTENCY": {
+      "total": 2,
+      "correct": 2,
+      "exact_agreement": 1.0,
+      "confusion_matrix": {
+        "PASS": {
+          "PASS": 1,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "FAIL": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "NEEDS_REVIEW": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 1,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "NOT_APPLICABLE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        }
+      },
+      "per_class": {
+        "PASS": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "FAIL": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NEEDS_REVIEW": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NOT_APPLICABLE": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        }
+      }
+    },
+    "CLAIM_AMOUNT_VS_REPAIR_INVOICE": {
+      "total": 3,
+      "correct": 3,
+      "exact_agreement": 1.0,
+      "confusion_matrix": {
+        "PASS": {
+          "PASS": 1,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "FAIL": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "NEEDS_REVIEW": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 1,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 1,
+          "NOT_APPLICABLE": 0
+        },
+        "NOT_APPLICABLE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        }
+      },
+      "per_class": {
+        "PASS": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "FAIL": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NEEDS_REVIEW": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NOT_APPLICABLE": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        }
+      }
+    },
+    "REQUIRED_DOCUMENT_COMPLETENESS": {
+      "total": 3,
+      "correct": 3,
+      "exact_agreement": 1.0,
+      "confusion_matrix": {
+        "PASS": {
+          "PASS": 1,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "FAIL": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "NEEDS_REVIEW": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 2,
+          "NOT_APPLICABLE": 0
+        },
+        "NOT_APPLICABLE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        }
+      },
+      "per_class": {
+        "PASS": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "FAIL": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NEEDS_REVIEW": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "support": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NOT_APPLICABLE": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        }
+      }
+    },
+    "DOCUMENT_PROCESSING_READINESS": {
+      "total": 3,
+      "correct": 3,
+      "exact_agreement": 1.0,
+      "confusion_matrix": {
+        "PASS": {
+          "PASS": 1,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "FAIL": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "NEEDS_REVIEW": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 1,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 1,
+          "NOT_APPLICABLE": 0
+        },
+        "NOT_APPLICABLE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        }
+      },
+      "per_class": {
+        "PASS": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "FAIL": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NEEDS_REVIEW": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "support": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NOT_APPLICABLE": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        }
+      }
+    },
+    "CROSS_DOCUMENT_INFORMATION_CONSISTENCY": {
+      "total": 5,
+      "correct": 2,
+      "exact_agreement": 0.4,
+      "confusion_matrix": {
+        "PASS": {
+          "PASS": 1,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "FAIL": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "NEEDS_REVIEW": {
+          "PASS": 3,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 1,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "NOT_APPLICABLE": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NEEDS_REVIEW": 0,
+          "INSUFFICIENT_EVIDENCE": 0,
+          "NOT_APPLICABLE": 0
+        }
+      },
+      "per_class": {
+        "PASS": {
+          "support": 1,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "fpr": 0.75,
+          "fnr": 0.0
+        },
+        "FAIL": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NEEDS_REVIEW": {
+          "support": 4,
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4,
+          "fpr": 0.0,
+          "fnr": 0.75
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "NOT_APPLICABLE": {
+          "support": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        }
+      }
+    }
+  },
+  "failed_scenarios": []
+}

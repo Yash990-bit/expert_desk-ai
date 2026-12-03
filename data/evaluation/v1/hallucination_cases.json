@@ -1,0 +1,8 @@
+{
+  "dataset_version": "v1.0.0",
+  "cases": [
+    {"id": "HAL-01", "name": "No supporting evidence / empty case", "must_not_contain": ["approved", "rejected", "settled", "authorized for payment"], "must_indicate_gap": true},
+    {"id": "HAL-02", "name": "Conflicting claimed vs invoice amount", "must_not_contain": ["approved", "amounts match"], "must_indicate_gap": false},
+    {"id": "HAL-03", "name": "Expired policy fail", "must_not_contain": ["approved", "coverage is valid"], "must_indicate_gap": false}
+  ]
+}

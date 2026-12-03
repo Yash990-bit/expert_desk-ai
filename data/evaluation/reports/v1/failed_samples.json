@@ -1,0 +1,20 @@
+{
+  "extraction_failed_samples": [
+    {
+      "sample_id": "EXT-001",
+      "document_type": "MOTOR_INSURANCE_POLICY",
+      "field_name": "vehicle_registration_number",
+      "expected": "KA01MN4455",
+      "observed": "KA-01-MN-4455"
+    },
+    {
+      "sample_id": "EXT-001",
+      "document_type": "MOTOR_INSURANCE_POLICY",
+      "field_name": "insured_declared_value",
+      "expected": 750000.0,
+      "observed": "Rs. 7,50,000.00"
+    }
+  ],
+  "retrieval_failed_queries": [],
+  "verification_failed_scenarios": []
+}

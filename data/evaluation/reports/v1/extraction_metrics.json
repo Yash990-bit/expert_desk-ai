@@ -1,0 +1,241 @@
+{
+  "dataset_version": "v1.0.0",
+  "samples_evaluated": 5,
+  "total_fields": 39,
+  "exact_match_accuracy": 0.9487,
+  "normalized_match_accuracy": 0.9487,
+  "precision": 0.9412,
+  "recall": 0.9412,
+  "f1": 0.9412,
+  "missing_field_detection_accuracy": 1.0,
+  "provenance_accuracy": 1.0,
+  "provenance_checked": 34,
+  "per_field": {
+    "accident_date": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "accident_location": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "claim_description": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "claim_number": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "claimant_name": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "claimed_amount": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "coverage_type": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "estimate_date": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "estimate_number": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "incident_date": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "incident_location": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "insured_declared_value": {
+      "total": 1,
+      "exact": 0,
+      "normalized": 0,
+      "exact_accuracy": 0.0,
+      "normalized_accuracy": 0.0
+    },
+    "insurer_name": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "invoice_date": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "invoice_number": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "involved_parties": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "labour_cost": {
+      "total": 2,
+      "exact": 2,
+      "normalized": 2,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "parts_cost": {
+      "total": 2,
+      "exact": 2,
+      "normalized": 2,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "police_station": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "policy_end_date": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "policy_number": {
+      "total": 2,
+      "exact": 2,
+      "normalized": 2,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "policy_start_date": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "policyholder_name": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "premium_amount": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "report_number": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "tax_amount": {
+      "total": 2,
+      "exact": 2,
+      "normalized": 2,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "total_estimated_cost": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "total_invoice_amount": {
+      "total": 1,
+      "exact": 1,
+      "normalized": 1,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    },
+    "vehicle_registration_number": {
+      "total": 5,
+      "exact": 4,
+      "normalized": 4,
+      "exact_accuracy": 0.8,
+      "normalized_accuracy": 0.8
+    },
+    "workshop_name": {
+      "total": 2,
+      "exact": 2,
+      "normalized": 2,
+      "exact_accuracy": 1.0,
+      "normalized_accuracy": 1.0
+    }
+  },
+  "failed_samples": [
+    {
+      "sample_id": "EXT-001",
+      "document_type": "MOTOR_INSURANCE_POLICY",
+      "field_name": "vehicle_registration_number",
+      "expected": "KA01MN4455",
+      "observed": "KA-01-MN-4455"
+    },
+    {
+      "sample_id": "EXT-001",
+      "document_type": "MOTOR_INSURANCE_POLICY",
+      "field_name": "insured_declared_value",
+      "expected": 750000.0,
+      "observed": "Rs. 7,50,000.00"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "evaluation_id": "eval-20261203T134501Z",
+  "timestamp": "2026-12-03T13:45:14.734562+00:00",
+  "dataset_version": "v1.0.0",
+  "git_commit": "ce9c06b",
+  "manifest_sha256": "8b7c78a8b52b3e20845ebb02c5be852323e601b5f4aaac12cd58f03f3ce3a303",
+  "extraction": {
+    "samples": 5,
+    "total_fields": 39,
+    "exact_match_accuracy": 0.9487,
+    "normalized_match_accuracy": 0.9487,
+    "f1": 0.9412,
+    "provenance_accuracy": 1.0
+  },
+  "retrieval": {
+    "queries_with_ground_truth": 9,
+    "recall_at_1": 0.8889,
+    "recall_at_3": 1.0,
+    "recall_at_5": 1.0,
+    "recall_at_10": 1.0,
+    "precision_at_5": 0.3056,
+    "mrr": 1.0,
+    "ndcg_at_5": 1.0,
+    "evidence_coverage_at_5": 1.0,
+    "provenance_accuracy": 1.0
+  },
+  "verification": {
+    "scenarios": 15,
+    "exact_agreement": 1.0,
+    "determinism_repeat_passed": true
+  },
+  "citations_and_llm": {
+    "live_ollama_status": "UNAVAILABLE",
+    "hallucination_cases_passed": "3/3",
+    "deterministic_fallback_verified": true
+  },
+  "workflows": {
+    "dataset_version": "v1.0.0",
+    "scenarios_evaluated": 15,
+    "scenarios_passed": 15,
+    "all_states_covered": [
+      "WAITING_FOR_REVIEW",
+      "BLOCKED",
+      "COMPLETED",
+      "CANCELLED"
+    ],
+    "resume_preserves_verification_run_id": true
+  }
+}

@@ -1,0 +1,57 @@
+name: ExpertDesk AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests-and-evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Run deterministic extraction evaluation
+        run: python ai_engine/evaluation/extraction_eval.py
+
+      - name: Run deterministic verification evaluation
+        run: python ai_engine/evaluation/verification_eval.py
+
+      - name: Run deterministic workflow evaluation
+        run: python ai_engine/evaluation/workflow_eval.py
+
+      - name: Run backend unit & integration tests (SQLite-compatible subset)
+        working-directory: backend
+        run: pytest -v tests/test_auth.py tests/test_authorization.py tests/test_cases.py tests/test_verification.py tests/test_workflows.py
+
+  frontend-typecheck-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Enable pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Install frontend dependencies & build
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build

@@ -1,0 +1,14 @@
+{
+  "dataset_id": "expertdesk-synthetic-motor-claims",
+  "dataset_version": "v1.0.0",
+  "created_at": "2026-12-03T15:55:00+05:30",
+  "synthetic_only": true,
+  "pii_warning": "100% synthetic data. No real claimant identities, policy numbers, or vehicle registrations.",
+  "ground_truth_methodology": "Independently authored expected values, source pages, and rule statuses derived from synthetic source inputs without copying system outputs.",
+  "files": {
+    "extraction": "extraction_samples.json",
+    "retrieval": "retrieval_queries.json",
+    "verification": "verification_scenarios.json",
+    "hallucination": "hallucination_cases.json"
+  }
+}

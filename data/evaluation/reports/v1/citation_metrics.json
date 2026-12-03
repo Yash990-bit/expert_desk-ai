@@ -1,0 +1,31 @@
+{
+  "dataset_version": "v1.0.0",
+  "live_ollama_status": "UNAVAILABLE",
+  "deterministic_fallback_verified": true,
+  "hallucination_cases_tested": 3,
+  "hallucination_cases_passed": 3,
+  "citation_faithfulness_rate": 1.0,
+  "checks": [
+    {
+      "case_id": "HAL-01",
+      "generation_method": "DETERMINISTIC_TEMPLATE",
+      "passed": true,
+      "forbidden_terms_found": [],
+      "gap_indicated": true
+    },
+    {
+      "case_id": "HAL-02",
+      "generation_method": "DETERMINISTIC_TEMPLATE",
+      "passed": true,
+      "forbidden_terms_found": [],
+      "gap_indicated": true
+    },
+    {
+      "case_id": "HAL-03",
+      "generation_method": "DETERMINISTIC_TEMPLATE",
+      "passed": true,
+      "forbidden_terms_found": [],
+      "gap_indicated": true
+    }
+  ]
+}

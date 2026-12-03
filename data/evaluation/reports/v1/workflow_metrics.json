@@ -1,0 +1,12 @@
+{
+  "dataset_version": "v1.0.0",
+  "scenarios_evaluated": 15,
+  "scenarios_passed": 15,
+  "all_states_covered": [
+    "WAITING_FOR_REVIEW",
+    "BLOCKED",
+    "COMPLETED",
+    "CANCELLED"
+  ],
+  "resume_preserves_verification_run_id": true
+}

@@ -1,0 +1,135 @@
+{
+  "dataset_version": "v1.0.0",
+  "samples": [
+    {
+      "sample_id": "EXT-001",
+      "document_type": "MOTOR_INSURANCE_POLICY",
+      "filename": "synth_policy_001.pdf",
+      "elements": [
+        {"element_id": "p1-e1", "type": "page_header", "page_number": 1, "text": "MOTOR INSURANCE POLICY SCHEDULE"},
+        {"element_id": "p1-e2", "type": "text", "page_number": 1, "text": "Policy Number: SYN-POL-1001"},
+        {"element_id": "p1-e3", "type": "text", "page_number": 1, "text": "Insurer Name: Apex Mutual General Insurance"},
+        {"element_id": "p1-e4", "type": "text", "page_number": 1, "text": "Policyholder Name: Rohan Verma"},
+        {"element_id": "p1-e5", "type": "text", "page_number": 1, "text": "Vehicle Registration Number: ka-01-mn-4455"},
+        {"element_id": "p2-e1", "type": "text", "page_number": 2, "text": "Policy Start Date: 2026-01-01"},
+        {"element_id": "p2-e2", "type": "text", "page_number": 2, "text": "Policy End Date: 2026-12-31"},
+        {"element_id": "p2-e3", "type": "text", "page_number": 2, "text": "Coverage Type: Comprehensive Motor Cover"},
+        {"element_id": "p2-e4", "type": "text", "page_number": 2, "text": "Insured Declared Value: Rs. 7,50,000.00"},
+        {"element_id": "p2-e5", "type": "text", "page_number": 2, "text": "Premium Amount: 18500"}
+      ],
+      "tables": [],
+      "expected": {
+        "policy_number": {"value": "SYN-POL-1001", "page": 1, "element_id": "p1-e2"},
+        "insurer_name": {"value": "Apex Mutual General Insurance", "page": 1, "element_id": "p1-e3"},
+        "policyholder_name": {"value": "Rohan Verma", "page": 1, "element_id": "p1-e4"},
+        "vehicle_registration_number": {"value": "KA01MN4455", "page": 1, "element_id": "p1-e5"},
+        "policy_start_date": {"value": "2026-01-01", "page": 2, "element_id": "p2-e1"},
+        "policy_end_date": {"value": "2026-12-31", "page": 2, "element_id": "p2-e2"},
+        "coverage_type": {"value": "Comprehensive Motor Cover", "page": 2, "element_id": "p2-e3"},
+        "insured_declared_value": {"value": 750000.0, "page": 2, "element_id": "p2-e4"},
+        "premium_amount": {"value": 18500.0, "page": 2, "element_id": "p2-e5"}
+      }
+    },
+    {
+      "sample_id": "EXT-002",
+      "document_type": "CLAIM_FORM",
+      "filename": "synth_claim_002.pdf",
+      "elements": [
+        {"element_id": "c1-e1", "type": "text", "page_number": 1, "text": "Claim Number: SYN-CLM-2002"},
+        {"element_id": "c1-e2", "type": "text", "page_number": 1, "text": "Policy Number: SYN-POL-1001"},
+        {"element_id": "c1-e3", "type": "text", "page_number": 1, "text": "Claimant Name: Rohan Verma"},
+        {"element_id": "c1-e4", "type": "text", "page_number": 1, "text": "Vehicle Registration Number: KA01MN4455"},
+        {"element_id": "c1-e5", "type": "text", "page_number": 1, "text": "Accident Date: 15/06/2026"},
+        {"element_id": "c1-e6", "type": "text", "page_number": 1, "text": "Accident Location: Outer Ring Road, Bengaluru"},
+        {"element_id": "c1-e7", "type": "text", "page_number": 1, "text": "Claimed Amount: INR 42,500"}
+      ],
+      "tables": [],
+      "expected": {
+        "claim_number": {"value": "SYN-CLM-2002", "page": 1, "element_id": "c1-e1"},
+        "policy_number": {"value": "SYN-POL-1001", "page": 1, "element_id": "c1-e2"},
+        "claimant_name": {"value": "Rohan Verma", "page": 1, "element_id": "c1-e3"},
+        "vehicle_registration_number": {"value": "KA01MN4455", "page": 1, "element_id": "c1-e4"},
+        "accident_date": {"value": "2026-06-15", "page": 1, "element_id": "c1-e5"},
+        "accident_location": {"value": "Outer Ring Road, Bengaluru", "page": 1, "element_id": "c1-e6"},
+        "claimed_amount": {"value": 42500.0, "page": 1, "element_id": "c1-e7"},
+        "claim_description": {"value": null, "page": null, "element_id": null}
+      }
+    },
+    {
+      "sample_id": "EXT-003",
+      "document_type": "REPAIR_INVOICE",
+      "filename": "synth_invoice_003.pdf",
+      "elements": [
+        {"element_id": "i1-e1", "type": "text", "page_number": 1, "text": "Invoice Number: SYN-INV-3003"},
+        {"element_id": "i1-e2", "type": "text", "page_number": 1, "text": "Workshop Name: Horizon Motor Works"},
+        {"element_id": "i1-e3", "type": "text", "page_number": 1, "text": "Invoice Date: 2026-06-20"},
+        {"element_id": "i1-e4", "type": "text", "page_number": 1, "text": "Vehicle Registration Number: KA01MN4455"}
+      ],
+      "tables": [
+        {
+          "page_number": 1,
+          "rows": [
+            ["Labour Cost", "12000"],
+            ["Parts Cost", "24000"],
+            ["Tax Amount", "6500"],
+            ["Total Invoice Amount", "42500"]
+          ]
+        }
+      ],
+      "expected": {
+        "invoice_number": {"value": "SYN-INV-3003", "page": 1, "element_id": "i1-e1"},
+        "workshop_name": {"value": "Horizon Motor Works", "page": 1, "element_id": "i1-e2"},
+        "invoice_date": {"value": "2026-06-20", "page": 1, "element_id": "i1-e3"},
+        "vehicle_registration_number": {"value": "KA01MN4455", "page": 1, "element_id": "i1-e4"},
+        "labour_cost": {"value": 12000.0, "page": 1, "element_id": null},
+        "parts_cost": {"value": 24000.0, "page": 1, "element_id": null},
+        "tax_amount": {"value": 6500.0, "page": 1, "element_id": null},
+        "total_invoice_amount": {"value": 42500.0, "page": 1, "element_id": null}
+      }
+    },
+    {
+      "sample_id": "EXT-004",
+      "document_type": "REPAIR_ESTIMATE",
+      "filename": "synth_estimate_004.pdf",
+      "elements": [
+        {"element_id": "e1-e1", "type": "text", "page_number": 1, "text": "Estimate Number: SYN-EST-4004"},
+        {"element_id": "e1-e2", "type": "text", "page_number": 1, "text": "Workshop Name: Horizon Motor Works"},
+        {"element_id": "e1-e3", "type": "text", "page_number": 1, "text": "Vehicle Registration Number: KA01MN4455"},
+        {"element_id": "e1-e4", "type": "text", "page_number": 1, "text": "Estimate Date: 2026-06-16"},
+        {"element_id": "e1-e5", "type": "text", "page_number": 1, "text": "Total Estimated Cost: 43000"}
+      ],
+      "tables": [],
+      "expected": {
+        "estimate_number": {"value": "SYN-EST-4004", "page": 1, "element_id": "e1-e1"},
+        "workshop_name": {"value": "Horizon Motor Works", "page": 1, "element_id": "e1-e2"},
+        "vehicle_registration_number": {"value": "KA01MN4455", "page": 1, "element_id": "e1-e3"},
+        "estimate_date": {"value": "2026-06-16", "page": 1, "element_id": "e1-e4"},
+        "total_estimated_cost": {"value": 43000.0, "page": 1, "element_id": "e1-e5"},
+        "labour_cost": {"value": null, "page": null, "element_id": null},
+        "parts_cost": {"value": null, "page": null, "element_id": null},
+        "tax_amount": {"value": null, "page": null, "element_id": null}
+      }
+    },
+    {
+      "sample_id": "EXT-005",
+      "document_type": "POLICE_REPORT",
+      "filename": "synth_police_005.pdf",
+      "elements": [
+        {"element_id": "r1-e1", "type": "text", "page_number": 1, "text": "Report Number: SYN-FIR-5005"},
+        {"element_id": "r1-e2", "type": "text", "page_number": 1, "text": "Police Station: Indiranagar Traffic Station"},
+        {"element_id": "r1-e3", "type": "text", "page_number": 1, "text": "Incident Date: 2026-06-15"},
+        {"element_id": "r1-e4", "type": "text", "page_number": 1, "text": "Incident Location: Outer Ring Road"},
+        {"element_id": "r1-e5", "type": "text", "page_number": 1, "text": "Vehicle Registration Number: KA01MN4455"}
+      ],
+      "tables": [],
+      "expected": {
+        "report_number": {"value": "SYN-FIR-5005", "page": 1, "element_id": "r1-e1"},
+        "police_station": {"value": "Indiranagar Traffic Station", "page": 1, "element_id": "r1-e2"},
+        "incident_date": {"value": "2026-06-15", "page": 1, "element_id": "r1-e3"},
+        "incident_location": {"value": "Outer Ring Road", "page": 1, "element_id": "r1-e4"},
+        "vehicle_registration_number": {"value": "KA01MN4455", "page": 1, "element_id": "r1-e5"},
+        "involved_parties": {"value": null, "page": null, "element_id": null}
+      }
+    }
+  ]
+}
