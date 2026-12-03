@@ -9,11 +9,13 @@ import {
   transitionCaseStatusApi,
   updateCaseApi,
 } from "../../services/casesApi";
+import { listAssignableUsersApi } from "../../services/usersApi";
 import type { CaseStatus } from "../../types/case";
 import { useAuth } from "../auth/AuthContext";
 import { CaseDocumentsSection } from "../documents/CaseDocumentsSection";
 import { CaseSearchSection } from "../retrieval/CaseSearchSection";
 import { CaseVerificationSection } from "../verification/CaseVerificationSection";
+import { CaseWorkflowSection } from "../workflows/CaseWorkflowSection";
 
 const NEXT_STATUS_OPTIONS: Record<CaseStatus, CaseStatus[]> = {
   CREATED: ["DOCUMENTS_PENDING"],
@@ -35,6 +37,29 @@ export function CaseDetailPage() {
     queryKey: ["cases", "detail", caseId],
     queryFn: () => getCaseApi(caseId!),
     enabled: Boolean(caseId),
+  });
+
+  const canAssign = user?.role === "ADMIN" || user?.role === "SENIOR_REVIEWER";
+
+  const assignableUsersQuery = useQuery({
+    queryKey: ["assignable-users"],
+    queryFn: listAssignableUsersApi,
+    enabled: canAssign,
+  });
+
+  const assignMutation = useMutation({
+    mutationFn: (assignedTo: string | null) =>
+      updateCaseApi(caseId!, { assigned_to: assignedTo }),
+    onSuccess: () => {
+      setActionError(null);
+      setActionSuccess("Case assignment updated.");
+      void queryClient.invalidateQueries({ queryKey: ["cases", "detail", caseId] });
+      void queryClient.invalidateQueries({ queryKey: ["cases"] });
+    },
+    onError: (err) => {
+      setActionSuccess(null);
+      setActionError(extractApiError(err, "Failed to update case assignment"));
+    },
   });
 
   const [title, setTitle] = useState("");
@@ -316,6 +341,32 @@ export function CaseDetailPage() {
               <span className="font-medium text-slate-700">Assigned To:</span>{" "}
               {claimCase.assignee ? claimCase.assignee.full_name : "Unassigned"}
             </p>
+            {canAssign && (
+              <div className="pt-1">
+                <label
+                  htmlFor="assign-case-select"
+                  className="block font-medium text-slate-700 mb-1"
+                >
+                  Reassign Case
+                </label>
+                <select
+                  id="assign-case-select"
+                  value={claimCase.assigned_to ?? ""}
+                  disabled={assignMutation.isPending || assignableUsersQuery.isLoading}
+                  onChange={(e) =>
+                    assignMutation.mutate(e.target.value ? e.target.value : null)
+                  }
+                  className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+                >
+                  <option value="">Unassigned</option>
+                  {(assignableUsersQuery.data ?? []).map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.full_name} ({u.role})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <p>
               <span className="font-medium text-slate-700">Last Updated:</span>{" "}
               {new Date(claimCase.updated_at).toLocaleString()}
@@ -342,6 +393,8 @@ export function CaseDetailPage() {
       </div>
 
       <CaseDocumentsSection caseId={claimCase.id} canModify={Boolean(canModify)} />
+
+      <CaseWorkflowSection caseId={claimCase.id} />
 
       <CaseVerificationSection caseId={claimCase.id} />
 

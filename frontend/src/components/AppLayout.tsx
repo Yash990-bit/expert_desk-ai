@@ -40,6 +40,11 @@ export function AppLayout() {
               <NavLink to="/cases/new" className={navClass}>
                 New Case
               </NavLink>
+              {user?.role === "ADMIN" && (
+                <NavLink to="/users" className={navClass}>
+                  Users
+                </NavLink>
+              )}
             </nav>
           </div>
 

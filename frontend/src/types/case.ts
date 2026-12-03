@@ -51,6 +51,7 @@ export interface CaseUpdateRequest {
   vehicle_registration_number?: string;
   claimant_name?: string;
   accident_date?: string;
+  assigned_to?: string | null;
 }
 
 export interface CaseListResponse {
