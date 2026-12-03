@@ -85,15 +85,15 @@ export function CaseWorkflowSection({ caseId }: CaseWorkflowSectionProps) {
   const isTerminal = activeWorkflow ? TERMINAL_STATUSES.includes(activeWorkflow.status) : true;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+    <section className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold text-slate-900">
+        <div className="space-y-1">
+          <h2 className="text-base font-medium text-[#1f1b16]">
             LangGraph Agentic Claim Workflow
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-xs text-[#5e554a]">
             Orchestrates document readiness, hybrid retrieval, deterministic verification, human
-            review checkpoints, and explainable report generation.
+            review checkpoints, and explainable report generation
           </p>
         </div>
 
@@ -101,7 +101,7 @@ export function CaseWorkflowSection({ caseId }: CaseWorkflowSectionProps) {
           type="button"
           onClick={() => startMutation.mutate()}
           disabled={startMutation.isPending}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
+          className="h-9 rounded-lg bg-[#0f5c54] px-4 text-sm font-medium text-white hover:bg-[#0b4842] disabled:opacity-50"
         >
           {startMutation.isPending ? "Running Claim Analysis..." : "Start Claim Analysis"}
         </button>
@@ -140,12 +140,12 @@ export function CaseWorkflowSection({ caseId }: CaseWorkflowSectionProps) {
         <div className="space-y-5">
           {/* Historical Workflow Run Selector */}
           {workflows.length > 1 && (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200/80 bg-[#fafafa] px-3.5 py-2">
               <label
                 htmlFor="workflow-run-select"
-                className="text-xs font-semibold uppercase tracking-wide text-slate-600"
+                className="text-xs font-medium text-neutral-600"
               >
-                Execution History ({workflows.length}):
+                Execution history ({workflows.length})
               </label>
               <select
                 id="workflow-run-select"

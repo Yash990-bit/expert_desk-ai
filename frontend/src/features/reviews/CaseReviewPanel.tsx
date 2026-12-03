@@ -95,17 +95,18 @@ export function CaseReviewPanel({ caseId, workflow }: CaseReviewPanelProps) {
       : null;
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-4">
+    <div className="rounded-lg border border-neutral-200/80 bg-[#fafafa] p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-semibold text-slate-900">Human Review & Audit Checkpoint</h3>
-          <p className="text-xs text-slate-600">
+        <div className="space-y-0.5">
+          <h3 className="text-sm font-medium text-[#171717]">Human Review &amp; Audit Checkpoint</h3>
+          <p className="text-xs text-neutral-500">
             AI/LangGraph never approves or rejects claims. Authorized reviewers record human
             decisions here before resuming the workflow.
           </p>
         </div>
         {workflow.requires_human_review && (
-          <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-600" aria-hidden="true" />
             Human Review Required
           </span>
         )}
@@ -126,7 +127,7 @@ export function CaseReviewPanel({ caseId, workflow }: CaseReviewPanelProps) {
       {/* Existing Review History */}
       {hasExistingReviews ? (
         <div className="space-y-2">
-          <div className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          <div className="text-xs font-medium text-neutral-500 tabular-nums">
             Recorded Reviews ({workflow.reviews.length})
           </div>
           <div className="space-y-2">
@@ -208,7 +209,7 @@ export function CaseReviewPanel({ caseId, workflow }: CaseReviewPanelProps) {
                   <button
                     type="submit"
                     disabled={reviewMutation.isPending || !reviewNotes.trim()}
-                    className="rounded-md bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                    className="rounded-lg bg-[#0f5c54] px-4 py-2 text-xs font-medium text-white hover:bg-[#0b4842] disabled:opacity-50"
                   >
                     {reviewMutation.isPending ? "Recording Review..." : "Submit Human Review"}
                   </button>
@@ -221,7 +222,7 @@ export function CaseReviewPanel({ caseId, workflow }: CaseReviewPanelProps) {
                         setFeedback(null);
                         resumeMutation.mutate();
                       }}
-                      className="rounded-md bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                      className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
                     >
                       {resumeMutation.isPending
                         ? "Resuming Workflow..."

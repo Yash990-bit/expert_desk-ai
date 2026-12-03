@@ -92,19 +92,19 @@ export function WorkflowReportPage() {
       </div>
 
       {/* Report Header */}
-      <header className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+      <header className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+            <div className="text-xs font-medium text-[#0f5c54]">
               ExpertDesk AI • Evidence-Grounded Claim Report
             </div>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">
-              Structured Verification & Workflow Report
+            <h1 className="font-display mt-1 text-2xl font-medium tracking-[-0.015em] text-[#1f1b16]">
+              Structured Verification &amp; Workflow Report
             </h1>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 font-mono text-xs text-[#7b7266] tabular-nums">
               Generated {new Date(report.generated_at).toLocaleString()} • Version{" "}
               {report.report_version} • Method:{" "}
-              <code className="text-slate-700">{report.generation_method}</code>
+              <code className="text-[#1f1b16]">{report.generation_method}</code>
             </p>
           </div>
 
