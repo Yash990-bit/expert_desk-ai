@@ -31,15 +31,17 @@ from app.main import app as fastapi_app  # noqa: E402
 try:
     import spaces  # noqa: E402
 except ImportError:
-    spaces = None
+    class _DummySpaces:
+        @staticmethod
+        def GPU(fn):
+            return fn
+
+    spaces = _DummySpaces()
 
 
+@spaces.GPU
 def _status_check() -> str:
     return "ExpertDesk AI FastAPI backend is running."
-
-
-if spaces is not None:
-    _status_check = spaces.GPU(_status_check)
 
 with gr.Blocks(title="ExpertDesk AI Backend") as demo:
     gr.Markdown(
