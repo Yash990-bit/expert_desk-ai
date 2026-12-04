@@ -55,8 +55,8 @@ with gr.Blocks(title="ExpertDesk AI Backend") as demo:
     status_out = gr.Textbox(label="Status")
     status_btn.click(fn=_status_check, outputs=status_out)
 
-app = gr.mount_gradio_app(fastapi_app, demo, path="/")
+app = gr.mount_gradio_app(fastapi_app, demo, path="/", ssr_mode=False)
 
 if __name__ == "__main__":
-    port = int(os.getenv("GRADIO_SERVER_PORT") or os.getenv("PORT") or "7860")
+    port = int(os.getenv("PORT") or "7860")
     uvicorn.run(app, host="0.0.0.0", port=port)
