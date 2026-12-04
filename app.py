@@ -1,0 +1,44 @@
+"""Hugging Face Spaces entrypoint mounting Gradio at / alongside the FastAPI backend."""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent
+BACKEND_DIR = ROOT_DIR / "backend"
+
+os.environ.setdefault("HF_HOME", "/tmp/huggingface")
+os.environ.setdefault("DOCUMENT_STORAGE_DIR", "/tmp/expertdesk/documents")
+Path(os.environ["HF_HOME"]).mkdir(parents=True, exist_ok=True)
+Path(os.environ["DOCUMENT_STORAGE_DIR"]).mkdir(parents=True, exist_ok=True)
+
+for p in (str(BACKEND_DIR), str(ROOT_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+# Run Alembic migrations against configured DATABASE_URL before serving requests
+subprocess.run(
+    [sys.executable, "-m", "alembic", "upgrade", "head"],
+    cwd=str(BACKEND_DIR),
+    check=True,
+)
+
+import gradio as gr  # noqa: E402
+import uvicorn  # noqa: E402
+from app.main import app as fastapi_app  # noqa: E402
+
+with gr.Blocks(title="ExpertDesk AI Backend") as demo:
+    gr.Markdown(
+        "# ExpertDesk AI — Backend API\n"
+        "FastAPI + Docling + Qdrant Hybrid RAG + LangGraph Verification Engine.\n\n"
+        "- Health: `/health`\n"
+        "- Readiness: `/api/v1/health/ready`\n"
+        "- API Prefix: `/api/v1`"
+    )
+
+combined_app = gr.mount_gradio_app(fastapi_app, demo, path="/")
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", "7860"))
+    uvicorn.run(combined_app, host="0.0.0.0", port=port)
