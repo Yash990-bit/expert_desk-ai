@@ -1,3 +1,13 @@
+---
+title: ExpertDesk AI
+emoji: 🛡️
+colorFrom: green
+colorTo: gray
+sdk: gradio
+app_file: app.py
+pinned: false
+---
+
 # ExpertDesk AI
 
 **Agentic Motor Insurance Claims Processing & Decision-Support System**
@@ -16,6 +26,12 @@ ExpertDesk AI helps insurance claim-processing employees analyze claim documents
 - **Phase 6 (LangGraph Agentic Workflow):** Complete
 - **Phase 7 (Complete Frontend Integration):** Complete
 - **Phase 8 (Evaluation, QA & Release Readiness):** Complete
+
+## Live Deployment
+- **Frontend:** [Vercel](https://expert-desk-ai.vercel.app/)
+- **Backend:** [Hugging Face Spaces](https://whyash07-expert-desk-ai.hf.space)
+- **Database:** Neon PostgreSQL
+- **Vector Search:** Qdrant Cloud
 
 ## Tech Stack
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Axios (`pnpm`)
