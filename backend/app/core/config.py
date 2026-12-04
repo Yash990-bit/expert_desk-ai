@@ -71,6 +71,14 @@ class Settings(BaseSettings):
     RETRIEVAL_RRF_K: int = 60
     RETRIEVAL_FINAL_TOP_K: int = 5
 
+    LLM_ENABLED: bool = False
+    LLM_PROVIDER: str = "huggingface"
+    LLM_BASE_URL: str = ""
+    LLM_API_KEY: str = ""
+    LLM_MODEL: str = "Qwen/Qwen2.5-7B-Instruct"
+    LLM_TIMEOUT_SECONDS: int = 30
+    LLM_MAX_TOKENS: int = 350
+
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "qwen2.5:3b-instruct"
     OLLAMA_TIMEOUT_SECONDS: int = 60

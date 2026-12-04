@@ -1,6 +1,7 @@
-"""Grounded report generator with optional local Ollama explanation and deterministic fallback."""
+"""Grounded report generator with optional cloud/local open-source LLM explanation and deterministic fallback."""
 
 import logging
+import os
 import re
 from typing import Any
 
@@ -10,6 +11,66 @@ from app.core.config import get_settings
 from app.workflows.state import WorkflowState
 
 logger = logging.getLogger(__name__)
+
+
+def _resolve_cloud_llm_base_url(provider: str, base_url: str) -> str:
+    """Resolve OpenAI-compatible chat completions base URL for the configured provider."""
+    if base_url.strip():
+        return base_url.strip().rstrip("/")
+    if provider.strip().lower() == "groq":
+        return "https://api.groq.com/openai/v1"
+    return "https://router.huggingface.co/v1"
+
+
+def _call_cloud_llm_summary(prompt_text: str) -> str | None:
+    """Call OpenAI-compatible open-source LLM API (HF Inference Router or Groq) if enabled."""
+    settings = get_settings()
+    if not settings.LLM_ENABLED:
+        return None
+
+    api_key = settings.LLM_API_KEY.strip()
+    if not api_key and settings.LLM_PROVIDER.strip().lower() == "huggingface":
+        api_key = os.getenv("HF_TOKEN", "").strip()
+    if not api_key:
+        logger.warning("LLM_ENABLED=true but no LLM_API_KEY/HF_TOKEN configured; skipping cloud LLM.")
+        return None
+
+    base_url = _resolve_cloud_llm_base_url(settings.LLM_PROVIDER, settings.LLM_BASE_URL)
+    url = f"{base_url}/chat/completions"
+    payload = {
+        "model": settings.LLM_MODEL,
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "You are an insurance claim analysis assistant. Summarize ONLY the provided "
+                    "facts concisely for a human claims reviewer. Never approve or reject claims, "
+                    "never invent clauses or page numbers, and never alter deterministic rule statuses."
+                ),
+            },
+            {"role": "user", "content": prompt_text},
+        ],
+        "temperature": 0.1,
+        "max_tokens": int(settings.LLM_MAX_TOKENS),
+    }
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    try:
+        with httpx.Client(timeout=float(settings.LLM_TIMEOUT_SECONDS)) as client:
+            resp = client.post(url, json=payload, headers=headers)
+            resp.raise_for_status()
+            data = resp.json()
+            choices = data.get("choices") or []
+            if not choices:
+                return None
+            message = choices[0].get("message") or {}
+            text = (message.get("content") or "").strip()
+            return text or None
+    except Exception as exc:
+        logger.warning("Cloud LLM (%s/%s) unavailable or failed; falling back: %s", settings.LLM_PROVIDER, settings.LLM_MODEL, exc)
+        return None
 
 
 def _call_ollama_summary(prompt_text: str) -> str | None:
@@ -116,6 +177,12 @@ def generate_grounded_report(state: WorkflowState) -> tuple[dict[str, Any], str,
         "NOT_APPLICABLE": int(summary.get("not_applicable", 0)),
     }
 
+    retrieved_snippets = [
+        f"[{r.get('original_filename') or 'doc'} p.{r.get('page_start') or '?'}] {(r.get('retrieved_text') or '')[:200]}"
+        for r in retrieved[:3]
+        if r.get("retrieved_text")
+    ]
+
     prompt = (
         "You are an insurance claim analysis assistant. Summarize ONLY the facts below "
         "in 3-4 concise sentences for a human claims reviewer. Never approve or reject the claim, "
@@ -126,18 +193,27 @@ def generate_grounded_report(state: WorkflowState) -> tuple[dict[str, Any], str,
         f"Rule Counts: {verification_summary}\n"
         f"Conflicts/Failures: {[c['detail'] for c in conflicts]}\n"
         f"Missing Info: {[m['detail'] for m in missing_information]}\n"
+        f"Top Retrieved Clauses: {retrieved_snippets}\n"
     )
 
-    llm_text = _call_ollama_summary(prompt)
-    warning_msg: str | None = None
     settings = get_settings()
-    if llm_text:
+    cloud_text = _call_cloud_llm_summary(prompt)
+    ollama_text = None if cloud_text else _call_ollama_summary(prompt)
+    warning_msg: str | None = None
+    used_model: str | None = None
+    if cloud_text:
+        model_tag = re.sub(r"[^A-Za-z0-9]+", "_", settings.LLM_MODEL).strip("_").upper()
+        generation_method = f"LLM_{model_tag}_GROUNDED"[:64]
+        narrative = cloud_text
+        used_model = settings.LLM_MODEL
+    elif ollama_text:
         model_tag = re.sub(r"[^A-Za-z0-9]+", "_", settings.OLLAMA_MODEL).strip("_").upper()
         generation_method = f"OLLAMA_{model_tag}_GROUNDED"[:64]
-        narrative = llm_text
+        narrative = ollama_text
+        used_model = settings.OLLAMA_MODEL
     else:
         generation_method = "DETERMINISTIC_TEMPLATE"
-        warning_msg = "Local Ollama LLM unavailable; generated deterministic template report."
+        warning_msg = "LLM unavailable; generated deterministic template report."
         narrative = (
             f"Case {(state.get('case_context') or {}).get('case_number', state.get('case_id'))} "
             f"evaluated with document readiness '{state.get('document_readiness')}' "
@@ -163,7 +239,7 @@ def generate_grounded_report(state: WorkflowState) -> tuple[dict[str, Any], str,
         "limitations": limitations,
         "narrative_summary": narrative,
         "report_generation_method": generation_method,
-        "llm_model": settings.OLLAMA_MODEL if llm_text else None,
+        "llm_model": used_model,
     }
 
     return report, generation_method, warning_msg

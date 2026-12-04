@@ -367,3 +367,118 @@ def test_restart_recovery_resumes_from_postgres_without_rerunning_retrieval_or_v
     assert r_res.status_code == 200
     assert r_res.json()["status"] == "COMPLETED"
     assert r_res.json()["verification_run_id"] == wf["verification_run_id"]
+
+
+def test_cloud_llm_provider_routing_and_grounded_report(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify HF Inference Router / Groq URL resolution, payload, and fallback behavior."""
+    from types import SimpleNamespace
+
+    import httpx
+
+    assert (
+        report_generator._resolve_cloud_llm_base_url("huggingface", "")
+        == "https://router.huggingface.co/v1"
+    )
+    assert (
+        report_generator._resolve_cloud_llm_base_url("groq", "")
+        == "https://api.groq.com/openai/v1"
+    )
+    assert (
+        report_generator._resolve_cloud_llm_base_url("groq", "https://custom.llm/v1/")
+        == "https://custom.llm/v1"
+    )
+
+    captured: dict[str, object] = {}
+
+    class _FakeResponse:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return {
+                "choices": [
+                    {"message": {"content": "Claim shows 1 policy mismatch; human review required."}}
+                ]
+            }
+
+    class _FakeClient:
+        def __init__(self, timeout: float) -> None:
+            captured["timeout"] = timeout
+
+        def __enter__(self) -> "_FakeClient":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def post(self, url: str, json: dict, headers: dict) -> _FakeResponse:
+            captured["url"] = url
+            captured["json"] = json
+            captured["headers"] = headers
+            return _FakeResponse()
+
+    fake_settings = SimpleNamespace(
+        LLM_ENABLED=True,
+        LLM_PROVIDER="huggingface",
+        LLM_BASE_URL="",
+        LLM_API_KEY="hf_test_token",
+        LLM_MODEL="Qwen/Qwen2.5-7B-Instruct",
+        LLM_TIMEOUT_SECONDS=25,
+        LLM_MAX_TOKENS=300,
+        OLLAMA_ENABLED=False,
+        OLLAMA_MODEL="qwen2.5:3b-instruct",
+    )
+    monkeypatch.setattr(report_generator, "get_settings", lambda: fake_settings)
+    monkeypatch.setattr(httpx, "Client", _FakeClient)
+
+    rep, method, warning = report_generator.generate_grounded_report(
+        {
+            "workflow_id": "wf-1",
+            "case_id": "case-1",
+            "execution_status": "WAITING_FOR_REVIEW",
+            "document_readiness": "READY",
+            "overall_verification_status": "NEEDS_REVIEW",
+            "requires_human_review": True,
+            "verification_summary": {"passed": 3, "needs_review": 1},
+            "rule_results": [],
+            "retrieved_evidence": [
+                {
+                    "original_filename": "motor_policy.pdf",
+                    "page_start": 4,
+                    "retrieved_text": "Section 4: Deductible applies per claim.",
+                }
+            ],
+            "case_context": {"case_number": "CASE-101"},
+            "document_summary": {"completed_documents": 3, "total_documents": 3},
+        }
+    )
+
+    assert captured["url"] == "https://router.huggingface.co/v1/chat/completions"
+    assert captured["headers"]["Authorization"] == "Bearer hf_test_token"  # type: ignore[index]
+    assert captured["json"]["model"] == "Qwen/Qwen2.5-7B-Instruct"  # type: ignore[index]
+    assert method == "LLM_QWEN_QWEN2_5_7B_INSTRUCT_GROUNDED"
+    assert warning is None
+    assert rep["llm_model"] == "Qwen/Qwen2.5-7B-Instruct"
+    assert "human review required" in rep["narrative_summary"].lower()
+
+    # Missing API key falls back cleanly to deterministic template
+    fake_settings.LLM_API_KEY = ""
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+    rep_fb, method_fb, warning_fb = report_generator.generate_grounded_report(
+        {
+            "workflow_id": "wf-2",
+            "case_id": "case-2",
+            "execution_status": "COMPLETED",
+            "document_readiness": "READY",
+            "overall_verification_status": "PASS",
+            "requires_human_review": False,
+            "verification_summary": {"passed": 4},
+            "rule_results": [],
+            "retrieved_evidence": [],
+            "case_context": {"case_number": "CASE-102"},
+            "document_summary": {"completed_documents": 2, "total_documents": 2},
+        }
+    )
+    assert method_fb == "DETERMINISTIC_TEMPLATE"
+    assert warning_fb is not None
+    assert rep_fb["llm_model"] is None
