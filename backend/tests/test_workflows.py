@@ -482,3 +482,80 @@ def test_cloud_llm_provider_routing_and_grounded_report(monkeypatch: pytest.Monk
     assert method_fb == "DETERMINISTIC_TEMPLATE"
     assert warning_fb is not None
     assert rep_fb["llm_model"] is None
+
+
+def test_reverse_grounding_check_and_resolution_checklist(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify post-generation reverse grounding rejects hallucinations and builds fix checklist."""
+    source = '{"case_number": "CASE-101", "policy_number": "POL-4421", "amount": 15000}'
+
+    ok_grounded, errs_grounded = report_generator._verify_llm_grounding(
+        "Case CASE-101 references POL-4421 for ₹15,000; this report does not approve or reject the claim.",
+        source,
+    )
+    assert ok_grounded is True
+    assert errs_grounded == []
+
+    ok_dec, errs_dec = report_generator._verify_llm_grounding(
+        "The claim is approved and ready for payout.", source
+    )
+    assert ok_dec is False
+    assert any("Unauthorized decision phrase" in e for e in errs_dec)
+
+    ok_num, errs_num = report_generator._verify_llm_grounding(
+        "Invoice amount is ₹99,999 under POL-8888.", source
+    )
+    assert ok_num is False
+    assert any("Ungrounded number/amount" in e for e in errs_num)
+    assert any("Ungrounded identifier" in e for e in errs_num)
+
+    # Hallucinating cloud LLM triggers fallback to deterministic template
+    monkeypatch.setattr(
+        report_generator,
+        "_call_cloud_llm_summary",
+        lambda prompt: "Claim is approved for ₹99,999 under POL-8888.",
+    )
+    monkeypatch.setattr(report_generator, "_call_ollama_summary", lambda prompt: None)
+
+    rep, method, warning = report_generator.generate_grounded_report(
+        {
+            "workflow_id": "wf-rev-1",
+            "case_id": "case-rev-1",
+            "execution_status": "WAITING_FOR_REVIEW",
+            "document_readiness": "READY",
+            "overall_verification_status": "NEEDS_REVIEW",
+            "requires_human_review": True,
+            "verification_summary": {"passed": 1, "needs_review": 1, "insufficient_evidence": 1},
+            "rule_results": [
+                {
+                    "rule_id": "R_POLICY_MATCH",
+                    "rule_name": "Policy Match",
+                    "status": "NEEDS_REVIEW",
+                    "severity": "HIGH",
+                    "explanation": "Policy ID mismatch between claim form and policy.",
+                    "evidence_items": [],
+                },
+                {
+                    "rule_id": "R_INVOICE_PRESENT",
+                    "rule_name": "Invoice Present",
+                    "status": "INSUFFICIENT_EVIDENCE",
+                    "severity": "MEDIUM",
+                    "explanation": "Repair invoice is missing.",
+                    "evidence_items": [],
+                },
+            ],
+            "retrieved_evidence": [],
+            "case_context": {"case_number": "CASE-101"},
+            "document_summary": {"completed_documents": 2, "total_documents": 3},
+        }
+    )
+
+    assert method == "DETERMINISTIC_TEMPLATE"
+    assert warning is not None and "reverse grounding" in warning.lower()
+    assert rep["grounding_check"]["passed"] is False
+    assert rep["grounding_check"]["fallback_applied"] is True
+    assert len(rep["grounding_check"]["violations"]) >= 2
+    assert len(rep["resolution_checklist"]) == 2
+    assert rep["resolution_checklist"][0]["rule_id"] == "R_POLICY_MATCH"
+    assert rep["resolution_checklist"][1]["rule_id"] == "R_INVOICE_PRESENT"
