@@ -28,6 +28,19 @@ import gradio as gr  # noqa: E402
 import uvicorn  # noqa: E402
 from app.main import app as fastapi_app  # noqa: E402
 
+try:
+    import spaces  # noqa: E402
+except ImportError:
+    spaces = None
+
+
+def _status_check() -> str:
+    return "ExpertDesk AI FastAPI backend is running."
+
+
+if spaces is not None:
+    _status_check = spaces.GPU(_status_check)
+
 with gr.Blocks(title="ExpertDesk AI Backend") as demo:
     gr.Markdown(
         "# ExpertDesk AI — Backend API\n"
@@ -36,9 +49,12 @@ with gr.Blocks(title="ExpertDesk AI Backend") as demo:
         "- Readiness: `/api/v1/health/ready`\n"
         "- API Prefix: `/api/v1`"
     )
+    status_btn = gr.Button("Check Backend Status")
+    status_out = gr.Textbox(label="Status")
+    status_btn.click(fn=_status_check, outputs=status_out)
 
-combined_app = gr.mount_gradio_app(fastapi_app, demo, path="/")
+app = gr.mount_gradio_app(fastapi_app, demo, path="/")
 
 if __name__ == "__main__":
-    port = int(os.getenv("PORT", "7860"))
-    uvicorn.run(combined_app, host="0.0.0.0", port=port)
+    port = int(os.getenv("GRADIO_SERVER_PORT") or os.getenv("PORT") or "7860")
+    uvicorn.run(app, host="0.0.0.0", port=port)
