@@ -74,3 +74,6 @@ pnpm dev
 - [API Contracts](docs/api.md)
 - [Security Guidelines](docs/security.md)
 - [Evaluation Plan](docs/evaluation.md)
+
+## Acknowledgements
+- [Equibles](https://equibles.com): stock market data API
