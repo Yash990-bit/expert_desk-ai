@@ -1,34 +1,34 @@
 const QUERY_FLOWS = [
   {
-    prompt: "“verify policy coverage window”",
+    prompt: "“Is this accident covered under the policy?”",
     target: "policy.pdf · p.4",
     pillClass: "border-[#0f5c54]/20 bg-[#d8ed9e]/55 text-[#162e26]",
     dotClass: "bg-[#0f5c54]",
     delay: "0s",
   },
   {
-    prompt: "“compare repair invoice vs estimate”",
+    prompt: "“Does the repair bill match the estimate?”",
     target: "invoice.pdf",
     pillClass: "border-[#6366f1]/25 bg-[#ece9fc] text-[#1f1b16]",
     dotClass: "bg-[#6366f1]",
     delay: "0.7s",
   },
   {
-    prompt: "“check vehicle registration match”",
+    prompt: "“Does the vehicle number match everywhere?”",
     target: "claim_form",
     pillClass: "border-[#b45309]/25 bg-[#fcefe3] text-[#1f1b16]",
     dotClass: "bg-[#b45309]",
     delay: "1.4s",
   },
   {
-    prompt: "“locate deductible exclusion clause”",
+    prompt: "“What deductible applies to this claim?”",
     target: "policy.pdf · p.11",
     pillClass: "border-[#0f5c54]/20 bg-[#e6f5ec] text-[#162e26]",
     dotClass: "bg-[#0f5c54]",
     delay: "2.1s",
   },
   {
-    prompt: "“audit all uploaded claim documents”",
+    prompt: "“Check all uploaded claim files together”",
     target: "4 documents",
     pillClass: "border-[#1f1b16]/15 bg-[#f7f4ee] text-[#1f1b16]",
     dotClass: "bg-[#162e26]",
@@ -37,17 +37,17 @@ const QUERY_FLOWS = [
 ];
 
 const EIGHT_RULE_CARDS = [
-  { title: "Policy Match", desc: "Cross-check policy IDs across PDFs" },
-  { title: "Vehicle Reg", desc: "Validate registration normalization" },
-  { title: "Date Window", desc: "Confirm incident within policy term" },
-  { title: "Invoice Check", desc: "Compare estimate vs billed totals" },
-  { title: "Docs Present", desc: "Verify required packet uploads" },
-  { title: "Claimant ID", desc: "Match insured & claimant names" },
-  { title: "Duplicate Guard", desc: "Flag conflicting duplicate entries" },
-  { title: "Coverage Limit", desc: "Check claim against IDV ceiling" },
+  { title: "Policy Match", desc: "Confirms the same policy number on every file" },
+  { title: "Vehicle Number", desc: "Matches the car registration across documents" },
+  { title: "Incident Dates", desc: "Checks the accident happened while insured" },
+  { title: "Bill vs Estimate", desc: "Spots differences in repair amounts" },
+  { title: "Missing Files", desc: "Flags if any required document is missing" },
+  { title: "Owner Name", desc: "Verifies the claimant matches the policy" },
+  { title: "Duplicate Check", desc: "Catches repeated or conflicting entries" },
+  { title: "Coverage Limit", desc: "Checks the claim stays within policy limits" },
 ];
 
-/** Original ExpertDesk AI capabilities bento grid with slow animated connector dots. */
+/** User-friendly capabilities bento grid with slow animated connector dots. */
 export function CapabilitiesBentoSection() {
   return (
     <section
@@ -57,23 +57,23 @@ export function CapabilitiesBentoSection() {
       {/* Top Heading */}
       <div className="max-w-2xl space-y-3">
         <span className="inline-flex items-center rounded-full border border-[#1f1b16]/12 bg-[#fdfbf7] px-3 py-1 font-mono text-[11px] font-medium text-[#5e554a]">
-          Capabilities
+          Features
         </span>
         <h2 className="font-display text-3xl font-medium tracking-[-0.02em] text-[#1f1b16] sm:text-4xl">
-          Built for auditable motor claims operations.
+          Built for teams who review real claims every day.
         </h2>
       </div>
 
       {/* Bento Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left Tall Card: Query Flows with Slowly Moving Dots */}
+        {/* Left Tall Card: Ask Anything in Plain English */}
         <div className="flex flex-col justify-between rounded-3xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 sm:p-7 shadow-[0_8px_28px_rgba(31,27,22,0.04)] lg:col-span-6 lg:row-span-2 space-y-6">
           <div className="space-y-2">
             <h3 className="text-xl font-semibold tracking-tight text-[#1f1b16]">
-              Query any clause. Verify any figure.
+              Ask in plain English. Get exact page proof.
             </h3>
             <p className="text-sm leading-relaxed text-[#5e554a]">
-              Inspect policy coverage, deductibles, and cross-document mismatches in plain language. Hybrid search fuses Qdrant vectors with BM25 and links every answer to exact PDF pages.
+              No more scrolling through 40-page PDFs with Ctrl+F. Ask a simple question about coverage, deductibles, or bills and jump straight to the exact document and page number.
             </p>
           </div>
 
@@ -114,14 +114,14 @@ export function CapabilitiesBentoSection() {
           </div>
         </div>
 
-        {/* Top-Right Warm Mat Card: Eight Deterministic Rules */}
+        {/* Top-Right Warm Mat Card: Eight Automatic Checks */}
         <div className="rounded-3xl border border-[#1f1b16]/10 bg-[#efe9df]/75 p-6 sm:p-7 lg:col-span-6 space-y-4">
           <div className="space-y-1.5">
             <h3 className="text-lg font-semibold tracking-tight text-[#1f1b16]">
-              Eight rules, one deterministic engine
+              Eight automatic checks on every claim
             </h3>
             <p className="text-xs leading-relaxed text-[#5e554a]">
-              Every claim packet runs through eight auditable Python validation checks before any AI summary is generated.
+              Before a reviewer even opens the file, every claim is checked against eight clear rules so nothing slips through the cracks.
             </p>
           </div>
 
@@ -142,21 +142,21 @@ export function CapabilitiesBentoSection() {
           </div>
         </div>
 
-        {/* Middle-Right Card: Cross-Document Checks with Ping-Pong Dot */}
+        {/* Middle-Right Card: Cross-Document Comparison */}
         <div className="rounded-3xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 sm:p-7 shadow-[0_8px_28px_rgba(31,27,22,0.04)] lg:col-span-6 space-y-4">
           <div className="space-y-1.5">
             <h3 className="text-lg font-semibold tracking-tight text-[#1f1b16]">
-              Cross-document checks in one pass
+              Compare documents side by side automatically
             </h3>
             <p className="text-xs leading-relaxed text-[#5e554a]">
-              Compare extracted fields from claim forms against repair invoices and policy schedules without manual tab-switching.
+              Spot mismatches between the claim form, garage invoice, and policy schedule in one glance — no switching between tabs.
             </p>
           </div>
 
           <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
             <div className="flex-1 rounded-2xl border border-[#6366f1]/25 bg-[#ece9fc]/65 p-3.5 space-y-1">
               <div className="text-xs font-semibold text-[#1f1b16]">
-                Claim Form Fields
+                Claim Form
               </div>
               <div className="font-mono text-[11px] text-[#5e554a]">
                 • POL-88421 · DL-04-AB-1920
@@ -173,7 +173,7 @@ export function CapabilitiesBentoSection() {
 
             <div className="flex-1 rounded-2xl border border-[#0f5c54]/20 bg-[#e6f5ec]/75 p-3.5 space-y-1">
               <div className="text-xs font-semibold text-[#162e26]">
-                Repair Invoice &amp; Policy
+                Repair Bill &amp; Policy
               </div>
               <div className="font-mono text-[11px] text-[#0f5c54]">
                 • ₹48,500 · Verified Match
@@ -182,23 +182,23 @@ export function CapabilitiesBentoSection() {
           </div>
         </div>
 
-        {/* Bottom-Left Card: Grounded AI & Guardrails */}
+        {/* Bottom-Left Card: Honest AI Summaries */}
         <div className="flex flex-col justify-between rounded-3xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 sm:p-7 shadow-[0_8px_28px_rgba(31,27,22,0.04)] lg:col-span-6 space-y-5">
           <div className="space-y-2">
             <h3 className="text-lg font-semibold tracking-tight text-[#1f1b16]">
-              AI that proves every claim
+              AI summaries you can actually trust
             </h3>
             <p className="text-xs leading-relaxed text-[#5e554a]">
-              Open-source LLMs (Qwen2.5 &amp; Llama-3.3) summarize only verified facts, gated by our Reverse Grounding Check so ungrounded numbers or decisions are blocked automatically.
+              The assistant summarizes only what is written in your uploaded files. Every number and policy detail is double-checked against the original document, and AI never approves or rejects a claim on its own.
             </p>
           </div>
 
           <div className="space-y-2 border-t border-[#1f1b16]/8 pt-4 text-xs">
             {[
-              { label: "Auto-approve / auto-reject", val: "Disabled", solid: false },
-              { label: "Decision-support boundary", val: "Enforced", solid: false },
-              { label: "Unsupported claims", val: "0 Allowed", solid: false },
-              { label: "Human reviewer sign-off", val: "Required", solid: true },
+              { label: "Automatic claim approval", val: "Never", solid: false },
+              { label: "Made-up numbers or guesses", val: "Blocked", solid: false },
+              { label: "Exact page citations", val: "Included", solid: false },
+              { label: "Final human decision", val: "Required", solid: true },
             ].map((item) => (
               <div key={item.label} className="flex items-center justify-between">
                 <span className="text-[#5e554a]">{item.label}</span>
@@ -216,28 +216,28 @@ export function CapabilitiesBentoSection() {
           </div>
         </div>
 
-        {/* Bottom-Right Card: Role-Based Security & Persistence */}
+        {/* Bottom-Right Card: Private & Team-Controlled */}
         <div className="flex flex-col justify-between rounded-3xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 sm:p-7 shadow-[0_8px_28px_rgba(31,27,22,0.04)] lg:col-span-6 space-y-5">
           <div className="space-y-2">
             <h3 className="text-lg font-semibold tracking-tight text-[#1f1b16]">
-              Role-based security &amp; audit trail
+              Built for team privacy and accountability
             </h3>
             <p className="text-xs leading-relaxed text-[#5e554a]">
-              Argon2id password hashing, JWT RBAC isolation across Claims Processors, Senior Reviewers, and Admins, plus LangGraph state snapshots persisted in Neon PostgreSQL.
+              Keep every claim separated by team member and role. Staff can prepare claims, while only authorized Senior Reviewers can complete reviews — with every step saved for audit.
             </p>
           </div>
 
           <div className="space-y-2 border-t border-[#1f1b16]/8 pt-4 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-[#5e554a]">Cross-user case isolation</span>
+              <span className="text-[#5e554a]">Role-based team access</span>
               <span className="rounded-full bg-[#162e26] px-2.5 py-0.5 font-mono text-[11px] font-medium text-white">
-                RBAC Active
+                Enforced
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[#5e554a]">Restart-safe workflow checkpoints</span>
+              <span className="text-[#5e554a]">Full review history saved</span>
               <span className="rounded-full bg-[#0f5c54] px-2.5 py-0.5 font-mono text-[11px] font-medium text-white">
-                Persisted
+                Always On
               </span>
             </div>
           </div>

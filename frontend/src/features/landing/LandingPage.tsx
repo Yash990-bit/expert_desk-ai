@@ -237,9 +237,9 @@ export function LandingPage({
                 </h1>
 
                 <p className="max-w-xl text-base leading-relaxed text-[#5e554a]">
-                  An AI-powered insurance claims intelligence platform that transforms documents
-                  into traceable evidence, deterministic verification, and explainable review
-                  workflows.
+                  Turn messy claim PDFs into clear, verified answers. Automatically check policy
+                  details, spot mismatches, and give your review team exact page proof for every
+                  decision.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -308,7 +308,7 @@ export function LandingPage({
                     </span>
                     <div className="inline-flex items-center gap-2 rounded-xl border border-[#1f1b16]/12 bg-[#f7f4ee] px-3 py-1 text-xs font-medium text-[#1f1b16]">
                       <span className="font-mono text-[11px] text-[#5e554a]">
-                        LangGraph Pipeline
+                        Live Claim Check
                       </span>
                       <span className="flex items-center gap-1" aria-hidden="true">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#6366f1]" />
