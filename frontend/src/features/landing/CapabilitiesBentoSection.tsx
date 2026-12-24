@@ -173,7 +173,7 @@ export function CapabilitiesBentoSection() {
             </div>
 
             <div className="relative hidden h-5 w-12 shrink-0 items-center sm:flex">
-              <div className="w-full border-t-2 border-[#162e26]" />
+              <div className="h-[2px] w-full bg-gradient-to-r from-[#6366f1] to-[#0f5c54]" />
               <span
                 aria-hidden="true"
                 className="animate-flow-pingpong absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[#162e26]"
