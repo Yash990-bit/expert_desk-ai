@@ -5,6 +5,7 @@ import { getDashboardApi } from "../../services/casesApi";
 import { getLatestVerificationApi } from "../../services/verificationApi";
 import { AuthModal, type AuthModalMode } from "../auth/AuthModal";
 import { BrandLogo } from "../../components/BrandLogo";
+import { CarJourneySection } from "./CarJourneySection";
 import { useAuth } from "../auth/AuthContext";
 
 export type PublicSection = "home" | "features" | "how-it-works";
@@ -478,6 +479,10 @@ export function LandingPage({
             </div>
           </section>
 
+          <CarJourneySection
+            onExplore={() => handleProtectedAction("/cases/new", "register")}
+          />
+
           {/* Measured Guarantees + Supported Motor Documents Strip */}
           <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-6 py-4">
@@ -605,6 +610,9 @@ export function LandingPage({
       {/* HOW IT WORKS VIEW */}
       {section === "how-it-works" && (
         <>
+          <CarJourneySection
+            onExplore={() => handleProtectedAction("/cases/new", "register")}
+          />
           <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20 space-y-10">
             <div className="max-w-2xl space-y-2">
               <div className="font-mono text-xs font-medium text-[#0f5c54]">CLAIM LIFECYCLE</div>
