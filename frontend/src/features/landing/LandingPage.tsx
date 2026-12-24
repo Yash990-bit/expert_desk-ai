@@ -8,6 +8,7 @@ import { BrandLogo } from "../../components/BrandLogo";
 import { CapabilitiesBentoSection } from "./CapabilitiesBentoSection";
 import { CarJourneySection } from "./CarJourneySection";
 import { PracticePromptsSection } from "./PracticePromptsSection";
+import { TeamRolesSection } from "./TeamRolesSection";
 import { ThreeStepsSection } from "./ThreeStepsSection";
 import { useAuth } from "../auth/AuthContext";
 
@@ -770,6 +771,10 @@ export function LandingPage({
           <PracticePromptsSection />
 
           <ThreeStepsSection />
+
+          <TeamRolesSection
+            onOpenWorkspace={() => handleProtectedAction("/dashboard", "login")}
+          />
 
           {/* Measured Guarantees + Supported Motor Documents Strip */}
           <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-6">
