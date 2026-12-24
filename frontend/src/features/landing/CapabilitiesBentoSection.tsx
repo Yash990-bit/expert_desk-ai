@@ -1,34 +1,34 @@
 const QUERY_FLOWS = [
   {
-    prompt: "“Is this accident covered under the policy?”",
+    prompt: "“Is this accident covered?”",
     target: "policy.pdf · p.4",
     pillClass: "border-[#0f5c54]/20 bg-[#d8ed9e]/55 text-[#162e26]",
     dotClass: "bg-[#0f5c54]",
     delay: "0s",
   },
   {
-    prompt: "“Does the repair bill match the estimate?”",
+    prompt: "“Match bill vs estimate”",
     target: "invoice.pdf",
     pillClass: "border-[#6366f1]/25 bg-[#ece9fc] text-[#1f1b16]",
     dotClass: "bg-[#6366f1]",
     delay: "0.7s",
   },
   {
-    prompt: "“Does the vehicle number match everywhere?”",
+    prompt: "“Verify vehicle number”",
     target: "claim_form",
     pillClass: "border-[#b45309]/25 bg-[#fcefe3] text-[#1f1b16]",
     dotClass: "bg-[#b45309]",
     delay: "1.4s",
   },
   {
-    prompt: "“What deductible applies to this claim?”",
+    prompt: "“Find my deductible rule”",
     target: "policy.pdf · p.11",
     pillClass: "border-[#0f5c54]/20 bg-[#e6f5ec] text-[#162e26]",
     dotClass: "bg-[#0f5c54]",
     delay: "2.1s",
   },
   {
-    prompt: "“Check all uploaded claim files together”",
+    prompt: "“Check all claim files”",
     target: "4 documents",
     pillClass: "border-[#1f1b16]/15 bg-[#f7f4ee] text-[#1f1b16]",
     dotClass: "bg-[#162e26]",
@@ -68,8 +68,8 @@ export function CapabilitiesBentoSection() {
       {/* Bento Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left Tall Card: Ask Anything in Plain English */}
-        <div className="flex flex-col justify-between rounded-3xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 sm:p-7 shadow-[0_8px_28px_rgba(31,27,22,0.04)] lg:col-span-6 lg:row-span-2 space-y-6">
-          <div className="space-y-2">
+        <div className="flex flex-col rounded-3xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 sm:p-8 shadow-[0_8px_28px_rgba(31,27,22,0.04)] lg:col-span-6 lg:row-span-2 space-y-8">
+          <div className="space-y-2.5">
             <h3 className="text-xl font-semibold tracking-tight text-[#1f1b16]">
               Ask in plain English. Get exact page proof.
             </h3>
@@ -78,13 +78,13 @@ export function CapabilitiesBentoSection() {
             </p>
           </div>
 
-          <div className="space-y-3.5 pt-2">
+          <div className="space-y-5">
             {QUERY_FLOWS.map((row) => (
               <div
                 key={row.prompt}
-                className="flex items-center justify-between gap-2.5"
+                className="flex items-center justify-between gap-3"
               >
-                <span className="shrink-0 rounded-full border border-[#1f1b16]/10 bg-[#f7f4ee] px-3.5 py-2 text-xs text-[#1f1b16]">
+                <span className="shrink-0 rounded-full border border-[#1f1b16]/10 bg-[#f7f4ee] px-4 py-2.5 text-[13px] font-medium text-[#1f1b16]">
                   {row.prompt}
                 </span>
 
