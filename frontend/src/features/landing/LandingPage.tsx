@@ -481,8 +481,8 @@ export function LandingPage({
 
           {/* Editorial Contrast Strip (Between Hero & Car Journey) */}
           <section className="bg-[#f7f4ee]">
-            <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-20">
-              <div className="lg:col-span-7">
+            <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:py-20">
+              <div className="lg:col-span-6">
                 <p className="font-display text-3xl font-medium leading-[1.18] tracking-[-0.02em] text-[#7b7266] sm:text-4xl">
                   A policy schedule, a claim form, a repair invoice.{" "}
                   <span className="text-[#162e26]">
@@ -492,7 +492,7 @@ export function LandingPage({
                 </p>
               </div>
 
-              <div className="space-y-3 lg:col-span-5">
+              <div className="space-y-3 lg:col-span-5 lg:col-start-8">
                 <div className="flex items-center justify-between rounded-2xl border border-dashed border-[#1f1b16]/20 bg-[#f7f4ee] px-5 py-3.5">
                   <span className="text-sm text-[#5e554a]">
                     Manual PDF cross-checking
