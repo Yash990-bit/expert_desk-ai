@@ -55,12 +55,13 @@ export function CapabilitiesBentoSection() {
       className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20 space-y-10"
     >
       {/* Top Heading */}
-      <div className="max-w-2xl space-y-3">
+      <div className="max-w-3xl space-y-3">
         <span className="inline-flex items-center rounded-full border border-[#1f1b16]/12 bg-[#fdfbf7] px-3 py-1 font-mono text-[11px] font-medium text-[#5e554a]">
           Features
         </span>
         <h2 className="font-display text-3xl font-medium tracking-[-0.02em] text-[#1f1b16] sm:text-4xl">
-          Built for teams who review real claims every day.
+          Built for teams who review{" "}
+          <span className="whitespace-nowrap">real claims every day.</span>
         </h2>
       </div>
 
