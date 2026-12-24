@@ -16,28 +16,28 @@ export type PublicSection = "home" | "features" | "how-it-works";
 
 const SECONDARY_FEATURES = [
   {
-    title: "Deterministic Claims Verification",
+    title: "Eight Automatic Rule Checks",
     detail:
-      "Evaluates eight auditable Python rules covering policy validity, vehicle registration, incident dates, and invoice-to-claim consistency.",
-    meta: "NEEDS_REVIEW > FAIL > INSUFFICIENT_EVIDENCE > PASS",
+      "Every claim is checked against eight clear verification rules covering policy validity, vehicle numbers, accident dates, and repair bills.",
+    meta: "Verified · Needs Review · Flagged",
   },
   {
-    title: "Explainable AI Reports",
+    title: "Honest, Source-Checked Summaries",
     detail:
-      "Generates structured verification reports grounded strictly in persisted evidence, with local Ollama narrative support and deterministic fallback.",
-    meta: "Exportable JSON & Printable Audit View",
+      "Generates plain-English claim summaries backed strictly by your uploaded files — any unverified number or unauthorized decision is blocked.",
+    meta: "Exportable & Printable Audit Report",
   },
   {
-    title: "Human-in-the-Loop Review",
+    title: "Human-in-the-Loop Sign-Off",
     detail:
-      "Pauses LangGraph execution in PostgreSQL whenever review is required, letting authorized reviewers inspect evidence and resume without repeating checks.",
-    meta: "Preserves original verification_run_id",
+      "Pauses whenever human attention is needed so an authorized Senior Reviewer can inspect the exact page proof before finalizing.",
+    meta: "Human Reviewer Always Decides",
   },
   {
-    title: "Role-Based Access Control",
+    title: "Role-Based Team Privacy",
     detail:
-      "Enforces backend authorization and cross-user case isolation across Claims Processors, Senior Reviewers, and Administrators.",
-    meta: "Argon2id + In-Memory JWT + RBAC",
+      "Keeps every claim isolated by team role across Claims Processors, Senior Reviewers, and Administrators with a full audit trail.",
+    meta: "Claims Processor · Senior Reviewer · Admin",
   },
 ];
 
@@ -835,75 +835,82 @@ export function LandingPage({
 
       {/* FEATURES VIEW */}
       {section === "features" && (
-        <section id="features" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20 space-y-10">
-          <div className="max-w-2xl space-y-2">
-            <div className="font-mono text-xs font-medium text-[#0f5c54]">PLATFORM CAPABILITIES</div>
-            <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-[#1f1b16] sm:text-4xl">
-              Built for auditable insurance operations
-            </h1>
-            <p className="text-sm leading-relaxed text-[#5e554a] sm:text-base">
-              Every capability in ExpertDesk AI is backed by persisted data, deterministic logic, and
-              role-based access control.
-            </p>
-          </div>
-
-          {/* 2 Spotlight Feature Cards */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-medium text-[#0f5c54]">PHASE 3 · DOCLING</span>
-                <span className="rounded-md bg-[#efe9df] px-2 py-0.5 font-mono text-[11px] text-[#5e554a]">
-                  5 Motor Claim Types
-                </span>
-              </div>
-              <h2 className="font-display text-2xl font-medium text-[#1f1b16]">
-                Intelligent Document Processing
-              </h2>
-              <p className="text-sm leading-relaxed text-[#5e554a]">
-                Parses multi-page motor policies, claim forms, repair estimates, invoices, and police
-                reports into Pydantic-validated schemas with field-level page provenance.
+        <>
+          <section id="features" className="mx-auto max-w-6xl px-4 pt-14 pb-6 sm:px-6 lg:pt-18 space-y-10">
+            <div className="max-w-2xl space-y-3">
+              <span className="inline-flex items-center rounded-full border border-[#1f1b16]/12 bg-[#fdfbf7] px-3 py-1 font-mono text-xs font-medium text-[#5e554a]">
+                Platform features
+              </span>
+              <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-[#162e26] sm:text-4xl">
+                Everything your claims team needs{" "}
+                <span className="text-[#7b7266]">in one calm workspace.</span>
+              </h1>
+              <p className="text-sm leading-relaxed text-[#5e554a] sm:text-base">
+                Read claim PDFs, spot mismatches automatically, jump to exact policy pages, and keep final decisions with human reviewers.
               </p>
-              <div className="rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5 font-mono text-xs text-[#5e554a]">
-                policy_number · vehicle_registration · policy_dates · total_invoice_amount
+            </div>
+
+            {/* 2 Spotlight Feature Cards */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <div className="rounded-3xl border border-[#1f1b16]/10 bg-white p-6 sm:p-7 shadow-[0_8px_28px_rgba(31,27,22,0.04)] space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-medium text-[#0f5c54]">01 · DOCUMENT READING</span>
+                  <span className="rounded-full bg-[#efe9df] px-3 py-0.5 font-mono text-xs text-[#5e554a]">
+                    5 Claim File Types
+                  </span>
+                </div>
+                <h2 className="font-display text-2xl font-medium text-[#162e26]">
+                  Automatic Field &amp; Table Reading
+                </h2>
+                <p className="text-sm leading-relaxed text-[#5e554a]">
+                  Upload motor policies, claim forms, repair estimates, garage bills, and police reports. Key details and tables are pulled out cleanly with page numbers attached.
+                </p>
+                <div className="rounded-xl border border-[#1f1b16]/8 bg-[#f7f4ee] px-4 py-3 font-mono text-xs text-[#5e554a]">
+                  Policy Number · Vehicle Plate · Policy Dates · Repair Bill Total
+                </div>
+              </div>
+
+              <div className="rounded-3xl border border-[#1f1b16]/10 bg-white p-6 sm:p-7 shadow-[0_8px_28px_rgba(31,27,22,0.04)] space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-medium text-[#0f5c54]">
+                    02 · SMART POLICY SEARCH
+                  </span>
+                  <span className="rounded-full bg-[#d8ed9e]/70 px-3 py-0.5 font-mono text-xs font-medium text-[#162e26]">
+                    Exact Page Proof
+                  </span>
+                </div>
+                <h2 className="font-display text-2xl font-medium text-[#162e26]">
+                  Find Answers Across Long Policies
+                </h2>
+                <p className="text-sm leading-relaxed text-[#5e554a]">
+                  Ask questions in plain English or search by policy ID. ExpertDesk AI finds the exact clause and highlights the document and page number for instant verification.
+                </p>
+                <div className="rounded-xl border border-[#1f1b16]/8 bg-[#f7f4ee] px-4 py-3 font-mono text-xs text-[#5e554a]">
+                  Quoted Policy Clauses · Page Citations · Zero Guesswork
+                </div>
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-medium text-[#0f5c54]">
-                  PHASE 4 · QDRANT + BM25
-                </span>
-                <span className="rounded-md bg-[#efe9df] px-2 py-0.5 font-mono text-[11px] text-[#5e554a]">
-                  RRF + Cross-Encoder
-                </span>
-              </div>
-              <h2 className="font-display text-2xl font-medium text-[#1f1b16]">
-                Hybrid Evidence Retrieval
-              </h2>
-              <p className="text-sm leading-relaxed text-[#5e554a]">
-                Combines dense Qdrant vector search, BM25 lexical matching, Reciprocal Rank Fusion,
-                and Cross-Encoder reranking so both exact IDs and semantic clauses surface reliably.
-              </p>
-              <div className="rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5 font-mono text-xs text-[#5e554a] tabular-nums">
-                Recall@3 1.000 · MRR 1.000 · Provenance 1.000 (v1.0.0 synthetic benchmark)
-              </div>
+            {/* 4 Core Capabilities */}
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {SECONDARY_FEATURES.map((feat) => (
+                <div
+                  key={feat.title}
+                  className="rounded-3xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 sm:p-7 space-y-2.5"
+                >
+                  <h3 className="text-lg font-semibold text-[#162e26]">{feat.title}</h3>
+                  <p className="text-sm leading-relaxed text-[#5e554a]">{feat.detail}</p>
+                  <div className="pt-1 font-mono text-xs font-medium text-[#0f5c54]">{feat.meta}</div>
+                </div>
+              ))}
             </div>
-          </div>
+          </section>
 
-          {/* 4 Core Ledger Capabilities */}
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {SECONDARY_FEATURES.map((feat) => (
-              <div
-                key={feat.title}
-                className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-2.5"
-              >
-                <h3 className="text-base font-medium text-[#1f1b16]">{feat.title}</h3>
-                <p className="text-sm leading-relaxed text-[#5e554a]">{feat.detail}</p>
-                <div className="pt-1 font-mono text-xs text-[#0f5c54]">{feat.meta}</div>
-              </div>
-            ))}
-          </div>
-        </section>
+          <CapabilitiesBentoSection />
+          <TeamRolesSection
+            onOpenWorkspace={() => handleProtectedAction("/dashboard", "login")}
+          />
+        </>
       )}
 
       {/* HOW IT WORKS VIEW */}
