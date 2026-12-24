@@ -193,7 +193,7 @@ export function LandingPage({
               <button
                 type="button"
                 onClick={() => navigate("/dashboard")}
-                className="h-9 rounded-full bg-[#161513] px-4 text-sm font-medium text-white transition-colors hover:bg-[#2c2a26]"
+                className="h-9 rounded-full bg-[#0f5c54] px-4 text-sm font-medium text-white transition-colors hover:bg-[#0b4842]"
               >
                 Open Dashboard
               </button>
@@ -209,7 +209,7 @@ export function LandingPage({
                 <button
                   type="button"
                   onClick={() => openAuthModal("register", "/dashboard")}
-                  className="h-9 rounded-full bg-[#161513] px-4 text-sm font-medium text-white transition-colors hover:bg-[#2c2a26]"
+                  className="h-9 rounded-full bg-[#0f5c54] px-4 text-sm font-medium text-white transition-colors hover:bg-[#0b4842]"
                 >
                   Get Started
                 </button>
