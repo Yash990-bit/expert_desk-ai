@@ -426,38 +426,38 @@ export function LandingPage({
                           <div className="flex items-center justify-between rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5">
                             <div>
                               <div className="font-medium text-[#1f1b16]">
-                                Policy Coverage Validity
+                                Policy Coverage Check
                               </div>
                               <div className="font-mono text-[11px] text-[#7b7266]">
-                                motor_policy.pdf · Page 2
+                                Motor Policy · Page 2
                               </div>
                             </div>
-                            <span className="font-mono font-medium text-emerald-700">PASS</span>
+                            <span className="font-mono font-medium text-emerald-700">Verified</span>
                           </div>
 
                           <div className="flex items-center justify-between rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5">
                             <div>
                               <div className="font-medium text-[#1f1b16]">
-                                Vehicle Registration Consistency
+                                Vehicle Number Match
                               </div>
                               <div className="font-mono text-[11px] text-[#7b7266]">
-                                claim_form.pdf · Page 1
+                                Claim Form · Page 1
                               </div>
                             </div>
-                            <span className="font-mono font-medium text-emerald-700">PASS</span>
+                            <span className="font-mono font-medium text-emerald-700">Verified</span>
                           </div>
 
                           <div className="flex items-center justify-between rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5">
                             <div>
                               <div className="font-medium text-[#1f1b16]">
-                                Claim Amount vs Repair Invoice
+                                Claim vs Repair Bill
                               </div>
                               <div className="font-mono text-[11px] text-[#7b7266]">
-                                repair_invoice.pdf · Page 1
+                                Repair Bill · Page 1
                               </div>
                             </div>
                             <span className="font-mono font-medium text-amber-700">
-                              NEEDS_REVIEW
+                              Needs Review
                             </span>
                           </div>
                         </div>
