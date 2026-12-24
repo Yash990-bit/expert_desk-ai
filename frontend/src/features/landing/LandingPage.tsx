@@ -7,6 +7,7 @@ import { AuthModal, type AuthModalMode } from "../auth/AuthModal";
 import { BrandLogo } from "../../components/BrandLogo";
 import { CapabilitiesBentoSection } from "./CapabilitiesBentoSection";
 import { CarJourneySection } from "./CarJourneySection";
+import { PracticePromptsSection } from "./PracticePromptsSection";
 import { useAuth } from "../auth/AuthContext";
 
 export type PublicSection = "home" | "features" | "how-it-works";
@@ -764,6 +765,8 @@ export function LandingPage({
           <CarJourneySection
             onExplore={() => handleProtectedAction("/cases/new", "register")}
           />
+
+          <PracticePromptsSection />
 
           {/* Measured Guarantees + Supported Motor Documents Strip */}
           <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-6">
