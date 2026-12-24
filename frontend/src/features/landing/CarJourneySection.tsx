@@ -4,7 +4,6 @@ import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
-ScrollTrigger.clearScrollMemory("manual");
 
 interface CarJourneySectionProps {
   onExplore: () => void;
