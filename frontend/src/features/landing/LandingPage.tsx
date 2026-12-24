@@ -229,8 +229,8 @@ export function LandingPage({
       {section === "home" && (
         <>
           <section className="border-b border-[#1f1b16]/10">
-            <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
-              <div className="space-y-6 lg:col-span-6">
+            <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
+              <div className="space-y-6 lg:col-span-5">
                 <div className="inline-flex items-center gap-2 rounded-md border border-[#1f1b16]/10 bg-[#fdfbf7] px-3 py-1 text-xs font-medium text-[#0f5c54]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#0f5c54]" />
                   Motor Insurance Claims Decision Support
@@ -289,22 +289,22 @@ export function LandingPage({
               </div>
 
               {/* Tactile Desk Mat + Verification Ledger Preview (Live when authenticated, Sample when logged out) */}
-              <div className="relative p-4 sm:p-6 lg:col-span-6">
-                {/* Layered tilted pastel cards peeking clearly behind the main white card */}
+              <div className="group relative p-4 sm:p-6 lg:col-span-7">
+                {/* Smooth, subtly tilted pastel cards peeking cleanly behind the wider white card */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-3 sm:inset-4 -rotate-[3.2deg] -translate-x-2 -translate-y-1 rounded-3xl border-[1.5px] border-[#c4bce8] bg-[#ebe8fc] shadow-xs"
+                  className="pointer-events-none absolute inset-3 sm:inset-4 -rotate-[2.2deg] -translate-x-1.5 -translate-y-0.5 rounded-[26px] border border-[#c7bff0]/75 bg-[#ece9fc]/80 transition-transform duration-500 ease-out group-hover:-rotate-[2.8deg]"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-3 sm:inset-4 rotate-[2.8deg] translate-x-2 translate-y-0.5 rounded-3xl border-[1.5px] border-[#ecc9a8] bg-[#fceddf] shadow-xs"
+                  className="pointer-events-none absolute inset-3 sm:inset-4 rotate-[1.8deg] translate-x-1.5 translate-y-0.5 rounded-[26px] border border-[#ebd0b5]/75 bg-[#fcefe3]/80 transition-transform duration-500 ease-out group-hover:rotate-[2.4deg]"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-3 sm:inset-4 -rotate-[1.2deg] translate-y-2 rounded-3xl border-[1.5px] border-[#b4dec4] bg-[#e5f6eb] shadow-xs"
+                  className="pointer-events-none absolute inset-3 sm:inset-4 -rotate-[0.7deg] translate-y-1.5 rounded-[26px] border border-[#b9e0c7]/75 bg-[#e6f5ec]/80 transition-transform duration-500 ease-out group-hover:-rotate-[1.1deg]"
                 />
 
-                <div className="relative z-10 rounded-3xl border border-[#1f1b16]/10 bg-white p-5 sm:p-6 shadow-[0_18px_45px_rgba(31,27,22,0.08)] space-y-4">
+                <div className="relative z-10 rounded-[24px] border border-[#1f1b16]/10 bg-white p-6 sm:p-7 shadow-[0_20px_50px_rgba(31,27,22,0.06)] space-y-5">
                   {/* Top Bar matching clean Switchboard-style header */}
                   <div className="flex items-center justify-between gap-3 border-b border-[#1f1b16]/8 pb-3.5">
                     <span className="text-sm font-semibold tracking-tight text-[#1f1b16]">
