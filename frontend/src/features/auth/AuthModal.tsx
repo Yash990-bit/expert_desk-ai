@@ -145,11 +145,12 @@ export function AuthModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      onClick={onClose}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div
         className="w-full max-w-md rounded-2xl border border-[#1f1b16]/12 bg-[#fdfbf7] p-6 shadow-[0_24px_60px_rgba(31,27,22,0.18)] sm:p-8"
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
