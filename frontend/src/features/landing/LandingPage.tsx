@@ -293,9 +293,21 @@ export function LandingPage({
                   <button
                     type="button"
                     onClick={() => handleProtectedAction("/dashboard", "register")}
-                    className="h-11 rounded-full bg-[#0f5c54] px-6 text-sm font-medium text-white hover:bg-[#0b4842]"
+                    className="inline-flex h-11 items-center gap-2 rounded-full bg-[#0f5c54] px-6 text-sm font-medium text-white hover:bg-[#0b4842]"
                   >
-                    Get Started &nearr;
+                    <span>Get Started</span>
+                    <svg
+                      viewBox="0 0 16 16"
+                      className="h-3.5 w-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+                    </svg>
                   </button>
                   <Link
                     to="/how-it-works"
