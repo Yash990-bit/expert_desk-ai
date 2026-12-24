@@ -479,6 +479,45 @@ export function LandingPage({
             </div>
           </section>
 
+          {/* Editorial Contrast Strip (Between Hero & Car Journey) */}
+          <section className="border-b border-[#1f1b16]/10 bg-[#f7f4ee]">
+            <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-20">
+              <div className="lg:col-span-7">
+                <p className="font-display text-3xl font-medium leading-[1.18] tracking-[-0.02em] text-[#7b7266] sm:text-4xl">
+                  A policy schedule, a claim form, a repair invoice.{" "}
+                  <span className="text-[#162e26]">
+                    One verification desk for all of them.
+                  </span>{" "}
+                  Audit every clause without losing the paper trail.
+                </p>
+              </div>
+
+              <div className="space-y-3 lg:col-span-5">
+                <div className="flex items-center justify-between rounded-2xl border border-dashed border-[#1f1b16]/20 bg-[#f7f4ee] px-5 py-3.5">
+                  <span className="text-sm text-[#5e554a]">
+                    Manual PDF cross-checking
+                  </span>
+                  <span className="flex items-center gap-2" aria-hidden="true">
+                    <span className="h-3 w-3 rounded-full bg-[#0f5c54]" />
+                    <span className="h-3 w-3 rounded-full border border-dashed border-[#1f1b16]/30" />
+                    <span className="h-3 w-3 rounded-full border border-dashed border-[#1f1b16]/30" />
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between rounded-2xl border border-[#1f1b16]/10 bg-white px-5 py-3.5 shadow-[0_12px_30px_rgba(31,27,22,0.06)]">
+                  <span className="text-sm font-semibold text-[#162e26]">
+                    ExpertDesk AI
+                  </span>
+                  <span className="flex items-center gap-2" aria-hidden="true">
+                    <span className="h-3 w-3 rounded-full bg-[#0f5c54]" />
+                    <span className="h-3 w-3 rounded-full bg-[#d8ed9e] ring-1 ring-[#162e26]/25" />
+                    <span className="h-3 w-3 rounded-full bg-[#b45309]" />
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+
           <CarJourneySection
             onExplore={() => handleProtectedAction("/cases/new", "register")}
           />
