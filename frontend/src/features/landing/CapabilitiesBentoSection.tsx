@@ -42,14 +42,54 @@ const QUERY_FLOWS = [
 ];
 
 const EIGHT_RULE_CARDS = [
-  { title: "Policy Match", desc: "Match policy IDs" },
-  { title: "Vehicle Number", desc: "Verify car plate" },
-  { title: "Incident Dates", desc: "Check insured dates" },
-  { title: "Bill vs Estimate", desc: "Compare repair totals" },
-  { title: "Missing Files", desc: "Check required PDFs" },
-  { title: "Owner Name", desc: "Verify claimant name" },
-  { title: "Duplicate Check", desc: "Spot repeat entries" },
-  { title: "Coverage Limit", desc: "Check policy ceiling" },
+  {
+    title: "Policy Match",
+    desc: "Match policy IDs",
+    icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z",
+    wide: false,
+  },
+  {
+    title: "Vehicle Number",
+    desc: "Verify car plate",
+    icon: "M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13m-14 0h14m-14 0v4a1 1 0 0 0 1 1h1m12-5v4a1 1 0 0 1-1 1h-1",
+    wide: false,
+  },
+  {
+    title: "Incident Dates",
+    desc: "Check insured dates",
+    icon: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z",
+    wide: false,
+  },
+  {
+    title: "Bill vs Estimate",
+    desc: "Compare repair totals",
+    icon: "M9 7h6m-6 4h6m-6 4h3M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z",
+    wide: false,
+  },
+  {
+    title: "Missing Files",
+    desc: "Check required PDFs",
+    icon: "M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z",
+    wide: false,
+  },
+  {
+    title: "Owner Name",
+    desc: "Verify claimant name",
+    icon: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z",
+    wide: false,
+  },
+  {
+    title: "Duplicate Check",
+    desc: "Spot repeat entries",
+    icon: "M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z",
+    wide: true,
+  },
+  {
+    title: "Coverage Limit",
+    desc: "Check policy ceiling",
+    icon: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0 1 12 2.944a11.955 11.955 0 0 1-8.618 3.04A12.02 12.02 0 0 0 3 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
+    wide: true,
+  },
 ];
 
 /** User-friendly capabilities bento grid with slow animated connector dots. */
@@ -134,12 +174,26 @@ export function CapabilitiesBentoSection() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-6">
             {EIGHT_RULE_CARDS.map((rule) => (
               <div
                 key={rule.title}
-                className="rounded-xl border border-[#1f1b16]/8 bg-white p-3 space-y-1 shadow-[0_1px_3px_rgba(31,27,22,0.03)]"
+                className={`rounded-xl border border-[#1f1b16]/8 bg-white p-3.5 space-y-1.5 shadow-[0_1px_3px_rgba(31,27,22,0.03)] ${
+                  rule.wide ? "sm:col-span-3" : "sm:col-span-2"
+                }`}
               >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4 text-[#162e26]"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d={rule.icon} />
+                </svg>
                 <div className="text-xs font-semibold text-[#1f1b16]">
                   {rule.title}
                 </div>
