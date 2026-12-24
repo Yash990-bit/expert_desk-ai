@@ -289,8 +289,21 @@ export function LandingPage({
               </div>
 
               {/* Tactile Desk Mat + Verification Ledger Preview (Live when authenticated, Sample when logged out) */}
-              <div className="lg:col-span-6">
-                <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#efe9df]/70 p-4 sm:p-5 space-y-3">
+              <div className="relative px-2 py-2 lg:col-span-6">
+                {/* Layered tilted background cards for subtle desk-stack depth */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-2 -rotate-2 rounded-2xl border border-[#b9b2e8]/55 bg-[#eae7fb]/85 shadow-xs"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-2 rotate-2 rounded-2xl border border-[#e7c4a0]/55 bg-[#fbeee0]/85 shadow-xs"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-2 -rotate-1 translate-y-1 rounded-2xl border border-[#a9d4b8]/60 bg-[#e2f3e8]/85 shadow-xs"
+                />
+                <div className="relative z-10 rounded-2xl border border-[#1f1b16]/10 bg-[#efe9df]/90 p-4 sm:p-5 space-y-3 shadow-[0_14px_34px_rgba(31,27,22,0.08)]">
                   {/* Pipeline Stage Indicator */}
                   <div className="flex items-center justify-between px-1 font-mono text-[11px] text-[#5e554a]">
                     <span className="font-medium text-[#0f5c54]">01 Ingest</span>
