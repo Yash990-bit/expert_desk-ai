@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 
 interface PasswordInputProps {
   id: string;
@@ -23,16 +23,23 @@ export function PasswordInput({
   const [visible, setVisible] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const handleCopy = async () => {
+  const handleCopy = async (e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (!value) return;
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
-      // Fallback: reveal text so user can copy manually
       setVisible(true);
     }
+  };
+
+  const handleToggle = (e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setVisible((prev) => !prev);
   };
 
   return (
@@ -45,7 +52,7 @@ export function PasswordInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={`block h-10 w-full rounded-lg border border-[#1f1b16]/15 bg-white pl-3 pr-20 text-sm text-[#1f1b16] placeholder:text-[#7b7266] focus:border-[#0f5c54] focus:outline-none ${className}`}
+        className={`block h-10 w-full rounded-lg border border-[#1f1b16]/15 bg-white pl-3 pr-24 text-sm text-[#1f1b16] placeholder:text-[#7b7266] focus:border-[#0f5c54] focus:outline-none ${className}`}
       />
       <div className="absolute inset-y-0 right-1.5 flex items-center gap-1">
         {value.length > 0 && (
@@ -53,14 +60,14 @@ export function PasswordInput({
             type="button"
             onClick={handleCopy}
             title="Copy password"
-            className="rounded px-1.5 py-1 font-mono text-[10px] font-medium text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
+            className="w-12 rounded px-1.5 py-1 text-center font-mono text-[11px] font-medium text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
           >
             {copied ? "Copied" : "Copy"}
           </button>
         )}
         <button
           type="button"
-          onClick={() => setVisible((prev) => !prev)}
+          onClick={handleToggle}
           aria-label={visible ? "Hide password" : "Show password"}
           className="rounded p-1.5 text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
         >
