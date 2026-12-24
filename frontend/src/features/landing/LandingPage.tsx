@@ -280,22 +280,15 @@ export function LandingPage({
   };
 
   const scrollToSection = (sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (window.location.pathname !== "/") {
+      navigate("/", { replace: true });
     }
+    window.setTimeout(() => {
+      document
+        .getElementById(sectionId)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 30);
   };
-
-  useEffect(() => {
-    if (section === "features") {
-      const t = window.setTimeout(() => scrollToSection("capabilities-bento"), 80);
-      return () => window.clearTimeout(t);
-    }
-    if (section === "how-it-works") {
-      const t = window.setTimeout(() => scrollToSection("three-steps"), 80);
-      return () => window.clearTimeout(t);
-    }
-  }, [section]);
 
   const openAuthModal = (mode: AuthModalMode, destination = "/dashboard") => {
     setModalMode(mode);

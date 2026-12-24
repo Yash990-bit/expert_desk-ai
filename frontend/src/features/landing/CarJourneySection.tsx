@@ -303,13 +303,6 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-    if (!window.location.hash) {
-      window.scrollTo(0, 0);
-    }
-
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mediaQuery.matches);
     if (mediaQuery.matches) return;
