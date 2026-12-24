@@ -98,6 +98,19 @@
   animation: caret-blink 1.05s step-end infinite;
 }
 
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-page-fade {
+  animation: page-fade-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-flow-dot,
   .animate-flow-pingpong {
@@ -110,6 +123,10 @@
     transform: none;
   }
   .animate-caret-blink {
+    animation: none;
+    opacity: 1;
+  }
+  .animate-page-fade {
     animation: none;
     opacity: 1;
   }

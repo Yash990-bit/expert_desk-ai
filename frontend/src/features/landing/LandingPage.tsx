@@ -335,7 +335,7 @@ export function LandingPage({
   };
 
   return (
-    <div id="top" className="min-h-screen bg-[#f7f4ee] text-[#1f1b16]">
+    <div id="top" className="animate-page-fade min-h-screen bg-[#f7f4ee] text-[#1f1b16]">
       {/* Top Floating Pill Navbar */}
       <header className="sticky top-4 z-40 px-4 sm:px-6">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full border border-[#1f1b16]/10 bg-white/95 px-2.5 pl-4 shadow-[0_8px_30px_rgba(31,27,22,0.06)] backdrop-blur-md">
