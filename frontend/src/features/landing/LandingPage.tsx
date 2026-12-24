@@ -99,6 +99,25 @@ const HERO_CHIPS = [
 
 type HeroChip = (typeof HERO_CHIPS)[number];
 
+const HERO_CHIP_ICONS: Record<HeroChip, string> = {
+  "Motor Policy":
+    "M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z",
+  "Claim Form":
+    "M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 0v5h5M9 13h6M9 17h4",
+  "Repair Bill":
+    "M6 3h12v18l-3-2-3 2-3-2-3 2V3zm3 5h6M9 12h6",
+  "Police Report":
+    "M9 4h6l1 2h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3l1-2zm0 9l2 2 4-4",
+  "Policy Check":
+    "M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",
+  "Car Number":
+    "M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13M4 13h16v4a1 1 0 0 1-1 1h-1v-2H6v2H5a1 1 0 0 1-1-1v-4z",
+  "Date Check":
+    "M8 3v3m8-3v3M4 10h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z",
+  "Human Review":
+    "M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1m10-12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0zm3 5l2 2 4-4",
+};
+
 const HERO_PREVIEW_DATA: Record<
   HeroChip,
   {
@@ -445,11 +464,20 @@ export function LandingPage({
                             : "border-[#1f1b16]/10 bg-[#fdfbf7] text-[#5e554a] hover:border-[#1f1b16]/25 hover:text-[#1f1b16]"
                         }`}
                       >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isSelected ? "bg-[#0f5c54]" : "bg-[#1f1b16]/25"
+                        <svg
+                          viewBox="0 0 24 24"
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            isSelected ? "text-[#0f5c54]" : "text-[#5e554a]"
                           }`}
-                        />
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d={HERO_CHIP_ICONS[chip]} />
+                        </svg>
                         <span className="truncate">{chip}</span>
                       </button>
                     );
