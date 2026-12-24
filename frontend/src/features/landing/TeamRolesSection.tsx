@@ -137,7 +137,10 @@ export function TeamRolesSection({ onOpenWorkspace }: TeamRolesSectionProps) {
         </div>
 
         {/* Body Content */}
-        <div className="grid grid-cols-1 gap-10 p-6 sm:p-10 lg:grid-cols-12">
+        <div
+          key={activeTab}
+          className="animate-hero-reveal grid min-h-[260px] grid-cols-1 gap-10 p-6 sm:p-10 lg:grid-cols-12"
+        >
           {/* Left: 1-2-3 Steps */}
           <div className="space-y-6 lg:col-span-6">
             <h3 className="text-xl font-semibold tracking-tight text-[#162e26] sm:text-2xl">
