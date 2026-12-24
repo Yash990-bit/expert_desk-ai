@@ -67,10 +67,31 @@
   animation: flow-dot-pingpong 3.8s ease-in-out infinite;
 }
 
+@keyframes hero-reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-reveal {
+  opacity: 0;
+  animation: hero-reveal-up 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-flow-dot,
   .animate-flow-pingpong {
     animation: none;
     left: 48%;
+  }
+  .animate-hero-reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }

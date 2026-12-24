@@ -619,40 +619,54 @@ export function LandingPage({
                         </div>
                       )
                     ) : (
-                      <>
-                        {/* Question bubble matching selected chip */}
-                        <div className="flex justify-end">
-                          <span className="rounded-2xl rounded-br-sm border border-[#1f1b16]/8 bg-[#f7f4ee] px-4 py-2 text-xs font-medium text-[#1f1b16]">
-                            {HERO_PREVIEW_DATA[selectedHeroChip].question}
-                          </span>
-                        </div>
+                      <div
+                        key={selectedHeroChip}
+                        className="flex min-h-[270px] flex-col justify-between space-y-4"
+                      >
+                        <div className="space-y-3.5">
+                          {/* 1. Question bubble appears first */}
+                          <div
+                            className="animate-hero-reveal flex justify-end"
+                            style={{ animationDelay: "0ms" }}
+                          >
+                            <span className="rounded-2xl rounded-br-sm border border-[#1f1b16]/8 bg-[#f7f4ee] px-4 py-2 text-xs font-medium text-[#1f1b16]">
+                              {HERO_PREVIEW_DATA[selectedHeroChip].question}
+                            </span>
+                          </div>
 
-                        <div className="space-y-2.5 text-xs">
-                          {HERO_PREVIEW_DATA[selectedHeroChip].rows.map((row) => (
-                            <div
-                              key={row.label}
-                              className="flex items-center justify-between rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-3.5 py-2.5"
-                            >
-                              <div className="flex items-center gap-2.5">
-                                <span
-                                  className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium ${row.tagClass}`}
-                                >
-                                  • {row.tag}
-                                </span>
-                                <span className="font-medium text-[#1f1b16]">
-                                  {row.label}
+                          {/* 2. Evidence rows stagger in smoothly */}
+                          <div className="space-y-2.5 text-xs">
+                            {HERO_PREVIEW_DATA[selectedHeroChip].rows.map((row, idx) => (
+                              <div
+                                key={row.label}
+                                style={{ animationDelay: `${150 + idx * 90}ms` }}
+                                className="animate-hero-reveal flex items-center justify-between rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-3.5 py-2.5"
+                              >
+                                <div className="flex items-center gap-2.5">
+                                  <span
+                                    className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium ${row.tagClass}`}
+                                  >
+                                    • {row.tag}
+                                  </span>
+                                  <span className="font-medium text-[#1f1b16]">
+                                    {row.label}
+                                  </span>
+                                </div>
+                                <span className="font-mono text-[11px] font-semibold text-[#162e26]">
+                                  {row.result}
                                 </span>
                               </div>
-                              <span className="font-mono text-[11px] font-semibold text-[#162e26]">
-                                {row.result}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
+                            ))}
+                          </div>
 
-                        <p className="text-sm font-medium leading-relaxed text-[#162e26]">
-                          {HERO_PREVIEW_DATA[selectedHeroChip].takeaway}
-                        </p>
+                          {/* 3. Takeaway line reveals smoothly */}
+                          <p
+                            style={{ animationDelay: "360ms" }}
+                            className="animate-hero-reveal pt-1 text-sm font-medium leading-relaxed text-[#162e26]"
+                          >
+                            {HERO_PREVIEW_DATA[selectedHeroChip].takeaway}
+                          </p>
+                        </div>
 
                         <div className="flex items-center justify-between border-t border-[#1f1b16]/10 pt-3 text-xs text-[#7b7266]">
                           <span>Click any chip on the left to inspect</span>
@@ -664,7 +678,7 @@ export function LandingPage({
                             Start a Claim &rarr;
                           </button>
                         </div>
-                      </>
+                      </div>
                     )}
                   </div>
                 </div>
