@@ -107,15 +107,20 @@ export function AuthModal({
 
     setIsSubmitting(true);
     try {
+      const normalizedEmail = email.trim();
       await register({
         full_name: fullName.trim(),
-        email: email.trim(),
+        email: normalizedEmail,
         password,
       });
-      setMode("login");
+      await login({
+        email: normalizedEmail,
+        password,
+      });
       setPassword("");
       setConfirmPassword("");
-      setNotice("Account created successfully. Please sign in to continue.");
+      onClose();
+      navigate(redirectTo || "/dashboard", { replace: true });
     } catch (err) {
       setError(extractApiError(err, "Registration failed."));
     } finally {

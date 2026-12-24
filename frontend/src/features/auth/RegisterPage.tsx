@@ -5,7 +5,7 @@ import { PasswordInput } from "../../components/PasswordInput";
 import { useAuth } from "./AuthContext";
 
 export function RegisterPage() {
-  const { register } = useAuth();
+  const { register, login } = useAuth();
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState("");
@@ -48,13 +48,17 @@ export function RegisterPage() {
 
     setIsSubmitting(true);
     try {
+      const normalizedEmail = email.trim();
       await register({
         full_name: fullName.trim(),
-        email: email.trim(),
+        email: normalizedEmail,
         password,
       });
-      setSuccessMessage("Account created successfully. Redirecting to sign in...");
-      setTimeout(() => navigate("/login"), 1200);
+      await login({
+        email: normalizedEmail,
+        password,
+      });
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(extractApiError(err, "Registration failed."));
     } finally {
