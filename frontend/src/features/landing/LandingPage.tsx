@@ -458,26 +458,32 @@ export function LandingPage({
                         key={chip}
                         type="button"
                         onClick={() => setSelectedHeroChip(chip)}
-                        className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-medium transition-all ${
+                        className={`flex items-center gap-2 rounded-xl bg-white px-2.5 py-2 text-xs transition-all ${
                           isSelected
-                            ? "border-[#162e26] bg-white text-[#162e26] shadow-xs"
-                            : "border-[#1f1b16]/10 bg-[#fdfbf7] text-[#5e554a] hover:border-[#1f1b16]/25 hover:text-[#1f1b16]"
+                            ? "border-2 border-[#162e26] font-semibold text-[#162e26] shadow-xs"
+                            : "border-2 border-[#1f1b16]/10 font-medium text-[#5e554a] hover:border-[#1f1b16]/25 hover:text-[#1f1b16]"
                         }`}
                       >
-                        <svg
-                          viewBox="0 0 24 24"
-                          className={`h-3.5 w-3.5 shrink-0 ${
-                            isSelected ? "text-[#0f5c54]" : "text-[#5e554a]"
+                        <span
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md transition-colors ${
+                            isSelected
+                              ? "bg-[#0f5c54] text-white"
+                              : "bg-[#f7f4ee] text-[#5e554a]"
                           }`}
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.75"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
                         >
-                          <path d={HERO_CHIP_ICONS[chip]} />
-                        </svg>
+                          <svg
+                            viewBox="0 0 24 24"
+                            className="h-3.5 w-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d={HERO_CHIP_ICONS[chip]} />
+                          </svg>
+                        </span>
                         <span className="truncate">{chip}</span>
                       </button>
                     );
