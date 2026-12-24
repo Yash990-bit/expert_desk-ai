@@ -1,7 +1,7 @@
 const QUERY_FLOWS = [
   {
     prompt: "“Is this accident covered?”",
-    target: "policy.pdf · p.4",
+    target: "Policy · Page 4",
     pillClass: "border-[#0f5c54]/20 bg-[#d8ed9e]/55 text-[#162e26]",
     dotClass: "bg-[#0f5c54]",
     lineClass: "border-[#0f5c54]/45",
@@ -9,7 +9,7 @@ const QUERY_FLOWS = [
   },
   {
     prompt: "“Match bill vs estimate”",
-    target: "invoice.pdf",
+    target: "Repair Bill",
     pillClass: "border-[#6366f1]/25 bg-[#ece9fc] text-[#1f1b16]",
     dotClass: "bg-[#6366f1]",
     lineClass: "border-[#6366f1]/45",
@@ -17,7 +17,7 @@ const QUERY_FLOWS = [
   },
   {
     prompt: "“Verify vehicle number”",
-    target: "claim_form",
+    target: "Claim Form",
     pillClass: "border-[#b45309]/25 bg-[#fcefe3] text-[#1f1b16]",
     dotClass: "bg-[#b45309]",
     lineClass: "border-[#b45309]/45",
@@ -25,7 +25,7 @@ const QUERY_FLOWS = [
   },
   {
     prompt: "“Find my deductible rule”",
-    target: "policy.pdf · p.11",
+    target: "Policy · Page 11",
     pillClass: "border-[#0f5c54]/20 bg-[#e6f5ec] text-[#162e26]",
     dotClass: "bg-[#0f5c54]",
     lineClass: "border-[#0f5c54]/45",
@@ -33,7 +33,7 @@ const QUERY_FLOWS = [
   },
   {
     prompt: "“Check all claim files”",
-    target: "4 documents",
+    target: "All 4 Files",
     pillClass: "border-[#1f1b16]/15 bg-[#f7f4ee] text-[#1f1b16]",
     dotClass: "bg-[#162e26]",
     lineClass: "border-[#1f1b16]/30",
