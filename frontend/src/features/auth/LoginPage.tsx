@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { extractApiError } from "../../services/api";
+import { BrandLogo } from "../../components/BrandLogo";
 import { useAuth } from "./AuthContext";
 
 export function LoginPage() {
@@ -40,19 +41,7 @@ export function LoginPage() {
     <div className="min-h-screen bg-[#f7f4ee] text-[#1f1b16] lg:grid lg:grid-cols-12">
       {/* Left Warm Editorial + Live Product Preview Column */}
       <div className="hidden lg:col-span-6 lg:flex lg:flex-col lg:justify-between lg:border-r lg:border-[#1f1b16]/10 lg:bg-[#fdfbf7] lg:p-12">
-        <div className="flex items-center gap-3">
-          <img
-            src="/logo.png"
-            alt="ExpertDesk AI"
-            className="h-8 w-8 rounded-lg object-contain"
-          />
-          <div>
-            <div className="text-[15px] font-medium tracking-tight text-[#1f1b16]">
-              ExpertDesk AI
-            </div>
-            <div className="text-[11px] text-[#7b7266]">Motor claims decision support</div>
-          </div>
-        </div>
+        <BrandLogo subtitle="Motor claims decision support" />
 
         <div className="max-w-lg space-y-8">
           <div className="space-y-3">
@@ -123,13 +112,8 @@ export function LoginPage() {
       <div className="flex min-h-screen items-center justify-center px-6 py-12 lg:col-span-6">
         <div className="w-full max-w-sm space-y-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 shadow-[0_8px_30px_rgba(31,27,22,0.04)]">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 lg:hidden mb-4">
-              <img
-                src="/logo.png"
-                alt="ExpertDesk AI"
-                className="h-7 w-7 rounded-md object-contain"
-              />
-              <span className="text-[15px] font-medium">ExpertDesk AI</span>
+            <div className="mb-4 lg:hidden">
+              <BrandLogo size="sm" />
             </div>
             <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-[#1f1b16]">
               Sign in

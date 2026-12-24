@@ -4,6 +4,7 @@ import { Link, NavLink, useNavigate, useSearchParams } from "react-router-dom";
 import { getDashboardApi } from "../../services/casesApi";
 import { getLatestVerificationApi } from "../../services/verificationApi";
 import { AuthModal, type AuthModalMode } from "../auth/AuthModal";
+import { BrandLogo } from "../../components/BrandLogo";
 import { useAuth } from "../auth/AuthContext";
 
 export type PublicSection = "home" | "features" | "how-it-works";
@@ -155,15 +156,8 @@ export function LandingPage({
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 border-b border-[#1f1b16]/10 bg-[#fdfbf7]/95 backdrop-blur-xs">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5">
-            <img
-              src="/logo.png"
-              alt="ExpertDesk AI"
-              className="h-8 w-8 rounded-lg object-contain"
-            />
-            <span className="text-[15px] font-medium tracking-tight text-[#1f1b16]">
-              ExpertDesk AI
-            </span>
+          <Link to="/" className="flex items-center">
+            <BrandLogo />
           </Link>
 
           <nav className="hidden items-center gap-7 text-sm font-medium md:flex">

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { extractApiError } from "../../services/api";
+import { BrandLogo } from "../../components/BrandLogo";
 import { useAuth } from "./AuthContext";
 
 export type AuthModalMode = "login" | "register";
@@ -151,14 +152,7 @@ export function AuthModal({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-medium text-[#0f5c54]">
-              <img
-                src="/logo.png"
-                alt="ExpertDesk AI"
-                className="h-6 w-6 rounded-md object-contain"
-              />
-              <span>ExpertDesk AI</span>
-            </div>
+            <BrandLogo size="sm" />
             <h2
               id="auth-modal-title"
               className="font-display mt-2.5 text-2xl font-medium tracking-[-0.015em] text-[#1f1b16]"

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { BrandLogo } from "./BrandLogo";
 import { useAuth } from "../features/auth/AuthContext";
 
 function NavIcon({ path }: { path: string }) {
@@ -96,18 +97,8 @@ export function AppLayout() {
       {/* Desktop Warm Ledger Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-[#1f1b16]/10 lg:bg-[#fdfbf7] lg:p-5 print:hidden">
         <div className="space-y-8">
-          <Link to="/" className="flex items-center gap-3 px-2 py-1">
-            <img
-              src="/logo.png"
-              alt="ExpertDesk AI"
-              className="h-8 w-8 rounded-lg object-contain"
-            />
-            <div className="leading-tight">
-              <div className="text-[15px] font-medium tracking-tight text-[#1f1b16]">
-                ExpertDesk AI
-              </div>
-              <div className="text-[11px] text-[#7b7266]">Motor claims desk</div>
-            </div>
+          <Link to="/" className="flex items-center px-2 py-1">
+            <BrandLogo subtitle="Motor claims desk" />
           </Link>
 
           <div className="space-y-2">
@@ -138,13 +129,8 @@ export function AppLayout() {
       {/* Mobile Header */}
       <header className="border-b border-[#1f1b16]/10 bg-[#fdfbf7] lg:hidden print:hidden">
         <div className="flex h-14 items-center justify-between px-4">
-          <Link to="/" className="flex items-center gap-2">
-            <img
-              src="/logo.png"
-              alt="ExpertDesk AI"
-              className="h-7 w-7 rounded-md object-contain"
-            />
-            <span className="text-sm font-medium text-[#1f1b16]">ExpertDesk AI</span>
+          <Link to="/" className="flex items-center">
+            <BrandLogo size="sm" />
           </Link>
           <div className="flex items-center gap-2">
             <button
