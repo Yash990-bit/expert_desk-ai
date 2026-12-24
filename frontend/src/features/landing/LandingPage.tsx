@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getDashboardApi } from "../../services/casesApi";
@@ -290,25 +291,28 @@ export function LandingPage({
     }, 30);
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const STORAGE_KEY = "expertdesk_landing_scroll_y";
     const saved = sessionStorage.getItem(STORAGE_KEY);
-    let restoreTimer: number | undefined;
     if (saved !== null) {
       const targetY = Number(saved);
       if (Number.isFinite(targetY) && targetY > 0) {
-        restoreTimer = window.setTimeout(() => {
-          window.scrollTo({ top: targetY, behavior: "instant" });
-        }, 80);
+        window.scrollTo({ top: targetY, behavior: "instant" });
+        ScrollTrigger.refresh();
       }
     }
 
+    let rafId = 0;
     const onScroll = () => {
-      sessionStorage.setItem(STORAGE_KEY, String(Math.round(window.scrollY)));
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        sessionStorage.setItem(STORAGE_KEY, String(Math.round(window.scrollY)));
+      });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      if (restoreTimer !== undefined) window.clearTimeout(restoreTimer);
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
