@@ -298,6 +298,7 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
   const mobileRoadFillRef = useRef<SVGPathElement | null>(null);
 
   const [activeStage, setActiveStage] = useState(0);
+  const [overviewMode, setOverviewMode] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -324,34 +325,41 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
 
         const getMaxPanX = () =>
           Math.max(0, TRACK_WIDTH - viewportEl.clientWidth);
+        const getOverviewScale = () =>
+          Math.min(0.42, Math.max(0.28, (viewportEl.clientWidth - 48) / TRACK_WIDTH));
+        const getOverviewX = () =>
+          Math.max(16, (viewportEl.clientWidth - TRACK_WIDTH * getOverviewScale()) / 2);
+
+        gsap.set(trackEl, { transformOrigin: "left top", scale: 1, x: 0 });
 
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: pinEl,
             start: "top 72px",
-            end: "+=3600",
+            end: "+=4200",
             pin: true,
             scrub: 0.75,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-              const idx = Math.min(4, Math.floor(self.progress * 4.999));
+              const driveProgress = Math.min(1, self.progress / 0.82);
+              const idx = Math.min(4, Math.floor(driveProgress * 4.999));
               setActiveStage(idx);
+              setOverviewMode(self.progress >= 0.84);
             },
           },
         });
 
-        // Pan the wide horizontal road & stations left as you scroll
+        // Phase 1 (0 -> 0.82): Pan across the 5 checkpoints & drive car along the road
         tl.to(
           trackEl,
           {
             x: () => -getMaxPanX(),
             ease: "none",
-            duration: 1,
+            duration: 0.82,
           },
           0
         )
-          // Drive the car smoothly along the continuous horizontal SVG road
           .to(
             car,
             {
@@ -362,30 +370,39 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                 autoRotate: true,
               },
               ease: "none",
-              duration: 1,
+              duration: 0.82,
             },
             0
           )
-          // Draw the active teal road progress behind the car
           .to(
             roadFill,
             {
               strokeDashoffset: 0,
               ease: "none",
-              duration: 1,
+              duration: 0.82,
             },
             0
           )
-          // Rotate car wheels
           .to(
             car.querySelectorAll(".car-wheel"),
             {
               rotation: 1080,
               transformOrigin: "center center",
               ease: "none",
-              duration: 1,
+              duration: 0.82,
             },
             0
+          )
+          // Phase 2 (0.82 -> 1.0): Smooth panoramic zoom-out showing all 5 stages together
+          .to(
+            trackEl,
+            {
+              scale: getOverviewScale,
+              x: getOverviewX,
+              ease: "power2.inOut",
+              duration: 0.18,
+            },
+            0.82
           );
       });
 
@@ -483,7 +500,7 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
               </span>
             ))}
             <span className="rounded-full border border-[#1f1b16]/15 bg-[#fdfbf7] px-3.5 py-1 font-mono text-xs font-semibold text-[#162e26] tabular-nums">
-              {currentStage.num} / 05
+              {overviewMode ? "05 / 05 · FULL JOURNEY" : `${currentStage.num} / 05`}
             </span>
           </div>
         </div>
@@ -555,8 +572,8 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
 
               {/* 5 Checkpoints along the road */}
               {STAGES.map((stage, idx) => {
-                const isActive = idx === activeStage;
-                const isDone = idx < activeStage;
+                const isActive = overviewMode || idx === activeStage;
+                const isDone = overviewMode ? idx < 4 : idx < activeStage;
                 return (
                   <g
                     key={stage.id}
@@ -602,17 +619,19 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
             {/* 5 Spacious Stage Stations aligned directly beneath each road checkpoint */}
             <div className="mt-4 grid grid-cols-5 gap-10">
               {STAGES.map((stage, idx) => {
-                const isActive = idx === activeStage;
-                const isDone = idx < activeStage;
+                const isActive = overviewMode || idx === activeStage;
+                const isDone = overviewMode ? idx < 4 : idx < activeStage;
                 return (
                   <div
                     key={stage.id}
                     className={`rounded-3xl border p-6 transition-all duration-300 space-y-3.5 ${
-                      isActive
-                        ? "border-[#0f5c54]/35 bg-[#fdfbf7] shadow-[0_18px_42px_rgba(31,27,22,0.08)] scale-[1.01]"
-                        : isDone
-                          ? "border-[#0f5c54]/20 bg-[#fdfbf7]/85 opacity-85"
-                          : "border-[#1f1b16]/10 bg-[#fdfbf7]/65 opacity-60"
+                      overviewMode
+                        ? "border-[#0f5c54]/30 bg-[#fdfbf7] shadow-[0_14px_32px_rgba(31,27,22,0.06)] opacity-100"
+                        : isActive
+                          ? "border-[#0f5c54]/35 bg-[#fdfbf7] shadow-[0_18px_42px_rgba(31,27,22,0.08)] scale-[1.01]"
+                          : isDone
+                            ? "border-[#0f5c54]/20 bg-[#fdfbf7]/85 opacity-85"
+                            : "border-[#1f1b16]/10 bg-[#fdfbf7]/65 opacity-60"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
