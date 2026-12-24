@@ -42,14 +42,14 @@ const QUERY_FLOWS = [
 ];
 
 const EIGHT_RULE_CARDS = [
-  { title: "Policy Match", desc: "Confirms the same policy number on every file" },
-  { title: "Vehicle Number", desc: "Matches the car registration across documents" },
-  { title: "Incident Dates", desc: "Checks the accident happened while insured" },
-  { title: "Bill vs Estimate", desc: "Spots differences in repair amounts" },
-  { title: "Missing Files", desc: "Flags if any required document is missing" },
-  { title: "Owner Name", desc: "Verifies the claimant matches the policy" },
-  { title: "Duplicate Check", desc: "Catches repeated or conflicting entries" },
-  { title: "Coverage Limit", desc: "Checks the claim stays within policy limits" },
+  { title: "Policy Match", desc: "Match policy IDs" },
+  { title: "Vehicle Number", desc: "Verify car plate" },
+  { title: "Incident Dates", desc: "Check insured dates" },
+  { title: "Bill vs Estimate", desc: "Compare repair totals" },
+  { title: "Missing Files", desc: "Check required PDFs" },
+  { title: "Owner Name", desc: "Verify claimant name" },
+  { title: "Duplicate Check", desc: "Spot repeat entries" },
+  { title: "Coverage Limit", desc: "Check policy ceiling" },
 ];
 
 /** User-friendly capabilities bento grid with slow animated connector dots. */
@@ -138,7 +138,7 @@ export function CapabilitiesBentoSection() {
             {EIGHT_RULE_CARDS.map((rule) => (
               <div
                 key={rule.title}
-                className="rounded-xl border border-[#1f1b16]/8 bg-[#fdfbf7] p-3 space-y-1"
+                className="rounded-xl border border-[#1f1b16]/8 bg-white p-3 space-y-1 shadow-[0_1px_3px_rgba(31,27,22,0.03)]"
               >
                 <div className="text-xs font-semibold text-[#1f1b16]">
                   {rule.title}
