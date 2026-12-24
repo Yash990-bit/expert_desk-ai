@@ -16,9 +16,13 @@ interface StageSpec {
   tag: string;
   headline: string;
   narrative: string;
-  checkpointDesktop: { x: number; y: number };
-  checkpointMobile: { x: number; y: number };
+  checkpointX: number;
+  checkpointY: number;
+  mobileY: number;
+  mobileX: number;
 }
+
+const TRACK_WIDTH = 3800;
 
 const STAGES: StageSpec[] = [
   {
@@ -29,8 +33,10 @@ const STAGES: StageSpec[] = [
     headline: "Every Claim Begins With a Story.",
     narrative:
       "Insurance claims arrive as scattered documents. ExpertDesk AI brings them together and extracts the information needed for a structured review.",
-    checkpointDesktop: { x: 95, y: 245 },
-    checkpointMobile: { x: 56, y: 60 },
+    checkpointX: 340,
+    checkpointY: 135,
+    mobileX: 56,
+    mobileY: 60,
   },
   {
     id: "retrieval",
@@ -40,8 +46,10 @@ const STAGES: StageSpec[] = [
     headline: "Finding the Right Evidence Matters.",
     narrative:
       "ExpertDesk AI combines semantic and keyword retrieval to find relevant policy evidence instead of relying on vague matches.",
-    checkpointDesktop: { x: 285, y: 105 },
-    checkpointMobile: { x: 24, y: 220 },
+    checkpointX: 1120,
+    checkpointY: 65,
+    mobileX: 24,
+    mobileY: 220,
   },
   {
     id: "verification",
@@ -51,8 +59,10 @@ const STAGES: StageSpec[] = [
     headline: "Evidence Must Pass the Rules.",
     narrative:
       "Before AI generates a report, deterministic Python rules validate critical claim information and identify inconsistencies.",
-    checkpointDesktop: { x: 475, y: 245 },
-    checkpointMobile: { x: 56, y: 380 },
+    checkpointX: 1900,
+    checkpointY: 140,
+    mobileX: 56,
+    mobileY: 380,
   },
   {
     id: "analysis",
@@ -62,8 +72,10 @@ const STAGES: StageSpec[] = [
     headline: "AI That Must Prove Its Answers.",
     narrative:
       "ExpertDesk AI uses grounded language models to prepare explanations backed by retrieved policy clauses and validated claim information.",
-    checkpointDesktop: { x: 665, y: 105 },
-    checkpointMobile: { x: 24, y: 540 },
+    checkpointX: 2680,
+    checkpointY: 65,
+    mobileX: 24,
+    mobileY: 540,
   },
   {
     id: "review",
@@ -73,13 +85,16 @@ const STAGES: StageSpec[] = [
     headline: "Technology Assists. Humans Decide.",
     narrative:
       "Senior reviewers inspect the grounded report, evidence references, and rule outcomes before making the final claim decision.",
-    checkpointDesktop: { x: 835, y: 215 },
-    checkpointMobile: { x: 56, y: 700 },
+    checkpointX: 3460,
+    checkpointY: 120,
+    mobileX: 56,
+    mobileY: 700,
   },
 ];
 
+// Wide continuous winding S-road across all 5 horizontal stations
 const DESKTOP_ROAD_PATH =
-  "M 55 248 C 155 248, 200 105, 285 105 C 370 105, 390 245, 475 245 C 560 245, 580 105, 665 105 C 745 105, 775 215, 865 215";
+  "M 80 135 C 220 135, 240 135, 340 135 C 580 135, 820 65, 1120 65 C 1420 65, 1600 140, 1900 140 C 2200 140, 2380 65, 2680 65 C 2980 65, 3200 120, 3460 120 C 3580 120, 3660 120, 3720 120";
 
 const MOBILE_ROAD_PATH =
   "M 56 32 C 56 110, 24 140, 24 220 C 24 300, 56 310, 56 380 C 56 460, 24 470, 24 540 C 24 620, 56 640, 56 728";
@@ -109,53 +124,40 @@ function statusStyle(status: "PASS" | "NEEDS_REVIEW" | "FAIL") {
 function IllustratedCar() {
   return (
     <g>
-      {/* Ground shadow */}
-      <ellipse cx="0" cy="4" rx="22" ry="11" fill="#1f1b16" opacity="0.16" />
-      {/* Wheels */}
-      <g className="car-wheel" transform="translate(-11, -10)">
-        <rect x="-4" y="-2" width="8" height="4" rx="1.5" fill="#1f1b16" />
+      <ellipse cx="0" cy="5" rx="26" ry="13" fill="#1f1b16" opacity="0.18" />
+      <g className="car-wheel" transform="translate(-13, -12)">
+        <rect x="-5" y="-2.5" width="10" height="5" rx="2" fill="#1f1b16" />
       </g>
-      <g className="car-wheel" transform="translate(11, -10)">
-        <rect x="-4" y="-2" width="8" height="4" rx="1.5" fill="#1f1b16" />
+      <g className="car-wheel" transform="translate(13, -12)">
+        <rect x="-5" y="-2.5" width="10" height="5" rx="2" fill="#1f1b16" />
       </g>
-      <g className="car-wheel" transform="translate(-11, 10)">
-        <rect x="-4" y="-2" width="8" height="4" rx="1.5" fill="#1f1b16" />
+      <g className="car-wheel" transform="translate(-13, 12)">
+        <rect x="-5" y="-2.5" width="10" height="5" rx="2" fill="#1f1b16" />
       </g>
-      <g className="car-wheel" transform="translate(11, 10)">
-        <rect x="-4" y="-2" width="8" height="4" rx="1.5" fill="#1f1b16" />
+      <g className="car-wheel" transform="translate(13, 12)">
+        <rect x="-5" y="-2.5" width="10" height="5" rx="2" fill="#1f1b16" />
       </g>
-      {/* Main car body */}
       <rect
-        x="-21"
-        y="-10"
-        width="42"
-        height="20"
-        rx="7"
+        x="-25"
+        y="-12"
+        width="50"
+        height="24"
+        rx="8"
         fill="#0f5c54"
         stroke="#162e26"
-        strokeWidth="1.5"
+        strokeWidth="1.75"
       />
-      {/* Roof / cabin */}
-      <rect
-        x="-9"
-        y="-7.5"
-        width="18"
-        height="15"
-        rx="4"
-        fill="#162e26"
-      />
-      {/* Windshield & rear glass */}
-      <path d="M 4 -6.5 L 10 -5.5 L 10 5.5 L 4 6.5 Z" fill="#d8ed9e" opacity="0.92" />
-      <path d="M -6 -6 L -10 -5 L -10 5 L -6 6 Z" fill="#d8ed9e" opacity="0.55" />
-      {/* Headlights */}
-      <rect x="18.5" y="-7.5" width="2.5" height="3.5" rx="1" fill="#d8ed9e" />
-      <rect x="18.5" y="4" width="2.5" height="3.5" rx="1" fill="#d8ed9e" />
+      <rect x="-11" y="-9" width="22" height="18" rx="5" fill="#162e26" />
+      <path d="M 5 -7.5 L 12 -6.5 L 12 6.5 L 5 7.5 Z" fill="#d8ed9e" opacity="0.94" />
+      <path d="M -7 -7 L -12 -6 L -12 6 L -7 7 Z" fill="#d8ed9e" opacity="0.55" />
+      <rect x="22" y="-9" width="3" height="4" rx="1" fill="#d8ed9e" />
+      <rect x="22" y="5" width="3" height="4" rx="1" fill="#d8ed9e" />
     </g>
   );
 }
 
-/** Stage-specific visual diagram panel synchronized with active checkpoint. */
-function StageVisualPanel({
+/** Inline stage visual mounted directly at each checkpoint along the road. */
+function StageScene({
   stageIndex,
   onExplore,
 }: {
@@ -164,38 +166,26 @@ function StageVisualPanel({
 }) {
   if (stageIndex === 0) {
     return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-[#1f1b16]/10 pb-3">
-          <span className="font-mono text-xs font-medium text-[#0f5c54]">
-            DOCLING STRUCTURED INTAKE
-          </span>
-          <span className="rounded-md border border-[#1f1b16]/10 bg-[#efe9df] px-2 py-0.5 font-mono text-[11px] text-[#1f1b16]">
-            4 PDFs → Case Intake
-          </span>
-        </div>
-        <div className="grid grid-cols-2 gap-2.5">
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-2">
           {[
             { name: "Policy Schedule", meta: "POL-88421 · p.1–12" },
-            { name: "Claim Form", meta: "CLM-2026-041 · p.1–3" },
+            { name: "Claim Form", meta: "CLM-2026-041" },
             { name: "Repair Invoice", meta: "₹48,500 · Garage" },
             { name: "Police Report", meta: "FIR-902 · Verified" },
-          ].map((doc, idx) => (
+          ].map((doc) => (
             <div
               key={doc.name}
-              className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3 transition-transform duration-300"
-              style={{ transitionDelay: `${idx * 40}ms` }}
+              className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] px-3 py-2"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[#1f1b16]">{doc.name}</span>
-                <span className="h-2 w-2 rounded-full bg-[#0f5c54]" />
-              </div>
-              <div className="mt-1 font-mono text-[11px] text-[#5e554a]">{doc.meta}</div>
+              <div className="text-xs font-medium text-[#1f1b16]">{doc.name}</div>
+              <div className="font-mono text-[10px] text-[#5e554a]">{doc.meta}</div>
             </div>
           ))}
         </div>
-        <div className="flex items-center justify-between rounded-xl border border-[#0f5c54]/20 bg-[#d8ed9e]/35 px-3.5 py-2.5 text-xs text-[#162e26]">
-          <span className="font-medium">Case Intake Hub</span>
-          <span className="font-mono text-[11px]">Tables + Fields Extracted</span>
+        <div className="flex items-center justify-between rounded-xl border border-[#0f5c54]/20 bg-[#d8ed9e]/40 px-3 py-2 text-xs text-[#162e26]">
+          <span className="font-medium">Docling → Case Intake</span>
+          <span className="font-mono text-[10px]">Tables + Fields Extracted</span>
         </div>
       </div>
     );
@@ -203,39 +193,26 @@ function StageVisualPanel({
 
   if (stageIndex === 1) {
     return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-[#1f1b16]/10 pb-3">
-          <span className="font-mono text-xs font-medium text-[#0f5c54]">
-            CONVERGING RETRIEVAL PATHS
-          </span>
-          <span className="rounded-md border border-[#1f1b16]/10 bg-[#efe9df] px-2 py-0.5 font-mono text-[11px] text-[#1f1b16]">
-            MRR 1.000 · Hit@5 100%
-          </span>
-        </div>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3">
-            <div className="font-mono text-[11px] font-medium text-[#0f5c54]">
-              01 · QDRANT VECTOR SEARCH
+      <div className="space-y-2.5">
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5">
+            <div className="font-mono text-[10px] font-medium text-[#0f5c54]">
+              QDRANT VECTOR
             </div>
-            <div className="mt-1 text-xs font-medium text-[#1f1b16]">BAAI/bge-small-en-v1.5</div>
-            <div className="mt-1 text-[11px] text-[#5e554a]">Top-20 semantic policy clauses</div>
+            <div className="mt-0.5 text-xs font-medium text-[#1f1b16]">bge-small-en-v1.5</div>
           </div>
-          <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3">
-            <div className="font-mono text-[11px] font-medium text-[#0f5c54]">
-              02 · BM25 + RRF RERANKER
+          <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5">
+            <div className="font-mono text-[10px] font-medium text-[#0f5c54]">
+              BM25 + RRF RERANKER
             </div>
-            <div className="mt-1 text-xs font-medium text-[#1f1b16]">ms-marco-MiniLM-L-6-v2</div>
-            <div className="mt-1 text-[11px] text-[#5e554a]">Exact IDs + clause reranking</div>
+            <div className="mt-0.5 text-xs font-medium text-[#1f1b16]">ms-marco-MiniLM</div>
           </div>
         </div>
-        <div className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-3 space-y-1.5">
-          <div className="flex items-center justify-between font-mono text-[11px] text-[#0f5c54]">
-            <span>Evidence Hub · Section 4.2</span>
-            <span>motor_policy.pdf · p.4</span>
-          </div>
-          <p className="text-xs leading-relaxed text-[#5e554a]">
-            “Collision repair coverage applies up to insured declared value subject to deductible verification.”
-          </p>
+        <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5 text-[11px] text-[#5e554a]">
+          <span className="font-mono text-[10px] font-medium text-[#0f5c54]">
+            Evidence Hub · Section 4.2 (p.4):{" "}
+          </span>
+          Collision repair coverage verified up to insured declared value.
         </div>
       </div>
     );
@@ -243,112 +220,79 @@ function StageVisualPanel({
 
   if (stageIndex === 2) {
     return (
-      <div className="space-y-3.5">
-        <div className="flex items-center justify-between border-b border-[#1f1b16]/10 pb-3">
-          <span className="font-mono text-xs font-medium text-[#0f5c54]">
-            8 DETERMINISTIC PYTHON RULES
-          </span>
-          <span className="rounded-md border border-[#1f1b16]/10 bg-[#efe9df] px-2 py-0.5 font-mono text-[11px] text-[#1f1b16]">
-            Evidence Hub Validated
-          </span>
-        </div>
-        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-          {EIGHT_RULES.map((rule) => (
-            <div
-              key={rule.name}
-              className="flex items-center justify-between gap-2 rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] px-2.5 py-2"
+      <div className="grid grid-cols-2 gap-1.5">
+        {EIGHT_RULES.map((rule) => (
+          <div
+            key={rule.name}
+            className="flex items-center justify-between gap-1.5 rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] px-2 py-1.5"
+          >
+            <span className="truncate text-[10px] font-medium text-[#1f1b16]">{rule.name}</span>
+            <span
+              className={`shrink-0 rounded border px-1 py-0.5 font-mono text-[9px] font-medium ${statusStyle(
+                rule.status
+              )}`}
             >
-              <span className="truncate text-[11px] font-medium text-[#1f1b16]">{rule.name}</span>
-              <span
-                className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium ${statusStyle(
-                  rule.status
-                )}`}
-              >
-                {rule.status}
-              </span>
-            </div>
-          ))}
-        </div>
+              {rule.status}
+            </span>
+          </div>
+        ))}
       </div>
     );
   }
 
   if (stageIndex === 3) {
     return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-[#1f1b16]/10 pb-3">
-          <span className="font-mono text-xs font-medium text-[#0f5c54]">
-            GROUNDED LLM + REVERSE CHECK
-          </span>
-          <span className="rounded-md border border-[#0f5c54]/25 bg-[#d8ed9e] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#162e26]">
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between rounded-xl border border-[#0f5c54]/25 bg-[#d8ed9e]/75 px-3 py-2">
+          <span className="text-xs font-semibold text-[#162e26]">Reverse Grounding Check</span>
+          <span className="font-mono text-[11px] font-bold text-[#162e26]">
             0 Unsupported Claims
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3">
-            <div className="font-mono text-[11px] text-[#5e554a]">OPEN-SOURCE MODELS</div>
-            <div className="mt-1 text-xs font-medium text-[#1f1b16]">Qwen2.5 &amp; Llama-3.3</div>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5">
+            <div className="font-mono text-[10px] text-[#5e554a]">MODELS</div>
+            <div className="text-xs font-medium text-[#1f1b16]">Qwen2.5 &amp; Llama-3.3</div>
           </div>
-          <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3">
-            <div className="font-mono text-[11px] text-[#5e554a]">CLOSED CONTEXT</div>
-            <div className="mt-1 text-xs font-medium text-[#1f1b16]">
-              Rules + Retrieved Snippets
-            </div>
+          <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5">
+            <div className="font-mono text-[10px] text-[#5e554a]">VERIFICATION</div>
+            <div className="text-xs font-medium text-[#0f5c54]">100% Source-Locked</div>
           </div>
-        </div>
-        <div className="rounded-xl border border-[#0f5c54]/20 bg-[#f7f4ee] p-3 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#162e26]">
-            <span>Reverse Grounding Check</span>
-            <span className="font-mono text-[11px] text-[#0f5c54]">PASSED</span>
-          </div>
-          <p className="text-[11px] text-[#5e554a]">
-            Every number, policy ID, and decision boundary is verified against source evidence before display.
-          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between border-b border-[#1f1b16]/10 pb-3">
-        <span className="font-mono text-xs font-medium text-[#0f5c54]">
-          SENIOR REVIEWER SIGN-OFF
-        </span>
-        <span className="rounded-md border border-[#1f1b16]/10 bg-[#efe9df] px-2 py-0.5 font-mono text-[11px] text-[#1f1b16]">
-          Human-in-the-Loop
-        </span>
-      </div>
-      <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3.5 space-y-2">
+    <div className="space-y-3">
+      <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3 space-y-1">
         <div className="text-xs font-semibold text-[#162e26]">
           From Documents to Decisions — With Confidence.
         </div>
         <p className="text-[11px] leading-relaxed text-[#5e554a]">
-          Grounded Claim Report, exact evidence references, and all 8 rule outcomes are inspected by an authorized Senior Reviewer — AI never auto-approves or auto-rejects.
+          Senior Reviewer inspects the grounded report, rule outcomes, and citations before making the final decision.
         </p>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <span className="font-mono text-[11px] text-[#5e554a]">
-          Decision Control: Human Reviewer
-        </span>
-        <button
-          type="button"
-          onClick={onExplore}
-          className="h-9 rounded-full bg-[#0f5c54] px-4 text-xs font-medium text-white transition-colors hover:bg-[#0b4842]"
-        >
-          Explore ExpertDesk AI &rarr;
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onExplore}
+        className="h-9 w-full rounded-full bg-[#0f5c54] px-4 text-xs font-medium text-white transition-colors hover:bg-[#0b4842]"
+      >
+        Explore ExpertDesk AI &rarr;
+      </button>
     </div>
   );
 }
 
-/** Cinematic scroll-driven 5-stage car journey across ExpertDesk AI. */
+/** Full-width horizontal scroll-driven 5-stage car journey across ExpertDesk AI. */
 export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const pinStageRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const desktopCarRef = useRef<SVGGElement | null>(null);
   const desktopRoadFillRef = useRef<SVGPathElement | null>(null);
+
   const mobileTrackRef = useRef<HTMLDivElement | null>(null);
   const mobileCarRef = useRef<SVGGElement | null>(null);
   const mobileRoadFillRef = useRef<SVGPathElement | null>(null);
@@ -368,7 +312,9 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
         const roadFill = desktopRoadFillRef.current;
         const car = desktopCarRef.current;
         const pinEl = pinStageRef.current;
-        if (!roadFill || !car || !pinEl) return;
+        const trackEl = trackRef.current;
+        const viewportEl = viewportRef.current;
+        if (!roadFill || !car || !pinEl || !trackEl || !viewportEl) return;
 
         const pathLength = roadFill.getTotalLength();
         gsap.set(roadFill, {
@@ -376,13 +322,16 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
           strokeDashoffset: pathLength,
         });
 
+        const getMaxPanX = () =>
+          Math.max(0, TRACK_WIDTH - viewportEl.clientWidth);
+
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: pinEl,
-            start: "top 76px",
-            end: "+=2800",
+            start: "top 72px",
+            end: "+=3600",
             pin: true,
-            scrub: 0.65,
+            scrub: 0.75,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
@@ -392,20 +341,32 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
           },
         });
 
+        // Pan the wide horizontal road & stations left as you scroll
         tl.to(
-          car,
+          trackEl,
           {
-            motionPath: {
-              path: "#claim-road-desktop",
-              align: "#claim-road-desktop",
-              alignOrigin: [0.5, 0.5],
-              autoRotate: true,
-            },
+            x: () => -getMaxPanX(),
             ease: "none",
             duration: 1,
           },
           0
         )
+          // Drive the car smoothly along the continuous horizontal SVG road
+          .to(
+            car,
+            {
+              motionPath: {
+                path: "#claim-road-horizontal",
+                align: "#claim-road-horizontal",
+                alignOrigin: [0.5, 0.5],
+                autoRotate: true,
+              },
+              ease: "none",
+              duration: 1,
+            },
+            0
+          )
+          // Draw the active teal road progress behind the car
           .to(
             roadFill,
             {
@@ -415,10 +376,11 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
             },
             0
           )
+          // Rotate car wheels
           .to(
             car.querySelectorAll(".car-wheel"),
             {
-              rotation: 720,
+              rotation: 1080,
               transformOrigin: "center center",
               ease: "none",
               duration: 1,
@@ -493,181 +455,202 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
       aria-label="ExpertDesk AI Claim Journey"
       className="border-b border-[#1f1b16]/10 bg-[#f7f4ee]"
     >
-      <div
-        ref={pinStageRef}
-        className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-14"
-      >
-        {/* Top Journey Header + Live 01/05 Counter */}
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
-          <div className="space-y-1.5">
+      <div ref={pinStageRef} className="py-10 lg:py-12">
+        {/* Header Bar */}
+        <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 pb-6 sm:px-6">
+          <div className="space-y-1">
             <div className="font-mono text-xs font-medium text-[#0f5c54]">
               INTERACTIVE CLAIM JOURNEY
             </div>
             <h2 className="font-display text-3xl font-medium tracking-[-0.02em] text-[#1f1b16] sm:text-4xl">
-              Follow one claim from arrival to human sign-off
+              Drive one claim across all five stages
             </h2>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="rounded-full border border-[#1f1b16]/12 bg-[#fdfbf7] px-3.5 py-1.5 font-mono text-xs font-medium text-[#162e26] tabular-nums">
+
+          <div className="flex flex-wrap items-center gap-2">
+            {STAGES.map((stage, idx) => (
+              <span
+                key={stage.id}
+                className={`hidden sm:inline-flex items-center rounded-full px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                  idx === activeStage
+                    ? "bg-[#0f5c54] text-white"
+                    : idx < activeStage
+                      ? "bg-[#d8ed9e]/70 text-[#162e26]"
+                      : "bg-[#efe9df] text-[#5e554a]"
+                }`}
+              >
+                {stage.num}
+              </span>
+            ))}
+            <span className="rounded-full border border-[#1f1b16]/15 bg-[#fdfbf7] px-3.5 py-1 font-mono text-xs font-semibold text-[#162e26] tabular-nums">
               {currentStage.num} / 05
             </span>
           </div>
         </div>
 
-        {/* Desktop Pinned Road + Stage Narrative Split */}
-        <div className="hidden lg:grid lg:grid-cols-12 lg:items-center lg:gap-8">
-          {/* Winding SVG Road Scene */}
-          <div className="lg:col-span-7 rounded-3xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 shadow-[0_14px_36px_rgba(31,27,22,0.05)]">
+        {/* Desktop: Full-Width Horizontal Winding Road + 5 Inline Checkpoint Stations */}
+        <div
+          ref={viewportRef}
+          className="relative hidden w-full overflow-hidden lg:block"
+        >
+          <div
+            ref={trackRef}
+            style={{ width: `${TRACK_WIDTH}px` }}
+            className="relative mx-auto px-8"
+          >
+            {/* Big Continuous Horizontal Winding SVG Road */}
             <svg
-              viewBox="0 0 920 330"
-              className="w-full h-auto overflow-visible"
+              viewBox={`0 0 ${TRACK_WIDTH} 210`}
+              width={TRACK_WIDTH}
+              height={210}
+              className="block overflow-visible"
               role="img"
-              aria-label="Five-stage motor insurance claim road map"
+              aria-label="Continuous horizontal motor insurance claim road"
             >
-              {/* Subtle ledger grid lines */}
               <defs>
                 <pattern
-                  id="journey-dot-grid"
-                  width="24"
-                  height="24"
+                  id="horizontal-dot-grid"
+                  width="28"
+                  height="28"
                   patternUnits="userSpaceOnUse"
                 >
-                  <circle cx="2" cy="2" r="1" fill="#1f1b16" opacity="0.08" />
+                  <circle cx="2" cy="2" r="1" fill="#1f1b16" opacity="0.09" />
                 </pattern>
               </defs>
-              <rect x="0" y="0" width="920" height="330" rx="18" fill="url(#journey-dot-grid)" />
+              <rect
+                x="0"
+                y="0"
+                width={TRACK_WIDTH}
+                height="210"
+                rx="24"
+                fill="url(#horizontal-dot-grid)"
+              />
 
-              {/* Road base & shoulder */}
+              {/* Road shoulder + asphalt */}
               <path
                 d={DESKTOP_ROAD_PATH}
                 fill="none"
                 stroke="#efe9df"
-                strokeWidth="42"
+                strokeWidth="48"
                 strokeLinecap="round"
               />
               <path
-                id="claim-road-desktop"
+                id="claim-road-horizontal"
                 d={DESKTOP_ROAD_PATH}
                 fill="none"
                 stroke="#162e26"
-                strokeOpacity="0.18"
-                strokeWidth="24"
+                strokeOpacity="0.2"
+                strokeWidth="26"
                 strokeLinecap="round"
               />
-              {/* Progressively drawn active road line */}
+              {/* Progressively drawn active route */}
               <path
                 ref={desktopRoadFillRef}
                 d={DESKTOP_ROAD_PATH}
                 fill="none"
                 stroke="#0f5c54"
-                strokeWidth="4"
-                strokeDasharray={reducedMotion ? undefined : "8 8"}
+                strokeWidth="4.5"
                 strokeLinecap="round"
               />
 
-              {/* 5 Checkpoints */}
+              {/* 5 Checkpoints along the road */}
               {STAGES.map((stage, idx) => {
                 const isActive = idx === activeStage;
                 const isDone = idx < activeStage;
-                const { x, y } = stage.checkpointDesktop;
-                const labelAbove = y < 180;
                 return (
                   <g
                     key={stage.id}
-                    transform={`translate(${x}, ${y})`}
-                    className="cursor-pointer"
-                    onClick={() => setActiveStage(idx)}
+                    transform={`translate(${stage.checkpointX}, ${stage.checkpointY})`}
                   >
                     {isActive && (
-                      <circle r="22" fill="#d8ed9e" opacity="0.55" />
+                      <circle r="24" fill="#d8ed9e" opacity="0.7" />
                     )}
                     <circle
-                      r="14"
+                      r="15"
                       fill={isDone || isActive ? "#0f5c54" : "#fdfbf7"}
-                      stroke={isDone || isActive ? "#162e26" : "#1f1b16"}
-                      strokeOpacity={isDone || isActive ? 1 : 0.3}
+                      stroke="#162e26"
+                      strokeOpacity={isDone || isActive ? 1 : 0.28}
                       strokeWidth="2"
                     />
                     <text
                       textAnchor="middle"
                       dy="4"
-                      fontSize="10"
+                      fontSize="11"
                       fontFamily="IBM Plex Mono, monospace"
                       fontWeight="600"
                       fill={isDone || isActive ? "#fdfbf7" : "#5e554a"}
                     >
                       {isDone ? "✓" : stage.num}
                     </text>
-                    <text
-                      textAnchor="middle"
-                      y={labelAbove ? -24 : 30}
-                      fontSize="11"
-                      fontWeight={isActive ? "600" : "500"}
-                      fill={isActive ? "#162e26" : "#5e554a"}
-                    >
-                      {stage.shortLabel}
-                    </text>
                   </g>
                 );
               })}
 
-              {/* Single Consistent Illustrated Car */}
+              {/* Illustrated Car driving horizontally across the road */}
               <g
                 ref={desktopCarRef}
                 transform={
                   reducedMotion
-                    ? `translate(${currentStage.checkpointDesktop.x}, ${currentStage.checkpointDesktop.y})`
-                    : "translate(55, 248)"
+                    ? `translate(${currentStage.checkpointX}, ${currentStage.checkpointY})`
+                    : "translate(80, 135)"
                 }
               >
                 <IllustratedCar />
               </g>
             </svg>
 
-            {/* Checkpoint Quick Selector */}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#1f1b16]/10 pt-3.5">
-              {STAGES.map((stage, idx) => (
-                <button
-                  key={stage.id}
-                  type="button"
-                  onClick={() => setActiveStage(idx)}
-                  className={`rounded-full px-3 py-1 font-mono text-[11px] transition-colors ${
-                    idx === activeStage
-                      ? "bg-[#0f5c54] text-white"
-                      : idx < activeStage
-                        ? "bg-[#d8ed9e]/60 text-[#162e26]"
-                        : "bg-[#efe9df]/70 text-[#5e554a] hover:bg-[#efe9df]"
-                  }`}
-                >
-                  {stage.num} {stage.shortLabel}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Active Stage Narrative + Interactive Visual Card */}
-          <div className="lg:col-span-5 space-y-5">
-            <div className="rounded-3xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 shadow-[0_14px_36px_rgba(31,27,22,0.05)] space-y-4">
-              <div className="font-mono text-[11px] font-medium text-[#0f5c54]">
-                {currentStage.tag}
-              </div>
-              <h3 className="font-display text-2xl font-medium tracking-[-0.015em] text-[#1f1b16]">
-                {currentStage.headline}
-              </h3>
-              <p className="text-sm leading-relaxed text-[#5e554a]">
-                {currentStage.narrative}
-              </p>
-              <div className="pt-2">
-                <StageVisualPanel stageIndex={activeStage} onExplore={onExplore} />
-              </div>
+            {/* 5 Spacious Stage Stations aligned directly beneath each road checkpoint */}
+            <div className="mt-4 grid grid-cols-5 gap-10">
+              {STAGES.map((stage, idx) => {
+                const isActive = idx === activeStage;
+                const isDone = idx < activeStage;
+                return (
+                  <div
+                    key={stage.id}
+                    className={`rounded-3xl border p-6 transition-all duration-300 space-y-3.5 ${
+                      isActive
+                        ? "border-[#0f5c54]/35 bg-[#fdfbf7] shadow-[0_18px_42px_rgba(31,27,22,0.08)] scale-[1.01]"
+                        : isDone
+                          ? "border-[#0f5c54]/20 bg-[#fdfbf7]/85 opacity-85"
+                          : "border-[#1f1b16]/10 bg-[#fdfbf7]/65 opacity-60"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] font-medium text-[#0f5c54]">
+                        {stage.tag}
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
+                          isActive
+                            ? "bg-[#0f5c54] text-white"
+                            : isDone
+                              ? "bg-[#d8ed9e] text-[#162e26]"
+                              : "bg-[#efe9df] text-[#5e554a]"
+                        }`}
+                      >
+                        {isDone ? "DONE" : isActive ? "ACTIVE" : stage.num}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-2xl font-medium tracking-[-0.015em] text-[#1f1b16]">
+                      {stage.headline}
+                    </h3>
+                    <p className="text-xs leading-relaxed text-[#5e554a]">
+                      {stage.narrative}
+                    </p>
+                    <div className="pt-1">
+                      <StageScene stageIndex={idx} onExplore={onExplore} />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {/* Mobile Vertical Winding Journey */}
+        {/* Mobile: Vertical Winding Road + Stages */}
         <div
           ref={mobileTrackRef}
-          className="relative grid grid-cols-12 gap-3 lg:hidden overflow-hidden"
+          className="relative grid grid-cols-12 gap-3 px-4 lg:hidden overflow-hidden"
         >
           <div className="col-span-3 flex justify-center">
             <svg
@@ -703,7 +686,7 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                 ref={mobileCarRef}
                 transform={
                   reducedMotion
-                    ? `translate(${currentStage.checkpointMobile.x}, ${currentStage.checkpointMobile.y})`
+                    ? `translate(${currentStage.mobileX}, ${currentStage.mobileY})`
                     : "translate(56, 32)"
                 }
               >
@@ -725,10 +708,8 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                       : "border-[#1f1b16]/10 bg-[#fdfbf7]/70"
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-medium text-[#0f5c54]">
-                      {stage.num} / 05 · {stage.shortLabel}
-                    </span>
+                  <div className="font-mono text-[11px] font-medium text-[#0f5c54]">
+                    {stage.num} / 05 · {stage.shortLabel}
                   </div>
                   <h3 className="font-display text-lg font-medium text-[#1f1b16]">
                     {stage.headline}
@@ -737,8 +718,8 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                     {stage.narrative}
                   </p>
                   {isActive && (
-                    <div className="pt-2">
-                      <StageVisualPanel stageIndex={idx} onExplore={onExplore} />
+                    <div className="pt-1">
+                      <StageScene stageIndex={idx} onExplore={onExplore} />
                     </div>
                   )}
                 </div>
