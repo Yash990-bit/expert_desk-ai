@@ -519,11 +519,11 @@ export function LandingPage({
             </div>
           </section>
 
+          <CapabilitiesBentoSection />
+
           <CarJourneySection
             onExplore={() => handleProtectedAction("/cases/new", "register")}
           />
-
-          <CapabilitiesBentoSection />
 
           {/* Measured Guarantees + Supported Motor Documents Strip */}
           <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-6">
