@@ -775,55 +775,6 @@ export function LandingPage({
           <TeamRolesSection
             onOpenWorkspace={() => handleProtectedAction("/dashboard", "login")}
           />
-
-          {/* Measured Guarantees + Supported Motor Documents Strip */}
-          <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-6 py-4">
-              <span className="text-xs font-medium text-[#5e554a]">
-                Supported claim packet inputs
-              </span>
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#1f1b16]">
-                {[
-                  "Motor Policy",
-                  "Claim Form",
-                  "Repair Estimate",
-                  "Repair Invoice",
-                  "Police Report",
-                ].map((doc) => (
-                  <span
-                    key={doc}
-                    className="rounded-md border border-[#1f1b16]/10 bg-[#f7f4ee] px-2.5 py-1"
-                  >
-                    {doc}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 divide-y divide-[#1f1b16]/10 rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] md:grid-cols-3 md:divide-x md:divide-y-0">
-              <div className="p-6 space-y-1">
-                <div className="font-mono text-xs text-[#0f5c54] tabular-nums">01 · DETERMINISTIC</div>
-                <div className="text-base font-medium text-[#1f1b16]">Eight Verification Rules</div>
-                <p className="text-sm text-[#5e554a]">
-                  Consistent cross-document checks across policies, claim forms, estimates, and invoices.
-                </p>
-              </div>
-              <div className="p-6 space-y-1">
-                <div className="font-mono text-xs text-[#0f5c54] tabular-nums">02 · GROUNDED</div>
-                <div className="text-base font-medium text-[#1f1b16]">Hybrid RAG Citations</div>
-                <p className="text-sm text-[#5e554a]">
-                  Qdrant dense vectors fused with BM25 lexical matching link findings to exact pages.
-                </p>
-              </div>
-              <div className="p-6 space-y-1">
-                <div className="font-mono text-xs text-[#0f5c54] tabular-nums">03 · AUDITABLE</div>
-                <div className="text-base font-medium text-[#1f1b16]">Human Review Control</div>
-                <p className="text-sm text-[#5e554a]">
-                  LangGraph pauses in PostgreSQL for Senior Reviewer sign-off before finalizing reports.
-                </p>
-              </div>
-            </div>
-          </section>
         </>
       )}
 
@@ -986,35 +937,6 @@ export function LandingPage({
           </section>
         </>
       )}
-
-      {/* Final CTA */}
-      <section className="border-t border-[#1f1b16]/10 bg-[#fdfbf7] py-14">
-        <div className="mx-auto flex max-w-4xl flex-col items-center px-4 text-center sm:px-6 space-y-5">
-          <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-[#1f1b16] sm:text-3xl">
-            Ready to review claims with verifiable evidence?
-          </h2>
-          <p className="max-w-xl text-sm text-[#5e554a] sm:text-base">
-            Sign in or create an employee account to upload motor claim documents, run deterministic
-            verification, and inspect grounded reports.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => handleProtectedAction("/dashboard", "register")}
-              className="h-10 rounded-lg bg-[#0f5c54] px-5 text-sm font-medium text-white hover:bg-[#0b4842]"
-            >
-              Get Started
-            </button>
-            <button
-              type="button"
-              onClick={() => handleProtectedAction("/cases/new", "login")}
-              className="h-10 rounded-lg border border-[#1f1b16]/15 bg-[#f7f4ee] px-5 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
-            >
-              New Case
-            </button>
-          </div>
-        </div>
-      </section>
 
       {/* Footer */}
       <footer className="border-t border-[#1f1b16]/10 bg-[#f7f4ee] py-8">
