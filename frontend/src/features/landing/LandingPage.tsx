@@ -153,11 +153,11 @@ export function LandingPage({
 
   return (
     <div id="top" className="min-h-screen bg-[#f7f4ee] text-[#1f1b16]">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[#1f1b16]/10 bg-[#fdfbf7]/95 backdrop-blur-xs">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      {/* Top Floating Pill Navbar */}
+      <header className="sticky top-4 z-40 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full border border-[#1f1b16]/10 bg-white/95 px-2.5 pl-4 shadow-[0_8px_30px_rgba(31,27,22,0.06)] backdrop-blur-md">
           <Link to="/" className="flex items-center">
-            <BrandLogo />
+            <BrandLogo size="sm" />
           </Link>
 
           <nav className="hidden items-center gap-7 text-sm font-medium md:flex">
@@ -165,7 +165,7 @@ export function LandingPage({
               to="/"
               end
               className={({ isActive }) =>
-                isActive ? "text-[#0f5c54]" : "text-[#5e554a] hover:text-[#1f1b16]"
+                isActive ? "text-[#162e26]" : "text-[#5e554a] hover:text-[#1f1b16]"
               }
             >
               Home
@@ -173,7 +173,7 @@ export function LandingPage({
             <NavLink
               to="/features"
               className={({ isActive }) =>
-                isActive ? "text-[#0f5c54]" : "text-[#5e554a] hover:text-[#1f1b16]"
+                isActive ? "text-[#162e26]" : "text-[#5e554a] hover:text-[#1f1b16]"
               }
             >
               Features
@@ -181,19 +181,19 @@ export function LandingPage({
             <NavLink
               to="/how-it-works"
               className={({ isActive }) =>
-                isActive ? "text-[#0f5c54]" : "text-[#5e554a] hover:text-[#1f1b16]"
+                isActive ? "text-[#162e26]" : "text-[#5e554a] hover:text-[#1f1b16]"
               }
             >
               How It Works
             </NavLink>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {isAuthenticated ? (
               <button
                 type="button"
                 onClick={() => navigate("/dashboard")}
-                className="h-9 rounded-lg bg-[#0f5c54] px-4 text-sm font-medium text-white hover:bg-[#0b4842]"
+                className="h-9 rounded-full bg-[#161513] px-4 text-sm font-medium text-white transition-colors hover:bg-[#2c2a26]"
               >
                 Open Dashboard
               </button>
@@ -202,14 +202,14 @@ export function LandingPage({
                 <button
                   type="button"
                   onClick={() => openAuthModal("login", "/dashboard")}
-                  className="h-9 rounded-lg px-3.5 text-sm font-medium text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16]"
+                  className="h-9 rounded-full px-3.5 text-sm font-medium text-[#5e554a] transition-colors hover:text-[#1f1b16]"
                 >
                   Sign In
                 </button>
                 <button
                   type="button"
                   onClick={() => openAuthModal("register", "/dashboard")}
-                  className="h-9 rounded-lg bg-[#0f5c54] px-4 text-sm font-medium text-white hover:bg-[#0b4842]"
+                  className="h-9 rounded-full bg-[#161513] px-4 text-sm font-medium text-white transition-colors hover:bg-[#2c2a26]"
                 >
                   Get Started
                 </button>
