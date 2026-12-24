@@ -22,7 +22,7 @@ interface StageSpec {
   mobileX: number;
 }
 
-const TRACK_WIDTH = 3800;
+const TRACK_WIDTH = 2200;
 
 const STAGES: StageSpec[] = [
   {
@@ -33,8 +33,8 @@ const STAGES: StageSpec[] = [
     headline: "Every Claim Begins With a Story.",
     narrative:
       "Insurance claims arrive as scattered documents. ExpertDesk AI brings them together and extracts the information needed for a structured review.",
-    checkpointX: 340,
-    checkpointY: 135,
+    checkpointX: 200,
+    checkpointY: 120,
     mobileX: 56,
     mobileY: 60,
   },
@@ -46,8 +46,8 @@ const STAGES: StageSpec[] = [
     headline: "Finding the Right Evidence Matters.",
     narrative:
       "ExpertDesk AI combines semantic and keyword retrieval to find relevant policy evidence instead of relying on vague matches.",
-    checkpointX: 1120,
-    checkpointY: 65,
+    checkpointX: 650,
+    checkpointY: 60,
     mobileX: 24,
     mobileY: 220,
   },
@@ -59,8 +59,8 @@ const STAGES: StageSpec[] = [
     headline: "Evidence Must Pass the Rules.",
     narrative:
       "Before AI generates a report, deterministic Python rules validate critical claim information and identify inconsistencies.",
-    checkpointX: 1900,
-    checkpointY: 140,
+    checkpointX: 1100,
+    checkpointY: 125,
     mobileX: 56,
     mobileY: 380,
   },
@@ -72,8 +72,8 @@ const STAGES: StageSpec[] = [
     headline: "AI That Must Prove Its Answers.",
     narrative:
       "ExpertDesk AI uses grounded language models to prepare explanations backed by retrieved policy clauses and validated claim information.",
-    checkpointX: 2680,
-    checkpointY: 65,
+    checkpointX: 1550,
+    checkpointY: 60,
     mobileX: 24,
     mobileY: 540,
   },
@@ -85,8 +85,8 @@ const STAGES: StageSpec[] = [
     headline: "Technology Assists. Humans Decide.",
     narrative:
       "Senior reviewers inspect the grounded report, evidence references, and rule outcomes before making the final claim decision.",
-    checkpointX: 3460,
-    checkpointY: 120,
+    checkpointX: 2000,
+    checkpointY: 110,
     mobileX: 56,
     mobileY: 700,
   },
@@ -94,7 +94,7 @@ const STAGES: StageSpec[] = [
 
 // Wide continuous winding S-road across all 5 horizontal stations
 const DESKTOP_ROAD_PATH =
-  "M 80 135 C 220 135, 240 135, 340 135 C 580 135, 820 65, 1120 65 C 1420 65, 1600 140, 1900 140 C 2200 140, 2380 65, 2680 65 C 2980 65, 3200 120, 3460 120 C 3580 120, 3660 120, 3720 120";
+  "M 60 120 C 130 120, 150 120, 200 120 C 350 120, 480 60, 650 60 C 820 60, 930 125, 1100 125 C 1270 125, 1380 60, 1550 60 C 1720 60, 1850 110, 2000 110 C 2070 110, 2110 110, 2140 110";
 
 const MOBILE_ROAD_PATH =
   "M 56 32 C 56 110, 24 140, 24 220 C 24 300, 56 310, 56 380 C 56 460, 24 470, 24 540 C 24 620, 56 640, 56 728";
@@ -326,7 +326,7 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
         const getMaxPanX = () =>
           Math.max(0, TRACK_WIDTH - viewportEl.clientWidth);
         const getOverviewScale = () =>
-          Math.min(0.42, Math.max(0.28, (viewportEl.clientWidth - 48) / TRACK_WIDTH));
+          Math.min(0.68, Math.max(0.52, (viewportEl.clientWidth - 48) / TRACK_WIDTH));
         const getOverviewX = () =>
           Math.max(16, (viewportEl.clientWidth - TRACK_WIDTH * getOverviewScale()) / 2);
 
@@ -609,7 +609,7 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                 transform={
                   reducedMotion
                     ? `translate(${currentStage.checkpointX}, ${currentStage.checkpointY})`
-                    : "translate(80, 135)"
+                    : "translate(60, 120)"
                 }
               >
                 <IllustratedCar />
@@ -617,7 +617,7 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
             </svg>
 
             {/* 5 Spacious Stage Stations aligned directly beneath each road checkpoint */}
-            <div className="mt-4 grid grid-cols-5 gap-10">
+            <div className="mt-4 grid grid-cols-5 gap-5">
               {STAGES.map((stage, idx) => {
                 const isActive = overviewMode || idx === activeStage;
                 const isDone = overviewMode ? idx < 4 : idx < activeStage;
