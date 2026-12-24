@@ -5,6 +5,7 @@ import { getDashboardApi } from "../../services/casesApi";
 import { getLatestVerificationApi } from "../../services/verificationApi";
 import { AuthModal, type AuthModalMode } from "../auth/AuthModal";
 import { BrandLogo } from "../../components/BrandLogo";
+import { CapabilitiesBentoSection } from "./CapabilitiesBentoSection";
 import { CarJourneySection } from "./CarJourneySection";
 import { useAuth } from "../auth/AuthContext";
 
@@ -521,6 +522,8 @@ export function LandingPage({
           <CarJourneySection
             onExplore={() => handleProtectedAction("/cases/new", "register")}
           />
+
+          <CapabilitiesBentoSection />
 
           {/* Measured Guarantees + Supported Motor Documents Strip */}
           <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-6">

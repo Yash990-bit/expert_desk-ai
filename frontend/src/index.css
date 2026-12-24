@@ -31,3 +31,46 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+@keyframes flow-dot-x {
+  0% {
+    left: 4%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: 92%;
+    opacity: 0;
+  }
+}
+
+@keyframes flow-dot-pingpong {
+  0%,
+  100% {
+    left: 8%;
+  }
+  50% {
+    left: 84%;
+  }
+}
+
+.animate-flow-dot {
+  animation: flow-dot-x 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-flow-pingpong {
+  animation: flow-dot-pingpong 3.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-flow-dot,
+  .animate-flow-pingpong {
+    animation: none;
+    left: 48%;
+  }
+}
