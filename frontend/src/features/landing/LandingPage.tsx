@@ -525,7 +525,7 @@ export function LandingPage({
                   </Link>
                 </div>
 
-                <p className="text-xs font-medium text-[#5e554a]">
+                <p className="text-[13px] font-medium text-[#5e554a]">
                   Human-in-the-loop review · Never auto-approves or auto-rejects claims.
                 </p>
               </div>
@@ -664,13 +664,13 @@ export function LandingPage({
                             className="animate-hero-reveal flex justify-end"
                             style={{ animationDelay: "0ms" }}
                           >
-                            <span className="rounded-2xl rounded-br-sm border border-[#1f1b16]/8 bg-[#f7f4ee] px-4 py-2 text-xs font-medium text-[#1f1b16]">
+                            <span className="rounded-2xl rounded-br-sm border border-[#1f1b16]/8 bg-[#f7f4ee] px-4 py-2.5 text-[13px] font-medium text-[#1f1b16]">
                               {HERO_PREVIEW_DATA[selectedHeroChip].question}
                             </span>
                           </div>
 
                           {/* 2. Evidence rows stagger in smoothly */}
-                          <div className="space-y-2.5 text-xs">
+                          <div className="space-y-2.5 text-[13px]">
                             {HERO_PREVIEW_DATA[selectedHeroChip].rows.map((row, idx) => (
                               <div
                                 key={row.label}
@@ -679,7 +679,7 @@ export function LandingPage({
                               >
                                 <div className="flex items-center gap-2.5">
                                   <span
-                                    className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium ${row.tagClass}`}
+                                    className={`rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium ${row.tagClass}`}
                                   >
                                     • {row.tag}
                                   </span>
@@ -687,7 +687,7 @@ export function LandingPage({
                                     {row.label}
                                   </span>
                                 </div>
-                                <span className="font-mono text-[11px] font-semibold text-[#162e26]">
+                                <span className="font-mono text-xs font-semibold text-[#162e26]">
                                   {row.result}
                                 </span>
                               </div>
@@ -697,7 +697,7 @@ export function LandingPage({
                           {/* 3. Takeaway line reveals smoothly */}
                           <p
                             style={{ animationDelay: "360ms" }}
-                            className="animate-hero-reveal pt-1 text-sm font-medium leading-relaxed text-[#162e26]"
+                            className="animate-hero-reveal pt-1 text-[15px] font-medium leading-relaxed text-[#162e26]"
                           >
                             {HERO_PREVIEW_DATA[selectedHeroChip].takeaway}
                           </p>

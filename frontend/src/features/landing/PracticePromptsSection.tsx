@@ -112,7 +112,7 @@ export function PracticePromptsSection() {
             {col.items.map((item) => (
               <div key={item.quote} className="space-y-2.5">
                 <div className="rounded-2xl rounded-bl-sm border border-[#1f1b16]/8 bg-white p-5 shadow-[0_8px_24px_rgba(31,27,22,0.04)]">
-                  <p className="text-[13px] leading-relaxed text-[#1f1b16]">
+                  <p className="text-sm leading-relaxed text-[#1f1b16]">
                     {item.quote}
                   </p>
                 </div>

@@ -169,7 +169,7 @@ export function CapabilitiesBentoSection() {
             <h3 className="text-lg font-semibold tracking-tight text-[#1f1b16]">
               Eight automatic checks on every claim
             </h3>
-            <p className="text-xs leading-relaxed text-[#5e554a]">
+            <p className="text-sm leading-relaxed text-[#5e554a]">
               Before a reviewer even opens the file, every claim is checked against eight clear rules so nothing slips through the cracks.
             </p>
           </div>
@@ -194,10 +194,10 @@ export function CapabilitiesBentoSection() {
                 >
                   <path d={rule.icon} />
                 </svg>
-                <div className="text-xs font-semibold text-[#1f1b16]">
+                <div className="text-[13px] font-semibold text-[#1f1b16]">
                   {rule.title}
                 </div>
-                <div className="text-[11px] leading-snug text-[#7b7266]">
+                <div className="text-xs leading-snug text-[#7b7266]">
                   {rule.desc}
                 </div>
               </div>
@@ -211,17 +211,17 @@ export function CapabilitiesBentoSection() {
             <h3 className="text-lg font-semibold tracking-tight text-[#1f1b16]">
               Compare documents side by side automatically
             </h3>
-            <p className="text-xs leading-relaxed text-[#5e554a]">
+            <p className="text-sm leading-relaxed text-[#5e554a]">
               Spot mismatches between the claim form, garage invoice, and policy schedule in one glance — no switching between tabs.
             </p>
           </div>
 
           <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-0">
             <div className="flex-1 rounded-2xl border border-[#6366f1]/25 bg-[#ece9fc]/65 p-3.5 space-y-1">
-              <div className="text-xs font-semibold text-[#1f1b16]">
+              <div className="text-[13px] font-semibold text-[#1f1b16]">
                 Claim Form
               </div>
-              <div className="font-mono text-[11px] text-[#5e554a]">
+              <div className="font-mono text-xs text-[#5e554a]">
                 • POL-88421 · DL-04-AB-1920
               </div>
             </div>
@@ -235,10 +235,10 @@ export function CapabilitiesBentoSection() {
             </div>
 
             <div className="flex-1 rounded-2xl border border-[#0f5c54]/20 bg-[#e6f5ec]/75 p-3.5 space-y-1">
-              <div className="text-xs font-semibold text-[#162e26]">
+              <div className="text-[13px] font-semibold text-[#162e26]">
                 Repair Bill &amp; Policy
               </div>
-              <div className="font-mono text-[11px] text-[#0f5c54]">
+              <div className="font-mono text-xs text-[#0f5c54]">
                 • ₹48,500 · Verified Match
               </div>
             </div>
@@ -251,12 +251,12 @@ export function CapabilitiesBentoSection() {
             <h3 className="text-lg font-semibold tracking-tight text-[#1f1b16]">
               AI summaries you can actually trust
             </h3>
-            <p className="text-xs leading-relaxed text-[#5e554a]">
+            <p className="text-sm leading-relaxed text-[#5e554a]">
               The assistant summarizes only what is written in your uploaded files. Every number and policy detail is double-checked against the original document, and AI never approves or rejects a claim on its own.
             </p>
           </div>
 
-          <div className="space-y-2 border-t border-[#1f1b16]/8 pt-4 text-xs">
+          <div className="space-y-2.5 border-t border-[#1f1b16]/8 pt-4 text-[13px]">
             {[
               { label: "Automatic claim approval", val: "Never", solid: false },
               { label: "Made-up numbers or guesses", val: "Blocked", solid: false },
@@ -285,12 +285,12 @@ export function CapabilitiesBentoSection() {
             <h3 className="text-lg font-semibold tracking-tight text-[#1f1b16]">
               Built for team privacy and accountability
             </h3>
-            <p className="text-xs leading-relaxed text-[#5e554a]">
+            <p className="text-sm leading-relaxed text-[#5e554a]">
               Keep every claim separated by team member and role. Staff can prepare claims, while only authorized Senior Reviewers can complete reviews — with every step saved for audit.
             </p>
           </div>
 
-          <div className="space-y-2 border-t border-[#1f1b16]/8 pt-4 text-xs">
+          <div className="space-y-2.5 border-t border-[#1f1b16]/8 pt-4 text-[13px]">
             <div className="flex items-center justify-between">
               <span className="text-[#5e554a]">Role-based team access</span>
               <span className="rounded-full bg-[#162e26] px-2.5 py-0.5 font-mono text-[11px] font-medium text-white">

@@ -196,20 +196,20 @@ function StageScene({
       <div className="space-y-2.5">
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5">
-            <div className="font-mono text-[10px] font-medium text-[#0f5c54]">
-              QDRANT VECTOR
+            <div className="font-mono text-[11px] font-medium text-[#0f5c54]">
+              MEANING SEARCH
             </div>
-            <div className="mt-0.5 text-xs font-medium text-[#1f1b16]">bge-small-en-v1.5</div>
+            <div className="mt-0.5 text-xs font-medium text-[#1f1b16]">Understands intent</div>
           </div>
           <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5">
-            <div className="font-mono text-[10px] font-medium text-[#0f5c54]">
-              BM25 + RRF RERANKER
+            <div className="font-mono text-[11px] font-medium text-[#0f5c54]">
+              EXACT MATCH
             </div>
-            <div className="mt-0.5 text-xs font-medium text-[#1f1b16]">ms-marco-MiniLM</div>
+            <div className="mt-0.5 text-xs font-medium text-[#1f1b16]">Finds policy clauses</div>
           </div>
         </div>
-        <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5 text-[11px] text-[#5e554a]">
-          <span className="font-mono text-[10px] font-medium text-[#0f5c54]">
+        <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5 text-xs text-[#5e554a]">
+          <span className="font-mono text-[11px] font-medium text-[#0f5c54]">
             Evidence Hub · Section 4.2 (p.4):{" "}
           </span>
           Collision repair coverage verified up to insured declared value.
@@ -226,9 +226,9 @@ function StageScene({
             key={rule.name}
             className="flex items-center justify-between gap-1.5 rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] px-2 py-1.5"
           >
-            <span className="truncate text-[10px] font-medium text-[#1f1b16]">{rule.name}</span>
+            <span className="truncate text-[11px] font-medium text-[#1f1b16]">{rule.name}</span>
             <span
-              className={`shrink-0 rounded border px-1 py-0.5 font-mono text-[9px] font-medium ${statusStyle(
+              className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium ${statusStyle(
                 rule.status
               )}`}
             >
@@ -251,11 +251,11 @@ function StageScene({
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5">
-            <div className="font-mono text-[10px] text-[#5e554a]">MODELS</div>
-            <div className="text-xs font-medium text-[#1f1b16]">Qwen2.5 &amp; Llama-3.3</div>
+            <div className="font-mono text-[11px] text-[#5e554a]">AI SUMMARY</div>
+            <div className="text-xs font-medium text-[#1f1b16]">Plain-English brief</div>
           </div>
           <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5">
-            <div className="font-mono text-[10px] text-[#5e554a]">VERIFICATION</div>
+            <div className="font-mono text-[11px] text-[#5e554a]">VERIFICATION</div>
             <div className="text-xs font-medium text-[#0f5c54]">100% Source-Locked</div>
           </div>
         </div>
@@ -266,10 +266,10 @@ function StageScene({
   return (
     <div className="space-y-3">
       <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-3 space-y-1">
-        <div className="text-xs font-semibold text-[#162e26]">
+        <div className="text-[13px] font-semibold text-[#162e26]">
           From Documents to Decisions — With Confidence.
         </div>
-        <p className="text-[11px] leading-relaxed text-[#5e554a]">
+        <p className="text-xs leading-relaxed text-[#5e554a]">
           Senior Reviewer inspects the grounded report, rule outcomes, and citations before making the final decision.
         </p>
       </div>
@@ -621,7 +621,7 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                     <h3 className="font-display text-2xl font-medium tracking-[-0.015em] text-[#1f1b16]">
                       {stage.headline}
                     </h3>
-                    <p className="text-xs leading-relaxed text-[#5e554a]">
+                    <p className="text-[13px] leading-relaxed text-[#5e554a]">
                       {stage.narrative}
                     </p>
                     <div className="pt-1">
