@@ -777,8 +777,8 @@ export function LandingPage({
           />
 
           {/* Final Converging CTA Card */}
-          <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:pb-20">
-            <div className="grid grid-cols-1 items-center gap-10 rounded-3xl border border-[#1f1b16]/10 bg-white p-8 sm:p-12 shadow-[0_14px_40px_rgba(31,27,22,0.05)] lg:grid-cols-12">
+          <section className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 lg:pb-20">
+            <div className="grid grid-cols-1 items-center gap-8 rounded-3xl border border-[#1f1b16]/10 bg-white p-8 sm:p-10 lg:px-12 shadow-[0_14px_40px_rgba(31,27,22,0.05)] lg:grid-cols-12">
               <div className="space-y-5 lg:col-span-6">
                 <span className="inline-flex items-center gap-2 rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] px-3 py-1 font-mono text-xs font-medium text-[#5e554a]">
                   <span className="flex items-center gap-1" aria-hidden="true">
@@ -825,7 +825,7 @@ export function LandingPage({
                 <img
                   src="/logo.svg"
                   alt="ExpertDesk AI"
-                  className="h-36 w-36 rounded-3xl object-contain sm:h-44 sm:w-44"
+                  className="h-44 w-44 rounded-3xl object-contain sm:h-56 sm:w-56"
                 />
               </div>
             </div>
