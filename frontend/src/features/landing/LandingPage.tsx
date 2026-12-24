@@ -95,7 +95,180 @@ const HERO_CHIPS = [
   "Car Number",
   "Date Check",
   "Human Review",
-];
+] as const;
+
+type HeroChip = (typeof HERO_CHIPS)[number];
+
+const HERO_PREVIEW_DATA: Record<
+  HeroChip,
+  {
+    headerTitle: string;
+    question: string;
+    rows: { label: string; tag: string; tagClass: string; result: string }[];
+    takeaway: string;
+  }
+> = {
+  "Motor Policy": {
+    headerTitle: "Policy Coverage",
+    question: "Is this accident covered under the policy?",
+    rows: [
+      {
+        label: "Motor Policy · Page 2",
+        tag: "policy",
+        tagClass: "border-[#0f5c54]/20 bg-[#d8ed9e]/55 text-[#162e26]",
+        result: "Covered",
+      },
+      {
+        label: "Deductible · Page 11",
+        tag: "clause",
+        tagClass: "border-[#6366f1]/25 bg-[#ece9fc] text-[#1f1b16]",
+        result: "₹2,000 excess",
+      },
+    ],
+    takeaway:
+      "Collision repair is covered up to the insured value with a ₹2,000 deductible.",
+  },
+  "Claim Form": {
+    headerTitle: "Claim Intake",
+    question: "Who filed the claim and for which vehicle?",
+    rows: [
+      {
+        label: "Claim Form · Page 1",
+        tag: "vehicle",
+        tagClass: "border-[#6366f1]/25 bg-[#ece9fc] text-[#1f1b16]",
+        result: "KA01MN4455",
+      },
+      {
+        label: "Owner Identity",
+        tag: "verified",
+        tagClass: "border-[#0f5c54]/20 bg-[#e6f5ec] text-[#162e26]",
+        result: "Matched",
+      },
+    ],
+    takeaway:
+      "Claim filed for vehicle KA01MN4455 within 24 hours of the incident.",
+  },
+  "Repair Bill": {
+    headerTitle: "Repair Bill Check",
+    question: "Does the garage bill match the estimate?",
+    rows: [
+      {
+        label: "Repair Bill · Page 1",
+        tag: "invoice",
+        tagClass: "border-[#b45309]/25 bg-[#fcefe3] text-[#1f1b16]",
+        result: "₹48,500",
+      },
+      {
+        label: "Initial Estimate",
+        tag: "review",
+        tagClass: "border-[#b45309]/25 bg-amber-50 text-amber-900",
+        result: "Needs Review",
+      },
+    ],
+    takeaway:
+      "Repair bill is ₹3,500 higher than the initial estimate — flagged for reviewer.",
+  },
+  "Police Report": {
+    headerTitle: "Police Report",
+    question: "Was an official police report filed?",
+    rows: [
+      {
+        label: "Police Report · Page 1",
+        tag: "FIR-902",
+        tagClass: "border-[#0f5c54]/20 bg-[#e6f5ec] text-[#162e26]",
+        result: "Verified",
+      },
+      {
+        label: "Incident Location",
+        tag: "matched",
+        tagClass: "border-[#6366f1]/25 bg-[#ece9fc] text-[#1f1b16]",
+        result: "Confirmed",
+      },
+    ],
+    takeaway:
+      "Police report confirms the accident date and location match the claim form.",
+  },
+  "Policy Check": {
+    headerTitle: "Policy Validity",
+    question: "Was the policy active on the accident date?",
+    rows: [
+      {
+        label: "Policy Number",
+        tag: "POL-88421",
+        tagClass: "border-[#0f5c54]/20 bg-[#d8ed9e]/55 text-[#162e26]",
+        result: "Same on all files",
+      },
+      {
+        label: "Coverage Dates",
+        tag: "active",
+        tagClass: "border-[#0f5c54]/20 bg-[#e6f5ec] text-[#162e26]",
+        result: "Valid",
+      },
+    ],
+    takeaway:
+      "Policy was active on the accident date with no coverage gaps.",
+  },
+  "Car Number": {
+    headerTitle: "Vehicle Number",
+    question: "Does the car number match everywhere?",
+    rows: [
+      {
+        label: "Motor Policy",
+        tag: "plate",
+        tagClass: "border-[#6366f1]/25 bg-[#ece9fc] text-[#1f1b16]",
+        result: "KA01MN4455",
+      },
+      {
+        label: "Claim Form & Bill",
+        tag: "plate",
+        tagClass: "border-[#0f5c54]/20 bg-[#e6f5ec] text-[#162e26]",
+        result: "KA01MN4455",
+      },
+    ],
+    takeaway:
+      "Vehicle registration number matches across all uploaded documents.",
+  },
+  "Date Check": {
+    headerTitle: "Timeline Check",
+    question: "Do all dates line up across the files?",
+    rows: [
+      {
+        label: "Accident Date",
+        tag: "timeline",
+        tagClass: "border-[#0f5c54]/20 bg-[#e6f5ec] text-[#162e26]",
+        result: "Within policy",
+      },
+      {
+        label: "Repair & Filing",
+        tag: "timeline",
+        tagClass: "border-[#6366f1]/25 bg-[#ece9fc] text-[#1f1b16]",
+        result: "Consistent",
+      },
+    ],
+    takeaway:
+      "Accident, police report, and repair dates follow a valid timeline.",
+  },
+  "Human Review": {
+    headerTitle: "Reviewer Sign-Off",
+    question: "Can a Senior Reviewer sign off now?",
+    rows: [
+      {
+        label: "Automatic Approval",
+        tag: "guardrail",
+        tagClass: "border-[#1f1b16]/12 bg-[#f7f4ee] text-[#5e554a]",
+        result: "Disabled",
+      },
+      {
+        label: "Reviewer Action",
+        tag: "ready",
+        tagClass: "border-[#b45309]/25 bg-amber-50 text-amber-900",
+        result: "Waiting for Review",
+      },
+    ],
+    takeaway:
+      "1 bill difference flagged. A Senior Reviewer makes the final decision.",
+  },
+};
 
 export function LandingPage({
   defaultAuthMode,
@@ -104,7 +277,7 @@ export function LandingPage({
   defaultAuthMode?: AuthModalMode;
   section?: PublicSection;
 }) {
-  const [selectedHeroChip, setSelectedHeroChip] = useState<string>("Motor Policy");
+  const [selectedHeroChip, setSelectedHeroChip] = useState<HeroChip>("Motor Policy");
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -342,7 +515,9 @@ export function LandingPage({
                   {/* Top Bar matching clean Switchboard-style header */}
                   <div className="flex items-center justify-between gap-3 border-b border-[#1f1b16]/8 pb-3.5">
                     <span className="text-sm font-semibold tracking-tight text-[#1f1b16]">
-                      Claims Verification
+                      {isAuthenticated
+                        ? "Claims Verification"
+                        : HERO_PREVIEW_DATA[selectedHeroChip].headerTitle}
                     </span>
                     <div className="inline-flex items-center gap-2 rounded-xl border border-[#1f1b16]/12 bg-[#f7f4ee] px-3 py-1 text-xs font-medium text-[#1f1b16]">
                       <span className="font-mono text-[11px] text-[#5e554a]">
@@ -445,63 +620,42 @@ export function LandingPage({
                       )
                     ) : (
                       <>
-                        <div className="flex items-center justify-between border-b border-[#1f1b16]/10 pb-4">
-                          <div>
-                            <div className="font-mono text-xs font-medium text-[#0f5c54] tabular-nums">
-                              CLM-2026-0142 · KA01MN4455
-                            </div>
-                            <div className="mt-0.5 text-sm font-medium text-[#1f1b16]">
-                              Sample Verification &amp; Review Snapshot
-                            </div>
-                          </div>
-                          <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-900">
-                            <span className="h-1.5 w-1.5 rounded-full bg-amber-600" />
-                            Waiting for Review
+                        {/* Question bubble matching selected chip */}
+                        <div className="flex justify-end">
+                          <span className="rounded-2xl rounded-br-sm border border-[#1f1b16]/8 bg-[#f7f4ee] px-4 py-2 text-xs font-medium text-[#1f1b16]">
+                            {HERO_PREVIEW_DATA[selectedHeroChip].question}
                           </span>
                         </div>
 
                         <div className="space-y-2.5 text-xs">
-                          <div className="flex items-center justify-between rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5">
-                            <div>
-                              <div className="font-medium text-[#1f1b16]">
-                                Policy Coverage Check
+                          {HERO_PREVIEW_DATA[selectedHeroChip].rows.map((row) => (
+                            <div
+                              key={row.label}
+                              className="flex items-center justify-between rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] px-3.5 py-2.5"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <span
+                                  className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium ${row.tagClass}`}
+                                >
+                                  • {row.tag}
+                                </span>
+                                <span className="font-medium text-[#1f1b16]">
+                                  {row.label}
+                                </span>
                               </div>
-                              <div className="font-mono text-[11px] text-[#7b7266]">
-                                Motor Policy · Page 2
-                              </div>
+                              <span className="font-mono text-[11px] font-semibold text-[#162e26]">
+                                {row.result}
+                              </span>
                             </div>
-                            <span className="font-mono font-medium text-emerald-700">Verified</span>
-                          </div>
-
-                          <div className="flex items-center justify-between rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5">
-                            <div>
-                              <div className="font-medium text-[#1f1b16]">
-                                Vehicle Number Match
-                              </div>
-                              <div className="font-mono text-[11px] text-[#7b7266]">
-                                Claim Form · Page 1
-                              </div>
-                            </div>
-                            <span className="font-mono font-medium text-emerald-700">Verified</span>
-                          </div>
-
-                          <div className="flex items-center justify-between rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5">
-                            <div>
-                              <div className="font-medium text-[#1f1b16]">
-                                Claim vs Repair Bill
-                              </div>
-                              <div className="font-mono text-[11px] text-[#7b7266]">
-                                Repair Bill · Page 1
-                              </div>
-                            </div>
-                            <span className="font-mono font-medium text-amber-700">
-                              Needs Review
-                            </span>
-                          </div>
+                          ))}
                         </div>
 
+                        <p className="text-sm font-medium leading-relaxed text-[#162e26]">
+                          {HERO_PREVIEW_DATA[selectedHeroChip].takeaway}
+                        </p>
+
                         <div className="flex items-center justify-between border-t border-[#1f1b16]/10 pt-3 text-xs text-[#7b7266]">
-                          <span>Sign in to inspect your real cases</span>
+                          <span>Click any chip on the left to inspect</span>
                           <button
                             type="button"
                             onClick={() => handleProtectedAction("/cases/new", "login")}
