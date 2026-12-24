@@ -2,7 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -23,20 +23,41 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+const TOKEN_STORAGE_KEY = "expertdesk_auth_token";
+const USER_STORAGE_KEY = "expertdesk_auth_user";
+
+function readStoredSession(): { token: string | null; user: User | null } {
+  try {
+    const rawToken = sessionStorage.getItem(TOKEN_STORAGE_KEY);
+    const rawUser = sessionStorage.getItem(USER_STORAGE_KEY);
+    if (!rawToken || !rawUser) return { token: null, user: null };
+    return { token: rawToken, user: JSON.parse(rawUser) as User };
+  } catch {
+    return { token: null, user: null };
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const tokenRef = useRef<string | null>(null);
+  const initialSession = useRef(readStoredSession());
+  const [user, setUser] = useState<User | null>(initialSession.current.user);
+  const [token, setToken] = useState<string | null>(initialSession.current.token);
+  const tokenRef = useRef<string | null>(initialSession.current.token);
   const queryClient = useQueryClient();
 
   const clearSession = useCallback(() => {
     tokenRef.current = null;
     setToken(null);
     setUser(null);
+    try {
+      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+      sessionStorage.removeItem(USER_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
     queryClient.clear();
   }, [queryClient]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     configureApiAuth(() => tokenRef.current, clearSession);
   }, [clearSession]);
 
@@ -45,6 +66,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenRef.current = res.access_token;
     setToken(res.access_token);
     setUser(res.user);
+    try {
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, res.access_token);
+      sessionStorage.setItem(USER_STORAGE_KEY, JSON.stringify(res.user));
+    } catch {
+      // ignore storage errors
+    }
     return res.user;
   }, []);
 
