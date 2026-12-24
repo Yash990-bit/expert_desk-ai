@@ -289,19 +289,19 @@ export function LandingPage({
               </div>
 
               {/* Tactile Desk Mat + Verification Ledger Preview (Live when authenticated, Sample when logged out) */}
-              <div className="group relative p-4 sm:p-6 lg:col-span-7">
-                {/* Smooth, subtly tilted pastel cards peeking cleanly behind the wider white card */}
+              <div className="group relative p-6 sm:p-8 lg:col-span-7">
+                {/* Smooth, subtly tilted pastel cards peeking clearly behind the wider white card */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-3 sm:inset-4 -rotate-[2.2deg] -translate-x-1.5 -translate-y-0.5 rounded-[26px] border border-[#c7bff0]/75 bg-[#ece9fc]/80 transition-transform duration-500 ease-out group-hover:-rotate-[2.8deg]"
+                  className="pointer-events-none absolute inset-2 sm:inset-3 -rotate-[3.5deg] -translate-x-3 -translate-y-2 rounded-[26px] border border-[#c7bff0]/80 bg-[#ece9fc]/85 transition-transform duration-500 ease-out group-hover:-rotate-[4.2deg]"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-3 sm:inset-4 rotate-[1.8deg] translate-x-1.5 translate-y-0.5 rounded-[26px] border border-[#ebd0b5]/75 bg-[#fcefe3]/80 transition-transform duration-500 ease-out group-hover:rotate-[2.4deg]"
+                  className="pointer-events-none absolute inset-2 sm:inset-3 rotate-[3deg] translate-x-3 translate-y-1 rounded-[26px] border border-[#ebd0b5]/80 bg-[#fcefe3]/85 transition-transform duration-500 ease-out group-hover:rotate-[3.7deg]"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-3 sm:inset-4 -rotate-[0.7deg] translate-y-1.5 rounded-[26px] border border-[#b9e0c7]/75 bg-[#e6f5ec]/80 transition-transform duration-500 ease-out group-hover:-rotate-[1.1deg]"
+                  className="pointer-events-none absolute inset-2 sm:inset-3 -rotate-[1.2deg] translate-y-3 rounded-[26px] border border-[#b9e0c7]/80 bg-[#e6f5ec]/85 transition-transform duration-500 ease-out group-hover:-rotate-[1.8deg]"
                 />
 
                 <div className="relative z-10 rounded-[24px] border border-[#1f1b16]/10 bg-white p-6 sm:p-7 shadow-[0_20px_50px_rgba(31,27,22,0.06)] space-y-5">
