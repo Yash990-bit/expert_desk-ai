@@ -223,7 +223,7 @@ export function LandingPage({
       {/* HOME VIEW */}
       {section === "home" && (
         <>
-          <section className="border-b border-[#1f1b16]/10">
+          <section>
             <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
               <div className="space-y-6 lg:col-span-5">
                 <div className="inline-flex items-center gap-2 rounded-md border border-[#1f1b16]/10 bg-[#fdfbf7] px-3 py-1 text-xs font-medium text-[#0f5c54]">
@@ -480,7 +480,7 @@ export function LandingPage({
           </section>
 
           {/* Editorial Contrast Strip (Between Hero & Car Journey) */}
-          <section className="border-b border-[#1f1b16]/10 bg-[#f7f4ee]">
+          <section className="bg-[#f7f4ee]">
             <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-20">
               <div className="lg:col-span-7">
                 <p className="font-display text-3xl font-medium leading-[1.18] tracking-[-0.02em] text-[#7b7266] sm:text-4xl">

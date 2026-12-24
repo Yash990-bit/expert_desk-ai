@@ -470,7 +470,7 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
       ref={sectionRef}
       id="claim-journey"
       aria-label="ExpertDesk AI Claim Journey"
-      className="border-b border-[#1f1b16]/10 bg-[#f7f4ee]"
+      className="bg-[#f7f4ee]"
     >
       <div ref={pinStageRef} className="py-10 lg:py-12">
         {/* Header Bar */}
