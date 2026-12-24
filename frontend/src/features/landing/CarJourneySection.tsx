@@ -473,38 +473,6 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
       className="bg-[#f7f4ee]"
     >
       <div ref={pinStageRef} className="py-10 lg:py-12">
-        {/* Header Bar */}
-        <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 pb-6 sm:px-6">
-          <div className="space-y-1">
-            <div className="font-mono text-xs font-medium text-[#0f5c54]">
-              INTERACTIVE CLAIM JOURNEY
-            </div>
-            <h2 className="font-display text-3xl font-medium tracking-[-0.02em] text-[#1f1b16] sm:text-4xl">
-              Drive one claim across all five stages
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {STAGES.map((stage, idx) => (
-              <span
-                key={stage.id}
-                className={`hidden sm:inline-flex items-center rounded-full px-2.5 py-1 font-mono text-[11px] transition-colors ${
-                  idx === activeStage
-                    ? "bg-[#0f5c54] text-white"
-                    : idx < activeStage
-                      ? "bg-[#d8ed9e]/70 text-[#162e26]"
-                      : "bg-[#efe9df] text-[#5e554a]"
-                }`}
-              >
-                {stage.num}
-              </span>
-            ))}
-            <span className="rounded-full border border-[#1f1b16]/15 bg-[#fdfbf7] px-3.5 py-1 font-mono text-xs font-semibold text-[#162e26] tabular-nums">
-              {overviewMode ? "05 / 05 · FULL JOURNEY" : `${currentStage.num} / 05`}
-            </span>
-          </div>
-        </div>
-
         {/* Desktop: Full-Width Horizontal Winding Road + 5 Inline Checkpoint Stations */}
         <div
           ref={viewportRef}
