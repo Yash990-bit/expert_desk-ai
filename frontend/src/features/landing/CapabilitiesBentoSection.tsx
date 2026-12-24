@@ -4,35 +4,40 @@ const QUERY_FLOWS = [
     target: "policy.pdf · p.4",
     pillClass: "border-[#0f5c54]/20 bg-[#d8ed9e]/55 text-[#162e26]",
     dotClass: "bg-[#0f5c54]",
-    delay: "0s",
+    lineClass: "border-[#0f5c54]/45",
+    arrowClass: "text-[#0f5c54]",
   },
   {
     prompt: "“Match bill vs estimate”",
     target: "invoice.pdf",
     pillClass: "border-[#6366f1]/25 bg-[#ece9fc] text-[#1f1b16]",
     dotClass: "bg-[#6366f1]",
-    delay: "0.7s",
+    lineClass: "border-[#6366f1]/45",
+    arrowClass: "text-[#6366f1]",
   },
   {
     prompt: "“Verify vehicle number”",
     target: "claim_form",
     pillClass: "border-[#b45309]/25 bg-[#fcefe3] text-[#1f1b16]",
     dotClass: "bg-[#b45309]",
-    delay: "1.4s",
+    lineClass: "border-[#b45309]/45",
+    arrowClass: "text-[#b45309]",
   },
   {
     prompt: "“Find my deductible rule”",
     target: "policy.pdf · p.11",
     pillClass: "border-[#0f5c54]/20 bg-[#e6f5ec] text-[#162e26]",
     dotClass: "bg-[#0f5c54]",
-    delay: "2.1s",
+    lineClass: "border-[#0f5c54]/45",
+    arrowClass: "text-[#0f5c54]",
   },
   {
     prompt: "“Check all claim files”",
     target: "4 documents",
     pillClass: "border-[#1f1b16]/15 bg-[#f7f4ee] text-[#1f1b16]",
     dotClass: "bg-[#162e26]",
-    delay: "2.8s",
+    lineClass: "border-[#1f1b16]/30",
+    arrowClass: "text-[#5e554a]",
   },
 ];
 
@@ -78,7 +83,7 @@ export function CapabilitiesBentoSection() {
             </p>
           </div>
 
-          <div className="space-y-5">
+          <div className="flex flex-1 flex-col justify-between gap-4 pt-2">
             {QUERY_FLOWS.map((row) => (
               <div
                 key={row.prompt}
@@ -88,20 +93,23 @@ export function CapabilitiesBentoSection() {
                   {row.prompt}
                 </span>
 
-                {/* Dashed connector track with slow moving dot */}
-                <div className="relative hidden h-4 flex-1 items-center sm:flex">
-                  <div className="w-full border-t border-dashed border-[#1f1b16]/25" />
-                  <span
+                {/* Dashed connector line with clean colored arrowhead */}
+                <div className="hidden flex-1 items-center sm:flex">
+                  <div className={`w-full border-t border-dashed ${row.lineClass}`} />
+                  <svg
+                    viewBox="0 0 12 12"
+                    className={`-ml-1 h-3 w-3 shrink-0 ${row.arrowClass}`}
+                    fill="none"
                     aria-hidden="true"
-                    style={{ animationDelay: row.delay }}
-                    className={`animate-flow-dot absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full ${row.dotClass}`}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="ml-1 font-mono text-[10px] text-[#7b7266]"
                   >
-                    &rarr;
-                  </span>
+                    <path
+                      d="M2 2.5L8.5 6L2 9.5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </div>
 
                 <span
