@@ -775,6 +775,88 @@ export function LandingPage({
           <TeamRolesSection
             onOpenWorkspace={() => handleProtectedAction("/dashboard", "login")}
           />
+
+          {/* Final Converging CTA Card */}
+          <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:pb-20">
+            <div className="grid grid-cols-1 items-center gap-10 rounded-3xl border border-[#1f1b16]/10 bg-white p-8 sm:p-12 shadow-[0_14px_40px_rgba(31,27,22,0.05)] lg:grid-cols-12">
+              <div className="space-y-5 lg:col-span-6">
+                <span className="inline-flex items-center gap-2 rounded-lg border border-[#1f1b16]/10 bg-[#f7f4ee] px-3 py-1 font-mono text-xs font-medium text-[#5e554a]">
+                  <span className="flex items-center gap-1" aria-hidden="true">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#6366f1]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#0f5c54]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#b45309]" />
+                  </span>
+                  <span>Human-in-the-loop</span>
+                </span>
+
+                <h2 className="font-display text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-[#162e26] sm:text-4xl">
+                  Review every claim file at once.
+                </h2>
+
+                <p className="max-w-md text-sm leading-relaxed text-[#5e554a] sm:text-base">
+                  Upload your motor policy, claim form, repair bill, and police report together — get exact page proof in seconds.
+                </p>
+
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleProtectedAction("/dashboard", "register")}
+                    className="inline-flex h-11 items-center gap-2 rounded-full bg-[#0f5c54] px-6 text-sm font-medium text-white transition-colors hover:bg-[#0b4842]"
+                  >
+                    <span>Get started</span>
+                    <svg
+                      viewBox="0 0 16 16"
+                      className="h-3.5 w-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {/* Bold Converging 3-to-1 SVG Diagram */}
+              <div className="flex justify-center lg:col-span-6">
+                <svg
+                  viewBox="0 0 360 220"
+                  className="w-full max-w-sm h-auto"
+                  role="img"
+                  aria-label="Multiple claim documents converging into one review desk"
+                >
+                  <path
+                    d="M 70 42 C 165 42, 165 110, 260 110"
+                    fill="none"
+                    stroke="#162e26"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 70 110 L 260 110"
+                    fill="none"
+                    stroke="#162e26"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 70 178 C 165 178, 165 110, 260 110"
+                    fill="none"
+                    stroke="#162e26"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="56" cy="42" r="24" fill="#6366f1" />
+                  <circle cx="56" cy="110" r="24" fill="#0f5c54" />
+                  <circle cx="56" cy="178" r="24" fill="#b45309" />
+                  <circle cx="284" cy="110" r="32" fill="#162e26" />
+                </svg>
+              </div>
+            </div>
+          </section>
         </>
       )}
 
