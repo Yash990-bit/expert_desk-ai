@@ -820,39 +820,84 @@ export function LandingPage({
                 </div>
               </div>
 
-              {/* Bold Converging 3-to-1 SVG Diagram */}
+              {/* Converging 3-Document-to-ExpertDesk Logo Diagram */}
               <div className="flex justify-center lg:col-span-6">
                 <svg
-                  viewBox="0 0 360 220"
+                  viewBox="0 0 380 220"
                   className="w-full max-w-sm h-auto"
                   role="img"
-                  aria-label="Multiple claim documents converging into one review desk"
+                  aria-label="Policy, claim form, and repair bill converging into ExpertDesk AI"
                 >
                   <path
-                    d="M 70 42 C 165 42, 165 110, 260 110"
+                    d="M 76 42 C 175 42, 175 110, 268 110"
                     fill="none"
                     stroke="#162e26"
-                    strokeWidth="10"
+                    strokeWidth="8"
                     strokeLinecap="round"
                   />
                   <path
-                    d="M 70 110 L 260 110"
+                    d="M 76 110 L 268 110"
                     fill="none"
                     stroke="#162e26"
-                    strokeWidth="10"
+                    strokeWidth="8"
                     strokeLinecap="round"
                   />
                   <path
-                    d="M 70 178 C 165 178, 165 110, 260 110"
+                    d="M 76 178 C 175 178, 175 110, 268 110"
                     fill="none"
                     stroke="#162e26"
-                    strokeWidth="10"
+                    strokeWidth="8"
                     strokeLinecap="round"
                   />
-                  <circle cx="56" cy="42" r="24" fill="#6366f1" />
-                  <circle cx="56" cy="110" r="24" fill="#0f5c54" />
-                  <circle cx="56" cy="178" r="24" fill="#b45309" />
-                  <circle cx="284" cy="110" r="32" fill="#162e26" />
+
+                  {/* Left 3 claim document nodes with crisp icons */}
+                  <circle cx="56" cy="42" r="22" fill="#6366f1" />
+                  <path
+                    d="M56 32l7 3v4.5c0 4-2.8 7.5-7 9-4.2-1.5-7-5-7-9V35l7-3z"
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  />
+
+                  <circle cx="56" cy="110" r="22" fill="#0f5c54" />
+                  <path
+                    d="M50 100h8l4 4v14a1.5 1.5 0 0 1-1.5 1.5h-10.5a1.5 1.5 0 0 1-1.5-1.5v-16.5a1.5 1.5 0 0 1 1.5-1.5zm8 0v4h4"
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+
+                  <circle cx="56" cy="178" r="22" fill="#b45309" />
+                  <path
+                    d="M49 169h14v18l-2.5-1.8-2.5 1.8-2-1.8-2 1.8-2.5-1.8-2.5 1.8v-18zm3 4.5h8m-8 4h8"
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+
+                  {/* Right ExpertDesk AI Logo Hub */}
+                  <rect
+                    x="266"
+                    y="72"
+                    width="76"
+                    height="76"
+                    rx="20"
+                    fill="#d8ed9e"
+                    stroke="#162e26"
+                    strokeWidth="2.5"
+                  />
+                  <image
+                    href="/logo.png"
+                    x="272"
+                    y="78"
+                    width="64"
+                    height="64"
+                  />
                 </svg>
               </div>
             </div>
