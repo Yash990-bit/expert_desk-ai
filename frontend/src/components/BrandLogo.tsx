@@ -15,7 +15,7 @@ export function BrandLogo({ size = "md", subtitle }: BrandLogoProps) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <img
-        src="/logo.png"
+        src="/logo.svg"
         alt="ExpertDesk AI"
         className={`${iconClass} shrink-0 object-contain`}
       />

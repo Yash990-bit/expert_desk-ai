@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#d8ed9e" />
+  <path
+    d="M32 32H74L64 44H46V58H64L56 70H46V84H64L74 96H32V32Z"
+    fill="#162e26"
+  />
+  <path d="M64 55L73 64L64 73L55 64L64 55Z" fill="#3d6b58" />
+  <path
+    d="M78 36L98 54V74L78 92L69 83L84 70V58L69 45L78 36Z"
+    fill="#162e26"
+  />
+</svg>
