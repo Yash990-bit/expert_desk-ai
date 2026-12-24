@@ -10,6 +10,8 @@ pinned: false
 
 # ExpertDesk AI
 
+<img src="docs/assets/logo.png" alt="ExpertDesk AI Logo" width="64" />
+
 **Agentic Motor Insurance Claims Processing & Decision-Support System**
 
 ExpertDesk AI helps insurance claim-processing employees analyze claim documents, extract structured fields, verify cross-document consistency using deterministic Python logic, retrieve grounded policy clauses via hybrid search (Qdrant + BM25 + RRF), and prepare evidence-backed recommendations for human review.

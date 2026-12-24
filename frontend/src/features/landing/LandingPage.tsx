@@ -156,9 +156,11 @@ export function LandingPage({
       <header className="sticky top-0 z-40 border-b border-[#1f1b16]/10 bg-[#fdfbf7]/95 backdrop-blur-xs">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0f5c54] text-xs font-medium text-white">
-              ED
-            </span>
+            <img
+              src="/logo.png"
+              alt="ExpertDesk AI"
+              className="h-8 w-8 rounded-lg object-contain"
+            />
             <span className="text-[15px] font-medium tracking-tight text-[#1f1b16]">
               ExpertDesk AI
             </span>

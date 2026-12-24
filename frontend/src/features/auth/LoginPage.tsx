@@ -41,9 +41,11 @@ export function LoginPage() {
       {/* Left Warm Editorial + Live Product Preview Column */}
       <div className="hidden lg:col-span-6 lg:flex lg:flex-col lg:justify-between lg:border-r lg:border-[#1f1b16]/10 lg:bg-[#fdfbf7] lg:p-12">
         <div className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0f5c54] text-xs font-medium text-white">
-            ED
-          </span>
+          <img
+            src="/logo.png"
+            alt="ExpertDesk AI"
+            className="h-8 w-8 rounded-lg object-contain"
+          />
           <div>
             <div className="text-[15px] font-medium tracking-tight text-[#1f1b16]">
               ExpertDesk AI
@@ -122,9 +124,11 @@ export function LoginPage() {
         <div className="w-full max-w-sm space-y-6 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-8 shadow-[0_8px_30px_rgba(31,27,22,0.04)]">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 lg:hidden mb-4">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0f5c54] text-xs font-medium text-white">
-                ED
-              </span>
+              <img
+                src="/logo.png"
+                alt="ExpertDesk AI"
+                className="h-7 w-7 rounded-md object-contain"
+              />
               <span className="text-[15px] font-medium">ExpertDesk AI</span>
             </div>
             <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-[#1f1b16]">

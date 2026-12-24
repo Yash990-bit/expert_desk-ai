@@ -152,9 +152,11 @@ export function AuthModal({
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-medium text-[#0f5c54]">
-              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#0f5c54] text-[11px] font-medium text-white">
-                ED
-              </span>
+              <img
+                src="/logo.png"
+                alt="ExpertDesk AI"
+                className="h-6 w-6 rounded-md object-contain"
+              />
               <span>ExpertDesk AI</span>
             </div>
             <h2
