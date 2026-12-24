@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { extractApiError } from "../../services/api";
+import { PasswordInput } from "../../components/PasswordInput";
 import { useAuth } from "./AuthContext";
 
 export function RegisterPage() {
@@ -119,14 +120,12 @@ export function RegisterPage() {
             <label htmlFor="password" className="block text-sm font-medium text-slate-700">
               Password
             </label>
-            <input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="new-password"
               required
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              onChange={setPassword}
               placeholder="At least 8 chars, upper, lower & digit"
             />
           </div>
@@ -135,14 +134,12 @@ export function RegisterPage() {
             <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-700">
               Confirm password
             </label>
-            <input
+            <PasswordInput
               id="confirmPassword"
-              type="password"
               autoComplete="new-password"
               required
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              onChange={setConfirmPassword}
               placeholder="Re-enter password"
             />
           </div>

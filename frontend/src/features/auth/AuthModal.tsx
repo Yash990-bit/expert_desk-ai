@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { extractApiError } from "../../services/api";
 import { BrandLogo } from "../../components/BrandLogo";
+import { PasswordInput } from "../../components/PasswordInput";
 import { useAuth } from "./AuthContext";
 
 export type AuthModalMode = "login" | "register";
@@ -140,7 +141,7 @@ export function AuthModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1f1b16]/45 px-4 py-6 backdrop-blur-xs"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#1f1b16]/45 px-4 py-6 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
@@ -238,15 +239,13 @@ export function AuthModal({
               <label htmlFor="modal-password" className="block text-sm font-medium text-[#1f1b16]">
                 Password
               </label>
-              <input
+              <PasswordInput
                 id="modal-password"
-                type="password"
                 autoComplete="current-password"
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={setPassword}
                 placeholder="••••••••"
-                className="mt-1.5 block h-10 w-full rounded-lg border border-[#1f1b16]/15 bg-white px-3 text-sm text-[#1f1b16] placeholder:text-[#7b7266] focus:border-[#0f5c54] focus:outline-none"
               />
             </div>
 
@@ -306,15 +305,13 @@ export function AuthModal({
               <label htmlFor="modal-reg-password" className="block text-sm font-medium text-[#1f1b16]">
                 Password
               </label>
-              <input
+              <PasswordInput
                 id="modal-reg-password"
-                type="password"
                 autoComplete="new-password"
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={setPassword}
                 placeholder="Min 8 chars, upper, lower & digit"
-                className="mt-1 block h-10 w-full rounded-lg border border-[#1f1b16]/15 bg-white px-3 text-sm text-[#1f1b16] placeholder:text-[#7b7266] focus:border-[#0f5c54] focus:outline-none"
               />
             </div>
 
@@ -325,15 +322,13 @@ export function AuthModal({
               >
                 Confirm password
               </label>
-              <input
+              <PasswordInput
                 id="modal-reg-confirm"
-                type="password"
                 autoComplete="new-password"
                 required
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={setConfirmPassword}
                 placeholder="••••••••"
-                className="mt-1 block h-10 w-full rounded-lg border border-[#1f1b16]/15 bg-white px-3 text-sm text-[#1f1b16] placeholder:text-[#7b7266] focus:border-[#0f5c54] focus:outline-none"
               />
             </div>
 

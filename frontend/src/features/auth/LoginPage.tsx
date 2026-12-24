@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { extractApiError } from "../../services/api";
 import { BrandLogo } from "../../components/BrandLogo";
+import { PasswordInput } from "../../components/PasswordInput";
 import { useAuth } from "./AuthContext";
 
 export function LoginPage() {
@@ -150,14 +151,12 @@ export function LoginPage() {
               <label htmlFor="password" className="block text-sm font-medium text-[#1f1b16]">
                 Password
               </label>
-              <input
+              <PasswordInput
                 id="password"
-                type="password"
                 autoComplete="current-password"
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 block h-10 w-full rounded-lg border border-[#1f1b16]/15 bg-white px-3 text-sm text-[#1f1b16] placeholder:text-[#7b7266] focus:border-[#0f5c54] focus:outline-none"
+                onChange={setPassword}
                 placeholder="••••••••"
               />
             </div>
