@@ -294,24 +294,35 @@ export function LandingPage({
   useLayoutEffect(() => {
     const STORAGE_KEY = "expertdesk_landing_scroll_y";
     const saved = sessionStorage.getItem(STORAGE_KEY);
+    let allowSave = true;
+    let rafRestore = 0;
+
     if (saved !== null) {
       const targetY = Number(saved);
       if (Number.isFinite(targetY) && targetY > 0) {
-        window.scrollTo({ top: targetY, behavior: "instant" });
+        allowSave = false;
         ScrollTrigger.refresh();
+        window.scrollTo({ top: targetY, behavior: "instant" });
+        rafRestore = window.requestAnimationFrame(() => {
+          window.scrollTo({ top: targetY, behavior: "instant" });
+          allowSave = true;
+        });
       }
     }
 
     let rafId = 0;
     const onScroll = () => {
-      if (rafId) return;
+      if (!allowSave || rafId) return;
       rafId = window.requestAnimationFrame(() => {
         rafId = 0;
-        sessionStorage.setItem(STORAGE_KEY, String(Math.round(window.scrollY)));
+        if (allowSave) {
+          sessionStorage.setItem(STORAGE_KEY, String(Math.round(window.scrollY)));
+        }
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      if (rafRestore) window.cancelAnimationFrame(rafRestore);
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
     };
