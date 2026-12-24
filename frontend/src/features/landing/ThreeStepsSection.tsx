@@ -144,7 +144,7 @@ export function ThreeStepsSection() {
               before sign-off
               <span
                 aria-hidden="true"
-                className="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-[#162e26] align-middle"
+                className="animate-caret-blink ml-0.5 inline-block h-4 w-[1.5px] bg-[#162e26] align-middle"
               />
             </div>
           </div>

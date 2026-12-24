@@ -83,6 +83,21 @@
   animation: hero-reveal-up 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-caret-blink {
+  animation: caret-blink 1.05s step-end infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-flow-dot,
   .animate-flow-pingpong {
@@ -93,5 +108,9 @@
     animation: none;
     opacity: 1;
     transform: none;
+  }
+  .animate-caret-blink {
+    animation: none;
+    opacity: 1;
   }
 }
