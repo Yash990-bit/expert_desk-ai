@@ -290,6 +290,29 @@ export function LandingPage({
     }, 30);
   };
 
+  useEffect(() => {
+    const STORAGE_KEY = "expertdesk_landing_scroll_y";
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    let restoreTimer: number | undefined;
+    if (saved !== null) {
+      const targetY = Number(saved);
+      if (Number.isFinite(targetY) && targetY > 0) {
+        restoreTimer = window.setTimeout(() => {
+          window.scrollTo({ top: targetY, behavior: "instant" });
+        }, 80);
+      }
+    }
+
+    const onScroll = () => {
+      sessionStorage.setItem(STORAGE_KEY, String(Math.round(window.scrollY)));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (restoreTimer !== undefined) window.clearTimeout(restoreTimer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
   const openAuthModal = (mode: AuthModalMode, destination = "/dashboard") => {
     setModalMode(mode);
     setRedirectTo(destination);
