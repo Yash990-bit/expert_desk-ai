@@ -289,32 +289,39 @@ export function LandingPage({
               </div>
 
               {/* Tactile Desk Mat + Verification Ledger Preview (Live when authenticated, Sample when logged out) */}
-              <div className="relative px-2 py-2 lg:col-span-6">
-                {/* Layered tilted background cards for subtle desk-stack depth */}
+              <div className="relative p-4 sm:p-6 lg:col-span-6">
+                {/* Layered tilted pastel cards peeking clearly behind the main white card */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-2 -rotate-2 rounded-2xl border border-[#b9b2e8]/55 bg-[#eae7fb]/85 shadow-xs"
+                  className="pointer-events-none absolute inset-3 sm:inset-4 -rotate-[3.2deg] -translate-x-2 -translate-y-1 rounded-3xl border-[1.5px] border-[#c4bce8] bg-[#ebe8fc] shadow-xs"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-2 rotate-2 rounded-2xl border border-[#e7c4a0]/55 bg-[#fbeee0]/85 shadow-xs"
+                  className="pointer-events-none absolute inset-3 sm:inset-4 rotate-[2.8deg] translate-x-2 translate-y-0.5 rounded-3xl border-[1.5px] border-[#ecc9a8] bg-[#fceddf] shadow-xs"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-2 -rotate-1 translate-y-1 rounded-2xl border border-[#a9d4b8]/60 bg-[#e2f3e8]/85 shadow-xs"
+                  className="pointer-events-none absolute inset-3 sm:inset-4 -rotate-[1.2deg] translate-y-2 rounded-3xl border-[1.5px] border-[#b4dec4] bg-[#e5f6eb] shadow-xs"
                 />
-                <div className="relative z-10 rounded-2xl border border-[#1f1b16]/10 bg-[#efe9df]/90 p-4 sm:p-5 space-y-3 shadow-[0_14px_34px_rgba(31,27,22,0.08)]">
-                  {/* Pipeline Stage Indicator */}
-                  <div className="flex items-center justify-between px-1 font-mono text-[11px] text-[#5e554a]">
-                    <span className="font-medium text-[#0f5c54]">01 Ingest</span>
-                    <span aria-hidden="true">→</span>
-                    <span className="font-medium text-[#0f5c54]">02 Retrieve</span>
-                    <span aria-hidden="true">→</span>
-                    <span className="font-medium text-[#0f5c54]">03 Verify</span>
-                    <span aria-hidden="true">→</span>
-                    <span>04 Human Review</span>
+
+                <div className="relative z-10 rounded-3xl border border-[#1f1b16]/10 bg-white p-5 sm:p-6 shadow-[0_18px_45px_rgba(31,27,22,0.08)] space-y-4">
+                  {/* Top Bar matching clean Switchboard-style header */}
+                  <div className="flex items-center justify-between gap-3 border-b border-[#1f1b16]/8 pb-3.5">
+                    <span className="text-sm font-semibold tracking-tight text-[#1f1b16]">
+                      Claims Verification
+                    </span>
+                    <div className="inline-flex items-center gap-2 rounded-xl border border-[#1f1b16]/12 bg-[#f7f4ee] px-3 py-1 text-xs font-medium text-[#1f1b16]">
+                      <span className="font-mono text-[11px] text-[#5e554a]">
+                        LangGraph Pipeline
+                      </span>
+                      <span className="flex items-center gap-1" aria-hidden="true">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#6366f1]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#0f5c54]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#d97706]" />
+                      </span>
+                    </div>
                   </div>
-                  <div className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5 shadow-[0_10px_28px_rgba(31,27,22,0.06)] space-y-4">
+                  <div className="space-y-4">
                     {isAuthenticated ? (
                       latestCase ? (
                         <>
