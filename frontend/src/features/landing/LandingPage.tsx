@@ -86,6 +86,17 @@ const STACK_ITEMS = [
   { name: "React 19 + TypeScript", role: "Warm ledger workbench & structured report UI" },
 ];
 
+const HERO_CHIPS = [
+  "Motor Policy",
+  "Claim Form",
+  "Repair Bill",
+  "Police Report",
+  "Policy Check",
+  "Car Number",
+  "Date Check",
+  "Human Review",
+];
+
 export function LandingPage({
   defaultAuthMode,
   section = "home",
@@ -93,6 +104,7 @@ export function LandingPage({
   defaultAuthMode?: AuthModalMode;
   section?: PublicSection;
 }) {
+  const [selectedHeroChip, setSelectedHeroChip] = useState<string>("Motor Policy");
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -227,61 +239,75 @@ export function LandingPage({
           <section>
             <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
               <div className="space-y-6 lg:col-span-5">
-                <div className="inline-flex items-center gap-2 rounded-md border border-[#1f1b16]/10 bg-[#fdfbf7] px-3 py-1 text-xs font-medium text-[#0f5c54]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#0f5c54]" />
-                  Motor Insurance Claims Decision Support
-                </div>
-
-                <h1 className="font-display text-4xl font-medium leading-[1.06] tracking-[-0.025em] text-[#1f1b16] sm:text-[52px]">
-                  Intelligent Claims. Verified Decisions.
+                <h1 className="font-display text-4xl font-semibold leading-[1.06] tracking-[-0.025em] text-[#162e26] sm:text-[50px]">
+                  All your claim{" "}
+                  <span className="relative inline-block">
+                    <span>documents,</span>
+                    <span
+                      aria-hidden="true"
+                      className="mt-1 grid h-1 w-full grid-cols-3 gap-1"
+                    >
+                      <span className="rounded-full bg-[#6366f1]" />
+                      <span className="rounded-full bg-[#0f5c54]" />
+                      <span className="rounded-full bg-[#d97706]" />
+                    </span>
+                  </span>
+                  <span className="mt-1 block font-medium text-[#7b7266]">
+                    one clear desk.
+                  </span>
                 </h1>
 
-                <p className="max-w-xl text-base leading-relaxed text-[#5e554a]">
-                  Turn messy claim PDFs into clear, verified answers. Automatically check policy
-                  details, spot mismatches, and give your review team exact page proof for every
-                  decision.
+                {/* Selectable 2x4 Document & Check Chips */}
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {HERO_CHIPS.map((chip) => {
+                    const isSelected = selectedHeroChip === chip;
+                    return (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => setSelectedHeroChip(chip)}
+                        className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-medium transition-all ${
+                          isSelected
+                            ? "border-[#162e26] bg-white text-[#162e26] shadow-xs"
+                            : "border-[#1f1b16]/10 bg-[#fdfbf7] text-[#5e554a] hover:border-[#1f1b16]/25 hover:text-[#1f1b16]"
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            isSelected ? "bg-[#0f5c54]" : "bg-[#1f1b16]/25"
+                          }`}
+                        />
+                        <span className="truncate">{chip}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <p className="max-w-xl text-sm leading-relaxed text-[#5e554a] sm:text-base">
+                  Upload your claim PDFs once — policy, claim form, repair bill, and police
+                  report. ExpertDesk AI checks every detail, shows exact page proof, and keeps
+                  final decisions with your team.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="button"
                     onClick={() => handleProtectedAction("/dashboard", "register")}
-                    className="h-11 rounded-lg bg-[#0f5c54] px-5 text-sm font-medium text-white hover:bg-[#0b4842]"
+                    className="h-11 rounded-full bg-[#0f5c54] px-6 text-sm font-medium text-white hover:bg-[#0b4842]"
                   >
-                    Get Started
+                    Get Started &nearr;
                   </button>
                   <Link
-                    to="/features"
-                    className="inline-flex h-11 items-center rounded-lg border border-[#1f1b16]/15 bg-[#fdfbf7] px-5 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
+                    to="/how-it-works"
+                    className="inline-flex h-11 items-center rounded-full border border-[#1f1b16]/15 bg-[#fdfbf7] px-6 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df]"
                   >
-                    Explore Features
+                    See how it works
                   </Link>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-medium text-[#7b7266]">
-                  <span>Workspace actions:</span>
-                  <button
-                    type="button"
-                    onClick={() => handleProtectedAction("/cases/new", "login")}
-                    className="text-[#0f5c54] hover:underline"
-                  >
-                    New Case
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleProtectedAction("/cases", "login")}
-                    className="text-[#0f5c54] hover:underline"
-                  >
-                    Upload Documents
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleProtectedAction("/dashboard", "login")}
-                    className="text-[#0f5c54] hover:underline"
-                  >
-                    View Dashboard
-                  </button>
-                </div>
+                <p className="text-xs font-medium text-[#5e554a]">
+                  Human-in-the-loop review · Never auto-approves or auto-rejects claims.
+                </p>
               </div>
 
               {/* Tactile Desk Mat + Verification Ledger Preview (Live when authenticated, Sample when logged out) */}
