@@ -162,7 +162,7 @@ export function CapabilitiesBentoSection() {
             </p>
           </div>
 
-          <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-0">
             <div className="flex-1 rounded-2xl border border-[#6366f1]/25 bg-[#ece9fc]/65 p-3.5 space-y-1">
               <div className="text-xs font-semibold text-[#1f1b16]">
                 Claim Form
@@ -172,11 +172,11 @@ export function CapabilitiesBentoSection() {
               </div>
             </div>
 
-            <div className="relative hidden h-5 w-14 shrink-0 items-center sm:flex">
-              <div className="w-full border-t-2 border-[#162e26]/25" />
+            <div className="relative hidden h-5 w-12 shrink-0 items-center sm:flex">
+              <div className="w-full border-t-2 border-[#162e26]" />
               <span
                 aria-hidden="true"
-                className="animate-flow-pingpong absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[#0f5c54] ring-2 ring-[#fdfbf7]"
+                className="animate-flow-pingpong absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[#162e26]"
               />
             </div>
 

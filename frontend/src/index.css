@@ -52,10 +52,10 @@
 @keyframes flow-dot-pingpong {
   0%,
   100% {
-    left: 8%;
+    left: -5px;
   }
   50% {
-    left: 84%;
+    left: calc(100% - 5px);
   }
 }
 
