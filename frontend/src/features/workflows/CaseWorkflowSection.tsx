@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { extractApiError } from "../../services/api";
 import {
   cancelWorkflowApi,
-  getWorkflowEventsApi,
   listWorkflowsApi,
   startWorkflowApi,
 } from "../../services/workflowsApi";
@@ -16,16 +15,33 @@ interface CaseWorkflowSectionProps {
 }
 
 const WORKFLOW_STATUS_STYLE: Record<WorkflowStatus, string> = {
-  PENDING: "bg-slate-100 text-slate-700 border-slate-200",
-  RUNNING: "bg-blue-100 text-blue-800 border-blue-200",
-  WAITING_FOR_REVIEW: "bg-amber-100 text-amber-800 border-amber-200",
-  BLOCKED: "bg-orange-100 text-orange-800 border-orange-200",
-  COMPLETED: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  FAILED: "bg-rose-100 text-rose-800 border-rose-200",
-  CANCELLED: "bg-slate-200 text-slate-600 border-slate-300",
+  PENDING: "bg-[#efe9df] text-[#5e554a]",
+  RUNNING: "bg-[#ece9fc] text-[#4338ca]",
+  WAITING_FOR_REVIEW: "bg-[#fef0d7] text-[#92400e]",
+  BLOCKED: "bg-[#fef0d7] text-[#92400e]",
+  COMPLETED: "bg-[#dcf5e7] text-[#0f5c54]",
+  FAILED: "bg-[#f9e4e2] text-[#9b2c25]",
+  CANCELLED: "bg-[#efe9df] text-[#7b7266]",
 };
 
 const TERMINAL_STATUSES: WorkflowStatus[] = ["COMPLETED", "FAILED", "CANCELLED"];
+
+const NODE_LABELS: Record<string, string> = {
+  validate_case_access: "Access Verified",
+  load_case_context: "Case Loaded",
+  inspect_document_readiness: "Documents Checked",
+  run_hybrid_retrieval: "Policy Proof Searched",
+  run_deterministic_verification: "8 Rules Checked",
+  generate_explanation_and_report: "Report Prepared",
+  await_human_review: "Waiting for Reviewer",
+  persist_workflow_result: "Results Saved",
+};
+
+function formatStatusLabel(value: string | null | undefined, fallback: string): string {
+  if (!value) return fallback;
+  const lower = value.replace(/_/g, " ").toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
 
 export function CaseWorkflowSection({ caseId }: CaseWorkflowSectionProps) {
   const queryClient = useQueryClient();
@@ -51,12 +67,6 @@ export function CaseWorkflowSection({ caseId }: CaseWorkflowSectionProps) {
 
   const activeWorkflow = workflows.find((w) => w.id === selectedWorkflowId) ?? workflows[0] ?? null;
 
-  const eventsQuery = useQuery({
-    queryKey: ["workflow-events", caseId, activeWorkflow?.id],
-    queryFn: () => getWorkflowEventsApi(caseId, activeWorkflow!.id),
-    enabled: Boolean(activeWorkflow?.id),
-  });
-
   const invalidateWorkflowQueries = (newWorkflowId?: string) => {
     void queryClient.invalidateQueries({ queryKey: ["workflows", caseId] });
     void queryClient.invalidateQueries({ queryKey: ["case-verification", caseId] });
@@ -64,7 +74,6 @@ export function CaseWorkflowSection({ caseId }: CaseWorkflowSectionProps) {
     void queryClient.invalidateQueries({ queryKey: ["cases"] });
     if (newWorkflowId) {
       setSelectedWorkflowId(newWorkflowId);
-      void queryClient.invalidateQueries({ queryKey: ["workflow-events", caseId, newWorkflowId] });
     }
   };
 
@@ -85,15 +94,14 @@ export function CaseWorkflowSection({ caseId }: CaseWorkflowSectionProps) {
   const isTerminal = activeWorkflow ? TERMINAL_STATUSES.includes(activeWorkflow.status) : true;
 
   return (
-    <section className="rounded-xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-6 space-y-5">
+    <section className="space-y-6 rounded-3xl border border-[#1f1b16]/10 bg-white p-6 sm:p-7 shadow-[0_8px_28px_rgba(31,27,22,0.04)]">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-base font-medium text-[#1f1b16]">
-            LangGraph Agentic Claim Workflow
+          <h2 className="font-display text-2xl font-medium text-[#162e26]">
+            Claim Analysis
           </h2>
-          <p className="text-xs text-[#5e554a]">
-            Orchestrates document readiness, hybrid retrieval, deterministic verification, human
-            review checkpoints, and explainable report generation
+          <p className="text-xs text-[#7b7266]">
+            Checks uploaded PDFs, finds policy proof, runs the 8 rules, and prepares a review report.
           </p>
         </div>
 
@@ -101,199 +109,157 @@ export function CaseWorkflowSection({ caseId }: CaseWorkflowSectionProps) {
           type="button"
           onClick={() => startMutation.mutate()}
           disabled={startMutation.isPending}
-          className="h-9 rounded-lg bg-[#0f5c54] px-4 text-sm font-medium text-white hover:bg-[#0b4842] disabled:opacity-50"
+          className="inline-flex h-10 items-center rounded-full bg-[#0f5c54] px-5 text-sm font-medium text-white transition-colors hover:bg-[#0b4842] disabled:opacity-50"
         >
-          {startMutation.isPending ? "Running Claim Analysis..." : "Start Claim Analysis"}
+          {startMutation.isPending ? "Running Analysis..." : "Start Claim Analysis"}
         </button>
       </div>
 
       {startMutation.isError && (
-        <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-          {extractApiError(startMutation.error, "Failed to start claim analysis workflow")}
+        <div className="rounded-2xl border border-[#b94a48]/25 bg-[#fdf2f2] px-4 py-3 text-xs font-medium text-[#9b2c25]">
+          {extractApiError(startMutation.error, "Failed to start claim analysis")}
         </div>
       )}
 
       {cancelMutation.isError && (
-        <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-          {extractApiError(cancelMutation.error, "Failed to cancel workflow")}
+        <div className="rounded-2xl border border-[#b94a48]/25 bg-[#fdf2f2] px-4 py-3 text-xs font-medium text-[#9b2c25]">
+          {extractApiError(cancelMutation.error, "Failed to cancel analysis")}
         </div>
       )}
 
       {workflowsQuery.isLoading && (
-        <div className="text-sm text-slate-500">Loading workflow executions...</div>
+        <p className="text-sm text-[#5e554a]">Loading analysis runs...</p>
       )}
 
       {workflowsQuery.isError && (
-        <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-          {extractApiError(workflowsQuery.error, "Could not load workflow history")}
+        <div className="rounded-2xl border border-[#b94a48]/25 bg-[#fdf2f2] px-4 py-3 text-xs font-medium text-[#9b2c25]">
+          {extractApiError(workflowsQuery.error, "Could not load analysis history")}
         </div>
       )}
 
       {!workflowsQuery.isLoading && workflows.length === 0 && (
-        <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-600">
-          No workflow runs yet. Click <span className="font-semibold">Start Claim Analysis</span> to
-          execute the end-to-end LangGraph orchestration pipeline.
+        <div className="rounded-2xl border border-dashed border-[#1f1b16]/20 bg-[#fdfbf7] p-7 text-center text-sm text-[#5e554a]">
+          No analysis runs yet. Click{" "}
+          <span className="font-semibold text-[#162e26]">Start Claim Analysis</span> to check your
+          uploaded documents and prepare a review report.
         </div>
       )}
 
       {activeWorkflow && (
         <div className="space-y-5">
-          {/* Historical Workflow Run Selector */}
+          {/* Historical Run Switcher */}
           {workflows.length > 1 && (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200/80 bg-[#fafafa] px-3.5 py-2">
-              <label
-                htmlFor="workflow-run-select"
-                className="text-xs font-medium text-neutral-600"
-              >
-                Execution history ({workflows.length})
-              </label>
-              <select
-                id="workflow-run-select"
-                value={activeWorkflow.id}
-                onChange={(e) => setSelectedWorkflowId(e.target.value)}
-                className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
-              >
-                {workflows.map((w, idx) => (
-                  <option key={w.id} value={w.id}>
-                    {idx === 0 ? "[Latest] " : ""}
-                    {new Date(w.started_at).toLocaleString()} — {w.status}
-                    {w.final_outcome ? ` (${w.final_outcome})` : ""}
-                  </option>
-                ))}
-              </select>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium text-[#7b7266]">
+                Runs ({workflows.length}):
+              </span>
+              {workflows.slice(0, 4).map((w, idx) => (
+                <button
+                  key={w.id}
+                  type="button"
+                  onClick={() => setSelectedWorkflowId(w.id)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    w.id === activeWorkflow.id
+                      ? "bg-[#162e26] text-white"
+                      : "bg-[#f7f4ee] text-[#5e554a] hover:bg-[#efe9df]"
+                  }`}
+                >
+                  {idx === 0 ? "Latest" : `Run ${workflows.length - idx}`} ·{" "}
+                  {formatStatusLabel(w.status, "Pending")}
+                </button>
+              ))}
             </div>
           )}
 
-          {/* Selected Workflow Summary Cards */}
+          {/* 4 Summary Metrics */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-lg border border-slate-200 p-3">
-              <div className="text-xs font-medium text-slate-500">Workflow Status</div>
-              <div className="mt-1 flex items-center gap-2">
+            <div className="rounded-2xl bg-[#f7f4ee] p-4">
+              <p className="text-xs text-[#7b7266]">Analysis Status</p>
+              <div className="mt-2">
                 <span
-                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                  className={`inline-flex items-center rounded-full px-3 py-0.5 text-xs font-semibold ${
                     WORKFLOW_STATUS_STYLE[activeWorkflow.status]
                   }`}
                 >
-                  {activeWorkflow.status}
+                  {formatStatusLabel(activeWorkflow.status, "Pending")}
                 </span>
               </div>
               {activeWorkflow.current_node && (
-                <div className="mt-1 text-xs text-slate-500">
-                  Node: <code className="text-slate-700">{activeWorkflow.current_node}</code>
-                </div>
+                <p className="mt-2 text-xs text-[#5e554a]">
+                  {NODE_LABELS[activeWorkflow.current_node] ??
+                    formatStatusLabel(activeWorkflow.current_node, "")}
+                </p>
               )}
             </div>
 
-            <div className="rounded-lg border border-slate-200 p-3">
-              <div className="text-xs font-medium text-slate-500">Document Readiness</div>
-              <div className="mt-1 text-sm font-semibold text-slate-900">
-                {activeWorkflow.document_readiness ?? "Pending"}
-              </div>
-              <div className="mt-1 text-xs text-slate-500">
-                Started {new Date(activeWorkflow.started_at).toLocaleString()}
-              </div>
+            <div className="rounded-2xl bg-[#f7f4ee] p-4">
+              <p className="text-xs text-[#7b7266]">Documents</p>
+              <p className="mt-2 text-sm font-semibold text-[#162e26]">
+                {formatStatusLabel(activeWorkflow.document_readiness, "Pending")}
+              </p>
+              <p className="mt-1 text-xs text-[#5e554a]">
+                Started {new Date(activeWorkflow.started_at).toLocaleDateString()}
+              </p>
             </div>
 
-            <div className="rounded-lg border border-slate-200 p-3">
-              <div className="text-xs font-medium text-slate-500">Retrieval Status</div>
-              <div className="mt-1 text-sm font-semibold text-slate-900">
-                {activeWorkflow.retrieval_status ?? "Pending"}
-              </div>
-              <div className="mt-1 text-xs text-slate-500">
+            <div className="rounded-2xl bg-[#f7f4ee] p-4">
+              <p className="text-xs text-[#7b7266]">Policy Search</p>
+              <p className="mt-2 text-sm font-semibold text-[#162e26]">
+                {formatStatusLabel(activeWorkflow.retrieval_status, "Pending")}
+              </p>
+              <p className="mt-1 text-xs text-[#5e554a]">
                 Version {activeWorkflow.workflow_version}
-              </div>
+              </p>
             </div>
 
-            <div className="rounded-lg border border-slate-200 p-3">
-              <div className="text-xs font-medium text-slate-500">Final / Current Outcome</div>
-              <div className="mt-1 text-sm font-semibold text-slate-900">
-                {activeWorkflow.final_outcome ?? "Awaiting Completion"}
-              </div>
+            <div className="rounded-2xl bg-[#f7f4ee] p-4">
+              <p className="text-xs text-[#7b7266]">Outcome</p>
+              <p className="mt-2 text-sm font-semibold text-[#162e26]">
+                {formatStatusLabel(activeWorkflow.final_outcome, "In progress")}
+              </p>
               {activeWorkflow.completed_at && (
-                <div className="mt-1 text-xs text-slate-500">
-                  Completed {new Date(activeWorkflow.completed_at).toLocaleString()}
-                </div>
+                <p className="mt-1 text-xs text-[#5e554a]">
+                  Finished {new Date(activeWorkflow.completed_at).toLocaleDateString()}
+                </p>
               )}
             </div>
           </div>
 
           {activeWorkflow.error_message && (
-            <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
-              <span className="font-semibold">Workflow Error:</span> {activeWorkflow.error_message}
+            <div className="rounded-2xl border border-[#b94a48]/25 bg-[#fdf2f2] px-4 py-3 text-xs text-[#9b2c25]">
+              <span className="font-semibold">Error:</span> {activeWorkflow.error_message}
             </div>
           )}
 
-          {/* Action Bar: Report Link + Cancel */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-slate-200 py-3">
-            <div className="text-xs text-slate-500">
-              Run ID: <code className="text-slate-700">{activeWorkflow.id}</code>
-              {activeWorkflow.verification_run_id && (
-                <>
-                  {" "}
-                  • Verification Run:{" "}
-                  <code className="text-slate-700">{activeWorkflow.verification_run_id}</code>
-                </>
-              )}
-            </div>
+          {/* Action Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[#1f1b16]/8 py-3.5">
+            <span className="font-mono text-xs text-[#7b7266]">
+              Run {activeWorkflow.id.slice(0, 8)}
+            </span>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               {!isTerminal && (
                 <button
                   type="button"
                   onClick={() => cancelMutation.mutate(activeWorkflow.id)}
                   disabled={cancelMutation.isPending}
-                  className="rounded-md border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                  className="inline-flex h-9 items-center rounded-full border border-[#b94a48]/30 bg-[#fdf2f2] px-4 text-xs font-medium text-[#9b2c25] transition-colors hover:bg-[#f9e4e2] disabled:opacity-50"
                 >
-                  {cancelMutation.isPending ? "Cancelling..." : "Cancel Workflow"}
+                  {cancelMutation.isPending ? "Cancelling..." : "Cancel Run"}
                 </button>
               )}
 
               <Link
                 to={`/cases/${caseId}/workflows/${activeWorkflow.id}/report`}
-                className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                className="inline-flex h-9 items-center rounded-full bg-[#162e26] px-4 text-xs font-medium text-white transition-colors hover:bg-[#0f5c54]"
               >
-                View Structured Report
+                View Full Report →
               </Link>
             </div>
           </div>
 
           {/* Human Review Panel */}
           <CaseReviewPanel caseId={caseId} workflow={activeWorkflow} />
-
-          {/* Chronological Execution Timeline */}
-          <div className="space-y-2">
-            <h3 className="text-sm font-semibold text-slate-900">Workflow Execution Timeline</h3>
-            {eventsQuery.isLoading && (
-              <p className="text-xs text-slate-500">Loading execution events...</p>
-            )}
-            {eventsQuery.isError && (
-              <p className="text-xs text-rose-600">
-                {extractApiError(eventsQuery.error, "Failed to load workflow events")}
-              </p>
-            )}
-            {eventsQuery.data && eventsQuery.data.length > 0 && (
-              <ol className="relative border-l border-slate-200 ml-2 space-y-3 pl-4">
-                {eventsQuery.data.map((ev) => (
-                  <li key={ev.id} className="text-xs">
-                    <span className="absolute -left-1.5 mt-1 h-2.5 w-2.5 rounded-full border border-white bg-indigo-500" />
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="font-semibold text-slate-800">
-                        <code>{ev.node_name}</code>{" "}
-                        <span className="font-normal text-slate-500">({ev.event_type})</span>
-                      </div>
-                      <span className="text-slate-400">
-                        {new Date(ev.created_at).toLocaleString()}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-slate-600">{ev.message}</p>
-                  </li>
-                ))}
-              </ol>
-            )}
-            {eventsQuery.data && eventsQuery.data.length === 0 && (
-              <p className="text-xs text-slate-500">No events recorded for this run.</p>
-            )}
-          </div>
         </div>
       )}
     </section>

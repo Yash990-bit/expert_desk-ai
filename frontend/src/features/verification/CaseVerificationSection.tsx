@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { extractApiError } from "../../services/api";
 import {
@@ -9,17 +9,86 @@ import {
 import type { VerificationRuleStatus } from "../../types/verification";
 
 const RULE_STATUS_STYLE: Record<VerificationRuleStatus, string> = {
-  PASS: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  FAIL: "bg-red-50 text-red-800 border-red-200",
-  NEEDS_REVIEW: "bg-amber-50 text-amber-800 border-amber-200",
-  INSUFFICIENT_EVIDENCE: "bg-slate-100 text-slate-700 border-slate-300",
-  NOT_APPLICABLE: "bg-slate-50 text-slate-500 border-slate-200",
+  PASS: "bg-[#dcf5e7] text-[#0f5c54]",
+  FAIL: "bg-[#f9e4e2] text-[#9b2c25]",
+  NEEDS_REVIEW: "bg-[#fef0d7] text-[#92400e]",
+  INSUFFICIENT_EVIDENCE: "bg-[#efe9df] text-[#5e554a]",
+  NOT_APPLICABLE: "bg-[#f7f4ee] text-[#7b7266]",
 };
+
+function formatRuleStatus(status: string): string {
+  switch (status) {
+    case "PASS":
+      return "Passed";
+    case "FAIL":
+      return "Mismatch";
+    case "NEEDS_REVIEW":
+      return "Needs Review";
+    case "INSUFFICIENT_EVIDENCE":
+      return "Missing Proof";
+    case "NOT_APPLICABLE":
+      return "Not Applicable";
+    default: {
+      const lower = status.replace(/_/g, " ").toLowerCase();
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    }
+  }
+}
+
+function cleanTechnicalCopy(text: string): string {
+  return text
+    .replace(/\bclaimed_amount\b/g, "claimed amount")
+    .replace(/\bpolicy_start_date\b/g, "policy start date")
+    .replace(/\bpolicy_end_date\b/g, "policy end date")
+    .replace(/\bincident_date\b/g, "accident date")
+    .replace(/\bCOMPLETED\b/g, "processed")
+    .replace(/\bINSUFFICIENT_EVIDENCE\b/g, "missing proof");
+}
+
+/** Top-down car facing downward for the vertical verification rail. */
+function DownwardCarIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 28 44"
+      fill="none"
+      className="h-11 w-7 drop-shadow-[0_6px_12px_rgba(22,46,38,0.28)]"
+    >
+      {/* Wheels */}
+      <rect x="1" y="7" width="3.5" height="7" rx="1.5" fill="#162e26" />
+      <rect x="23.5" y="7" width="3.5" height="7" rx="1.5" fill="#162e26" />
+      <rect x="1" y="30" width="3.5" height="7" rx="1.5" fill="#162e26" />
+      <rect x="23.5" y="30" width="3.5" height="7" rx="1.5" fill="#162e26" />
+      {/* Body */}
+      <rect
+        x="4"
+        y="2"
+        width="20"
+        height="40"
+        rx="7.5"
+        fill="#0f5c54"
+        stroke="#162e26"
+        strokeWidth="1.6"
+      />
+      {/* Cabin */}
+      <rect x="7" y="12" width="14" height="17" rx="4" fill="#162e26" />
+      {/* Front & Rear Windshields */}
+      <path d="M8 24 L20 24 L18 30 L10 30 Z" fill="#d8ed9e" opacity="0.95" />
+      <path d="M8.5 13 L19.5 13 L18 9.5 L10 9.5 Z" fill="#d8ed9e" opacity="0.55" />
+      {/* Bright Headlights (bottom = front) */}
+      <rect x="6" y="38.5" width="4.5" height="2.5" rx="1" fill="#d8ed9e" />
+      <rect x="17.5" y="38.5" width="4.5" height="2.5" rx="1" fill="#d8ed9e" />
+    </svg>
+  );
+}
 
 export function CaseVerificationSection({ caseId }: { caseId: string }) {
   const queryClient = useQueryClient();
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+  const [resultsExpanded, setResultsExpanded] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
+  const [animatingRunId, setAnimatingRunId] = useState<string | null>(null);
+  const [driveProgress, setDriveProgress] = useState<number>(1);
 
   const latestQuery = useQuery({
     queryKey: ["case-verification", caseId],
@@ -37,12 +106,25 @@ export function CaseVerificationSection({ caseId }: { caseId: string }) {
     onSuccess: async (createdRun) => {
       setRunError(null);
       setSelectedRunId(createdRun.id);
+      setResultsExpanded(true);
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) {
+        setAnimatingRunId(null);
+        setDriveProgress(1);
+      } else {
+        setAnimatingRunId(createdRun.id);
+        setDriveProgress(0);
+      }
+
       await queryClient.invalidateQueries({ queryKey: ["case-verification", caseId] });
       await queryClient.invalidateQueries({
         queryKey: ["case-verification-run", caseId, createdRun.id],
       });
     },
     onError: (err) => {
+      setAnimatingRunId(null);
+      setDriveProgress(1);
       setRunError(extractApiError(err, "Failed to run verification."));
     },
   });
@@ -53,164 +135,285 @@ export function CaseVerificationSection({ caseId }: { caseId: string }) {
 
   const history = latestQuery.data?.history ?? [];
 
+  // Smooth 60fps downward car drive across all 8 rules
+  useEffect(() => {
+    if (!animatingRunId || !activeRun || activeRun.id !== animatingRunId) return;
+    if (activeRun.results.length === 0) return;
+
+    const durationMs = 2200;
+    const startTime = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const raw = Math.min(1, (now - startTime) / durationMs);
+      // Smooth ease-in-out curve
+      const eased =
+        raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+      setDriveProgress(eased);
+      if (raw < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setAnimatingRunId(null);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [animatingRunId, activeRun]);
+
+  const isAnimatingDown = Boolean(
+    animatingRunId && activeRun && activeRun.id === animatingRunId
+  );
+
+  const totalResults = activeRun?.results.length ?? 0;
+  const carProgressPct = isAnimatingDown
+    ? Math.round(driveProgress * 100)
+    : 100;
+  const revealedCount = isAnimatingDown
+    ? Math.max(1, Math.ceil(driveProgress * totalResults))
+    : totalResults;
+
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <section className="space-y-6 rounded-3xl border border-[#1f1b16]/10 bg-white p-6 sm:p-7 shadow-[0_8px_28px_rgba(31,27,22,0.04)]">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
-            Deterministic Verification &amp; Rules Engine
+          <h2 className="font-display text-2xl font-medium text-[#162e26]">
+            8-Rule Verification
           </h2>
-          <p className="text-xs text-slate-500">
-            Decision-support checks only — results assist human review and never approve or reject claims.
+          <p className="mt-1 text-xs text-[#7b7266]">
+            Checks your uploaded documents across eight rules to support human review.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {history.length > 0 && (
-            <select
-              aria-label="Select verification run"
-              value={selectedRunId ?? activeRun?.id ?? ""}
-              onChange={(e) => setSelectedRunId(e.target.value || null)}
-              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 focus:border-slate-900 focus:outline-none"
-            >
-              {history.map((h) => (
-                <option key={h.id} value={h.id}>
-                  Run #{h.run_number} — {h.overall_status ?? h.status} (
-                  {new Date(h.started_at).toLocaleString()})
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {history.slice(0, 3).map((h) => {
+                const isSelected =
+                  resultsExpanded && (selectedRunId ?? activeRun?.id) === h.id;
+                return (
+                  <button
+                    key={h.id}
+                    type="button"
+                    onClick={() => {
+                      setAnimatingRunId(null);
+                      setDriveProgress(1);
+                      setSelectedRunId(h.id);
+                      setResultsExpanded((prev) =>
+                        (selectedRunId ?? activeRun?.id) === h.id ? !prev : true
+                      );
+                    }}
+                    className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                      isSelected
+                        ? "bg-[#162e26] text-white"
+                        : "bg-[#f7f4ee] text-[#5e554a] hover:bg-[#efe9df]"
+                    }`}
+                  >
+                    Run #{h.run_number}
+                  </button>
+                );
+              })}
+            </div>
           )}
 
           <button
             type="button"
             disabled={runMutation.isPending}
             onClick={() => runMutation.mutate()}
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0f5c54] px-5 text-sm font-medium text-white transition-colors hover:bg-[#0b4842] disabled:opacity-60"
           >
-            {runMutation.isPending ? "Running Verification..." : "Run Verification"}
+            {runMutation.isPending ? "Checking Rules..." : "Run Verification"}
           </button>
         </div>
       </div>
 
       {runError && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+        <div className="rounded-2xl border border-[#b94a48]/25 bg-[#fdf2f2] px-4 py-3 text-xs font-medium text-[#9b2c25]">
           {runError}
         </div>
       )}
 
       {latestQuery.isLoading && (
-        <p className="text-sm text-slate-600">Loading verification history...</p>
+        <p className="text-sm text-[#5e554a]">Loading verification results...</p>
       )}
 
-      {!latestQuery.isLoading && !activeRun && (
-        <div className="rounded-md border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600">
-          No verification runs recorded for this case yet. Click &ldquo;Run Verification&rdquo; to evaluate uploaded documents.
+      {!latestQuery.isLoading && !activeRun && !runMutation.isPending && (
+        <div className="rounded-2xl border border-dashed border-[#1f1b16]/20 bg-[#fdfbf7] p-6 text-center text-sm text-[#5e554a]">
+          No verification runs yet. Click{" "}
+          <span className="font-semibold text-[#162e26]">Run Verification</span> to check all 8 rules.
         </div>
       )}
 
-      {activeRun && (
+      {!latestQuery.isLoading && activeRun && !resultsExpanded && !runMutation.isPending && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-[#1f1b16]/15 bg-[#fdfbf7] px-5 py-4 text-xs text-[#5e554a]">
+          <span>
+            Saved run available: <strong className="text-[#162e26]">Run #{activeRun.run_number}</strong>{" "}
+            ({new Date(activeRun.started_at).toLocaleString()}). Click{" "}
+            <strong className="text-[#162e26]">Run Verification</strong> for a fresh check.
+          </span>
+          <button
+            type="button"
+            onClick={() => setResultsExpanded(true)}
+            className="rounded-full border border-[#1f1b16]/15 bg-white px-3.5 py-1.5 font-medium text-[#162e26] transition-colors hover:bg-[#efe9df]"
+          >
+            View Saved Run #{activeRun.run_number}
+          </button>
+        </div>
+      )}
+
+      {/* Pending Banner while API runs */}
+      {runMutation.isPending && (
+        <div className="flex items-center gap-3 rounded-2xl border border-[#0f5c54]/20 bg-[#e6f5ec]/50 px-4 py-3 text-xs font-medium text-[#162e26]">
+          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#0f5c54]" />
+          <span>Starting 8-rule verification drive...</span>
+        </div>
+      )}
+
+      {activeRun && resultsExpanded && (
         <div className="space-y-5">
           {activeRun.summary && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
-              <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
-                <p className="text-[11px] font-medium text-slate-500">Overall</p>
-                <p className="mt-1 text-xs font-semibold text-slate-900">
-                  {activeRun.summary.overall_status.replace(/_/g, " ")}
+              <div className="rounded-2xl bg-[#f7f4ee] p-3.5">
+                <p className="text-[11px] font-medium text-[#7b7266]">Overall</p>
+                <p className="mt-1 text-xs font-semibold text-[#162e26]">
+                  {formatRuleStatus(activeRun.summary.overall_status)}
                 </p>
               </div>
-              <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
-                <p className="text-[11px] font-medium text-slate-500">Total Rules</p>
-                <p className="mt-1 text-lg font-semibold text-slate-900">
+              <div className="rounded-2xl bg-[#f7f4ee] p-3.5">
+                <p className="text-[11px] font-medium text-[#7b7266]">Total Rules</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-[#162e26]">
                   {activeRun.summary.total_rules}
                 </p>
               </div>
-              <div className="rounded-md border border-emerald-200 bg-emerald-50/60 p-3">
-                <p className="text-[11px] font-medium text-emerald-700">Passed</p>
-                <p className="mt-1 text-lg font-semibold text-emerald-900">
+              <div className="rounded-2xl bg-[#dcf5e7]/70 p-3.5">
+                <p className="text-[11px] font-medium text-[#0f5c54]">Passed</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-[#0f5c54]">
                   {activeRun.summary.passed}
                 </p>
               </div>
-              <div className="rounded-md border border-red-200 bg-red-50/60 p-3">
-                <p className="text-[11px] font-medium text-red-700">Failed</p>
-                <p className="mt-1 text-lg font-semibold text-red-900">
+              <div className="rounded-2xl bg-[#f9e4e2]/70 p-3.5">
+                <p className="text-[11px] font-medium text-[#9b2c25]">Failed</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-[#9b2c25]">
                   {activeRun.summary.failed}
                 </p>
               </div>
-              <div className="rounded-md border border-amber-200 bg-amber-50/60 p-3">
-                <p className="text-[11px] font-medium text-amber-800">Needs Review</p>
-                <p className="mt-1 text-lg font-semibold text-amber-900">
+              <div className="rounded-2xl bg-[#fef0d7]/80 p-3.5">
+                <p className="text-[11px] font-medium text-[#92400e]">Needs Review</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-[#92400e]">
                   {activeRun.summary.needs_review}
                 </p>
               </div>
-              <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
-                <p className="text-[11px] font-medium text-slate-500">Insufficient</p>
-                <p className="mt-1 text-lg font-semibold text-slate-900">
+              <div className="rounded-2xl bg-[#efe9df] p-3.5">
+                <p className="text-[11px] font-medium text-[#5e554a]">Missing Proof</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-[#162e26]">
                   {activeRun.summary.insufficient_evidence}
                 </p>
               </div>
             </div>
           )}
 
-          <div className="space-y-3">
-            {activeRun.results.map((res) => (
+          {/* Vertical Car Road + Progressive Rules List */}
+          <div className="relative pl-14">
+            {/* Vertical Road Track */}
+            <div
+              aria-hidden="true"
+              className="absolute bottom-5 left-4 top-5 w-4 overflow-hidden rounded-full border border-[#1f1b16]/10 bg-[#efe9df]"
+            >
               <div
-                key={res.id}
-                className="rounded-md border border-slate-200 p-4 space-y-2"
+                className="w-full rounded-full bg-[#0f5c54]"
+                style={{ height: `${carProgressPct}%` }}
+              />
+            </div>
+
+            {/* Downward Driving Car — only shown while actively running */}
+            {isAnimatingDown && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-[10px] z-20"
+                style={{
+                  top: `calc(${Math.max(2, Math.min(97, carProgressPct))}% - 22px)`,
+                }}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-semibold text-slate-900">
-                      {res.rule_name}
-                    </h3>
-                    <p className="text-[11px] text-slate-500">
-                      {res.category} · Severity: {res.severity} · v{res.rule_version}
-                    </p>
-                  </div>
-                  <span
-                    className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-medium ${
-                      RULE_STATUS_STYLE[res.status]
+                <DownwardCarIcon />
+              </div>
+            )}
+
+            <div className="space-y-3">
+              {activeRun.results.map((res, idx) => {
+                const isRevealed = !isAnimatingDown || idx < revealedCount;
+                const isCarHere = isAnimatingDown && idx === revealedCount - 1;
+
+                return (
+                  <div
+                    key={res.id}
+                    className={`relative space-y-2 rounded-2xl border p-4 transition-all duration-300 ${
+                      !isRevealed
+                        ? "translate-y-2 border-transparent bg-[#f7f4ee]/40 opacity-20"
+                        : isCarHere
+                          ? "translate-y-0 border-[#0f5c54]/45 bg-[#fdfbf7] shadow-[0_8px_24px_rgba(15,92,84,0.08)] opacity-100"
+                          : "translate-y-0 border-[#1f1b16]/10 bg-[#fdfbf7] opacity-100"
                     }`}
                   >
-                    {res.status.replace(/_/g, " ")}
-                  </span>
-                </div>
+                    {/* Checkpoint Dot on the Road */}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute -left-[39px] top-5 h-3 w-3 rounded-full border-2 border-white transition-colors duration-200 ${
+                        isRevealed ? "bg-[#0f5c54]" : "bg-[#d6cec2]"
+                      }`}
+                    />
 
-                <p className="text-sm text-slate-800">{res.explanation}</p>
-                <p className="text-xs text-slate-500">
-                  <span className="font-medium text-slate-700">Expected:</span>{" "}
-                  {res.expected_condition}
-                </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-semibold text-[#162e26]">
+                        {res.rule_name}
+                      </h3>
+                      <span
+                        className={`inline-flex items-center rounded-full px-3 py-0.5 text-xs font-semibold ${
+                          RULE_STATUS_STYLE[res.status]
+                        }`}
+                      >
+                        {formatRuleStatus(res.status)}
+                      </span>
+                    </div>
 
-                {res.evidence_items.length > 0 && (
-                  <div className="mt-2 rounded bg-slate-50 p-3 space-y-1.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                      Supporting Evidence ({res.evidence_items.length})
+                    <p className="text-sm text-[#1f1b16]">
+                      {cleanTechnicalCopy(res.explanation)}
                     </p>
-                    <ul className="space-y-1 text-xs text-slate-700">
-                      {res.evidence_items.map((ev) => (
-                        <li key={ev.id} className="leading-relaxed">
-                          <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
-                            {ev.source_type}
-                          </span>{" "}
-                          {ev.original_filename && (
-                            <span className="font-medium text-slate-900">
-                              {ev.original_filename}
-                            </span>
-                          )}
-                          {ev.page_number !== null && ` (Page ${ev.page_number})`}
-                          {ev.field_name && ` [${ev.field_name}]`}
-                          {ev.observed_value && `: "${ev.observed_value}"`}
-                          {ev.quoted_text && (
-                            <span className="text-slate-500"> — {ev.quoted_text}</span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
+                    <p className="text-xs text-[#5e554a]">
+                      <span className="font-semibold text-[#162e26]">What we check:</span>{" "}
+                      {cleanTechnicalCopy(res.expected_condition)}
+                    </p>
+
+                    {res.evidence_items.length > 0 && (
+                      <div className="mt-2 space-y-1.5 rounded-xl bg-white p-3 border border-[#1f1b16]/8">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5e554a]">
+                          Supporting Proof ({res.evidence_items.length})
+                        </p>
+                        <ul className="space-y-1 text-xs text-[#1f1b16]">
+                          {res.evidence_items.map((ev) => (
+                            <li key={ev.id} className="leading-relaxed">
+                              <span className="rounded-md bg-[#efe9df] px-1.5 py-0.5 text-[10px] font-semibold text-[#162e26]">
+                                {ev.source_type}
+                              </span>{" "}
+                              {ev.original_filename && (
+                                <span className="font-medium text-[#162e26]">
+                                  {ev.original_filename}
+                                </span>
+                              )}
+                              {ev.page_number !== null && ` (Page ${ev.page_number})`}
+                              {ev.field_name && ` [${ev.field_name}]`}
+                              {ev.observed_value && `: "${ev.observed_value}"`}
+                              {ev.quoted_text && (
+                                <span className="text-[#5e554a]"> — {ev.quoted_text}</span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            ))}
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

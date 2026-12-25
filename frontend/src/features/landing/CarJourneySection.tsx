@@ -12,6 +12,7 @@ interface CarJourneySectionProps {
 interface StageAccent {
   stroke: string;
   halo: string;
+  sceneBg: string;
   pillBg: string;
   pillText: string;
   cardClass: string;
@@ -49,6 +50,7 @@ const STAGES: StageSpec[] = [
     accent: {
       stroke: "#0f5c54",
       halo: "#d8ed9e",
+      sceneBg: "#eff5f1",
       pillBg: "bg-[#e6f5ec]",
       pillText: "text-[#0f5c54]",
       cardClass: "border-[#0f5c54]/35 bg-[#fdfbf7]",
@@ -69,6 +71,7 @@ const STAGES: StageSpec[] = [
     accent: {
       stroke: "#4338ca",
       halo: "#ece9fc",
+      sceneBg: "#f2f0fa",
       pillBg: "bg-[#ece9fc]",
       pillText: "text-[#4338ca]",
       cardClass: "border-[#4338ca]/30 bg-[#faf9ff]",
@@ -89,6 +92,7 @@ const STAGES: StageSpec[] = [
     accent: {
       stroke: "#b45309",
       halo: "#fef0d7",
+      sceneBg: "#fbf4e8",
       pillBg: "bg-[#fef0d7]",
       pillText: "text-[#92400e]",
       cardClass: "border-[#d97706]/35 bg-[#fffdf8]",
@@ -109,6 +113,7 @@ const STAGES: StageSpec[] = [
     accent: {
       stroke: "#0f5c54",
       halo: "#d8ed9e",
+      sceneBg: "#eff6e9",
       pillBg: "bg-[#d8ed9e]/75",
       pillText: "text-[#162e26]",
       cardClass: "border-[#0f5c54]/35 bg-[#f7fbf2]",
@@ -129,6 +134,7 @@ const STAGES: StageSpec[] = [
     accent: {
       stroke: "#162e26",
       halo: "#d8ed9e",
+      sceneBg: "#eaf1ec",
       pillBg: "bg-[#162e26]",
       pillText: "text-[#d8ed9e]",
       cardClass: "border-[#162e26] bg-[#f4f8f5]",
@@ -144,21 +150,21 @@ const MOBILE_ROAD_PATH =
   "M 56 32 C 56 110, 24 140, 24 220 C 24 300, 56 310, 56 380 C 56 460, 24 470, 24 540 C 24 620, 56 640, 56 728";
 
 const EIGHT_RULES = [
-  { name: "Policy Number Consistency", status: "PASS" as const },
-  { name: "Vehicle Registration Match", status: "NEEDS_REVIEW" as const },
-  { name: "Date Window Validity", status: "PASS" as const },
-  { name: "Invoice Amount Check", status: "NEEDS_REVIEW" as const },
-  { name: "Required Docs Present", status: "PASS" as const },
-  { name: "Claimant Identity Match", status: "PASS" as const },
-  { name: "Duplicate Claim Guard", status: "PASS" as const },
-  { name: "Coverage Limit Check", status: "FAIL" as const },
+  { name: "Policy Number Match", status: "PASS" as const },
+  { name: "Vehicle Number Match", status: "CHECK" as const },
+  { name: "Accident Date Check", status: "PASS" as const },
+  { name: "Repair Bill vs Estimate", status: "CHECK" as const },
+  { name: "All Required PDFs", status: "PASS" as const },
+  { name: "Owner Name Match", status: "PASS" as const },
+  { name: "Duplicate Claim Check", status: "PASS" as const },
+  { name: "Policy Limit Check", status: "FLAG" as const },
 ];
 
-function statusStyle(status: "PASS" | "NEEDS_REVIEW" | "FAIL") {
+function statusStyle(status: "PASS" | "CHECK" | "FLAG") {
   if (status === "PASS") {
     return "border-[#0f5c54]/25 bg-[#0f5c54]/10 text-[#0f5c54]";
   }
-  if (status === "NEEDS_REVIEW") {
+  if (status === "CHECK") {
     return "border-[#b45309]/25 bg-[#b45309]/10 text-[#b45309]";
   }
   return "border-[#b91c1c]/25 bg-[#b91c1c]/10 text-[#b91c1c]";
@@ -228,8 +234,8 @@ function StageScene({
           ))}
         </div>
         <div className="flex items-center justify-between rounded-xl border border-[#0f5c54]/20 bg-[#d8ed9e]/40 px-3 py-2 text-xs text-[#162e26]">
-          <span className="font-medium">Docling → Case Intake</span>
-          <span className="font-mono text-[10px]">Tables + Fields Extracted</span>
+          <span className="font-medium">All 4 PDFs → Claim Folder</span>
+          <span className="font-mono text-[10px]">Dates &amp; Amounts Ready</span>
         </div>
       </div>
     );
@@ -254,9 +260,9 @@ function StageScene({
         </div>
         <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5 text-xs text-[#5e554a]">
           <span className="font-mono text-[11px] font-medium text-[#0f5c54]">
-            Evidence Hub · Section 4.2 (p.4):{" "}
+            Policy Proof · Section 4.2 (Page 4):{" "}
           </span>
-          Collision repair coverage verified up to insured declared value.
+          Collision repair is covered up to the vehicle&apos;s insured value.
         </div>
       </div>
     );
@@ -288,9 +294,9 @@ function StageScene({
     return (
       <div className="space-y-2.5">
         <div className="flex items-center justify-between rounded-xl border border-[#0f5c54]/25 bg-[#d8ed9e]/75 px-3 py-2">
-          <span className="text-xs font-semibold text-[#162e26]">Reverse Grounding Check</span>
+          <span className="text-xs font-semibold text-[#162e26]">Source Proof Check</span>
           <span className="font-mono text-[11px] font-bold text-[#162e26]">
-            0 Unsupported Claims
+            0 Unverified Facts
           </span>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -299,8 +305,8 @@ function StageScene({
             <div className="text-xs font-medium text-[#1f1b16]">Plain-English brief</div>
           </div>
           <div className="rounded-xl border border-[#1f1b16]/10 bg-[#f7f4ee] p-2.5">
-            <div className="font-mono text-[11px] text-[#5e554a]">VERIFICATION</div>
-            <div className="text-xs font-medium text-[#0f5c54]">100% Source-Locked</div>
+            <div className="font-mono text-[11px] text-[#5e554a]">CITATIONS</div>
+            <div className="text-xs font-medium text-[#0f5c54]">Backed by your PDFs</div>
           </div>
         </div>
       </div>
@@ -335,6 +341,8 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const desktopCarRef = useRef<SVGGElement | null>(null);
+  const desktopRoadShoulderRef = useRef<SVGPathElement | null>(null);
+  const desktopRoadTrackRef = useRef<SVGPathElement | null>(null);
   const desktopRoadFillRef = useRef<SVGPathElement | null>(null);
 
   const mobileTrackRef = useRef<HTMLDivElement | null>(null);
@@ -342,27 +350,34 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
   const mobileRoadFillRef = useRef<SVGPathElement | null>(null);
 
   const [activeStage, setActiveStage] = useState(0);
+  const [reachedStage, setReachedStage] = useState(-1);
   const [overviewMode, setOverviewMode] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useLayoutEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mediaQuery.matches);
-    if (mediaQuery.matches) return;
+    if (mediaQuery.matches) {
+      setReachedStage(4);
+      setOverviewMode(true);
+      return;
+    }
 
     const mm = gsap.matchMedia();
 
     const ctx = gsap.context(() => {
       mm.add("(min-width: 1024px)", () => {
+        const roadShoulder = desktopRoadShoulderRef.current;
+        const roadTrack = desktopRoadTrackRef.current;
         const roadFill = desktopRoadFillRef.current;
         const car = desktopCarRef.current;
         const pinEl = pinStageRef.current;
         const trackEl = trackRef.current;
         const viewportEl = viewportRef.current;
-        if (!roadFill || !car || !pinEl || !trackEl || !viewportEl) return;
+        if (!roadShoulder || !roadTrack || !roadFill || !car || !pinEl || !trackEl || !viewportEl) return;
 
         const pathLength = roadFill.getTotalLength();
-        gsap.set(roadFill, {
+        gsap.set([roadShoulder, roadTrack, roadFill], {
           strokeDasharray: pathLength,
           strokeDashoffset: pathLength,
         });
@@ -387,7 +402,19 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               const driveProgress = Math.min(1, self.progress / 0.82);
-              const idx = Math.min(4, Math.floor(driveProgress * 4.999));
+              if (driveProgress < 0.04) {
+                setReachedStage(-1);
+                setActiveStage(0);
+                setOverviewMode(false);
+                return;
+              }
+              let idx = 0;
+              if (driveProgress >= 0.90) idx = 4;
+              else if (driveProgress >= 0.70) idx = 3;
+              else if (driveProgress >= 0.49) idx = 2;
+              else if (driveProgress >= 0.27) idx = 1;
+              else idx = 0;
+              setReachedStage(idx);
               setActiveStage(idx);
               setOverviewMode(self.progress >= 0.84);
             },
@@ -419,7 +446,7 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
             0
           )
           .to(
-            roadFill,
+            [roadShoulder, roadTrack, roadFill],
             {
               strokeDashoffset: 0,
               ease: "none",
@@ -470,7 +497,13 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
             scrub: 0.6,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
+              if (self.progress < 0.04) {
+                setReachedStage(-1);
+                setActiveStage(0);
+                return;
+              }
               const idx = Math.min(4, Math.floor(self.progress * 4.999));
+              setReachedStage(idx);
               setActiveStage(idx);
             },
           },
@@ -508,13 +541,20 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
   }, []);
 
   const currentStage = STAGES[activeStage];
+  const sectionBackground =
+    reachedStage >= 0 && !overviewMode
+      ? STAGES[reachedStage].accent.sceneBg
+      : "#f7f4ee";
 
   return (
     <section
       ref={sectionRef}
       id="claim-journey"
       aria-label="ExpertDesk AI Claim Journey"
-      className="bg-[#f7f4ee]"
+      style={{
+        backgroundColor: sectionBackground,
+        transition: "background-color 600ms ease",
+      }}
     >
       <div ref={pinStageRef} className="py-10 lg:py-12">
         {/* Desktop: Full-Width Horizontal Winding Road + 5 Inline Checkpoint Stations */}
@@ -553,10 +593,15 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                 height="210"
                 rx="24"
                 fill="url(#horizontal-dot-grid)"
+                style={{
+                  opacity: reachedStage >= 0 || overviewMode ? 1 : 0,
+                  transition: "opacity 300ms ease",
+                }}
               />
 
-              {/* Road shoulder + asphalt */}
+              {/* Road shoulder + asphalt — drawn progressively only behind the car */}
               <path
+                ref={desktopRoadShoulderRef}
                 d={DESKTOP_ROAD_PATH}
                 fill="none"
                 stroke="#efe9df"
@@ -564,6 +609,7 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                 strokeLinecap="round"
               />
               <path
+                ref={desktopRoadTrackRef}
                 id="claim-road-horizontal"
                 d={DESKTOP_ROAD_PATH}
                 fill="none"
@@ -595,14 +641,19 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                 />
               )}
 
-              {/* 5 Checkpoints along the road */}
+              {/* 5 Checkpoints along the road — hidden until the car reaches them */}
               {STAGES.map((stage, idx) => {
-                const isActive = overviewMode || idx === activeStage;
-                const isDone = overviewMode ? idx < 4 : idx < activeStage;
+                const isRevealed = overviewMode || idx <= reachedStage;
+                const isActive = !overviewMode && idx === reachedStage;
+                const isDone = overviewMode ? idx < 4 : idx < reachedStage;
                 return (
                   <g
                     key={stage.id}
-                    transform={`translate(${stage.checkpointX}, ${stage.checkpointY})`}
+                    transform={`translate(${stage.checkpointX}, ${stage.checkpointY}) scale(${isRevealed ? 1 : 0.7})`}
+                    style={{
+                      opacity: isRevealed ? 1 : 0,
+                      transition: "opacity 280ms ease, transform 280ms ease",
+                    }}
                   >
                     {isActive && (
                       <circle r="24" fill={stage.accent.halo} opacity="0.85" />
@@ -637,46 +688,42 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                     ? `translate(${currentStage.checkpointX}, ${currentStage.checkpointY})`
                     : "translate(60, 120)"
                 }
+                style={{
+                  opacity: reachedStage >= 0 || overviewMode ? 1 : 0,
+                  transition: "opacity 220ms ease",
+                }}
               >
                 <IllustratedCar />
               </g>
             </svg>
 
-            {/* 5 Spacious Stage Stations aligned directly beneath each road checkpoint */}
-            <div className="mt-4 grid grid-cols-5 gap-5">
+            {/* 5 Stage Stations — open editorial text (no card box), only active stage visible during drive */}
+            <div className="mt-5 grid grid-cols-5 gap-6">
               {STAGES.map((stage, idx) => {
-                const isActive = overviewMode || idx === activeStage;
-                const isDone = overviewMode ? idx < 4 : idx < activeStage;
+                const isVisible = overviewMode || idx === reachedStage;
+                const isActive = !overviewMode && idx === reachedStage;
                 return (
                   <div
                     key={stage.id}
-                    className={`rounded-3xl border p-6 transition-all duration-500 space-y-3.5 ${
-                      overviewMode
-                        ? `${stage.accent.cardClass} shadow-[0_14px_32px_rgba(31,27,22,0.06)] opacity-100`
-                        : isActive
-                          ? `${stage.accent.cardClass} shadow-[0_18px_42px_rgba(31,27,22,0.08)] scale-[1.01]`
-                          : isDone
-                            ? "border-[#0f5c54]/20 bg-[#fdfbf7]/85 opacity-85"
-                            : "border-[#1f1b16]/10 bg-[#fdfbf7]/65 opacity-60"
+                    aria-hidden={!isVisible}
+                    className={`px-2 py-2 transition-all duration-500 space-y-3 ${
+                      !isVisible
+                        ? "pointer-events-none translate-y-3 opacity-0"
+                        : "translate-y-0 opacity-100"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] font-medium text-[#0f5c54]">
-                        {stage.tag}
-                      </span>
+                    <div className="flex items-center gap-2.5">
                       <span
                         className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold transition-colors duration-300 ${
-                          isActive
+                          isActive || overviewMode
                             ? `${stage.accent.pillBg} ${stage.accent.pillText}`
-                            : isDone
-                              ? "bg-[#d8ed9e] text-[#162e26]"
-                              : "bg-[#efe9df] text-[#5e554a]"
+                            : "bg-[#efe9df] text-[#5e554a]"
                         }`}
                       >
-                        {isDone ? "DONE" : isActive ? "ACTIVE" : stage.num}
+                        {stage.tag}
                       </span>
                     </div>
-                    <h3 className="font-display text-2xl font-medium tracking-[-0.015em] text-[#1f1b16]">
+                    <h3 className="font-display text-2xl font-medium tracking-[-0.015em] text-[#162e26]">
                       {stage.headline}
                     </h3>
                     <p className="text-[13px] leading-relaxed text-[#5e554a]">

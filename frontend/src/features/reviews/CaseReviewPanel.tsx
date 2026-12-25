@@ -18,25 +18,32 @@ const REVIEW_OUTCOME_OPTIONS: Array<{
   {
     value: "REVIEW_COMPLETED",
     label: "Review Completed",
-    description: "Reviewer has inspected the deterministic verification results and evidence.",
+    description: "I have checked the verification results and supporting evidence.",
   },
   {
     value: "ADDITIONAL_INFORMATION_REQUIRED",
-    label: "Additional Information Required",
-    description: "Missing or unclear documentation must be provided before further action.",
+    label: "Needs More Info",
+    description: "Missing or unclear documents must be uploaded before continuing.",
   },
   {
     value: "ESCALATED",
-    label: "Escalated",
-    description: "Escalate claim to senior adjuster / fraud / special investigations unit.",
+    label: "Escalate",
+    description: "Send this claim to a senior reviewer for closer inspection.",
   },
 ];
 
 const OUTCOME_BADGE: Record<HumanReviewOutcome, string> = {
-  REVIEW_COMPLETED: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  ADDITIONAL_INFORMATION_REQUIRED: "bg-amber-100 text-amber-800 border-amber-200",
-  ESCALATED: "bg-rose-100 text-rose-800 border-rose-200",
+  REVIEW_COMPLETED: "bg-[#dcf5e7] text-[#0f5c54]",
+  ADDITIONAL_INFORMATION_REQUIRED: "bg-[#fef0d7] text-[#92400e]",
+  ESCALATED: "bg-[#f9e4e2] text-[#9b2c25]",
 };
+
+function formatOutcomeLabel(outcome: HumanReviewOutcome): string {
+  return (
+    REVIEW_OUTCOME_OPTIONS.find((o) => o.value === outcome)?.label ??
+    outcome.replace(/_/g, " ")
+  );
+}
 
 export function CaseReviewPanel({ caseId, workflow }: CaseReviewPanelProps) {
   const { user } = useAuth();
@@ -68,7 +75,7 @@ export function CaseReviewPanel({ caseId, workflow }: CaseReviewPanelProps) {
       }),
     onSuccess: () => {
       setReviewNotes("");
-      setFeedback("Human review recorded. You can now resume the workflow to finalize the report.");
+      setFeedback("Review recorded. You can now resume and finalize the report.");
       invalidateAll();
     },
   });
@@ -76,7 +83,7 @@ export function CaseReviewPanel({ caseId, workflow }: CaseReviewPanelProps) {
   const resumeMutation = useMutation({
     mutationFn: () => resumeWorkflowApi(caseId, workflow.id),
     onSuccess: () => {
-      setFeedback("Workflow resumed and finalized.");
+      setFeedback("Analysis resumed and finalized.");
       invalidateAll();
     },
   });
@@ -91,35 +98,36 @@ export function CaseReviewPanel({ caseId, workflow }: CaseReviewPanelProps) {
   const actionError = reviewMutation.isError
     ? extractApiError(reviewMutation.error, "Failed to submit human review")
     : resumeMutation.isError
-      ? extractApiError(resumeMutation.error, "Failed to resume workflow")
+      ? extractApiError(resumeMutation.error, "Failed to resume analysis")
       : null;
 
   return (
-    <div className="rounded-lg border border-neutral-200/80 bg-[#fafafa] p-4 space-y-4">
+    <div className="space-y-4 rounded-2xl border border-[#1f1b16]/10 bg-[#f7f4ee]/70 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-0.5">
-          <h3 className="text-sm font-medium text-[#171717]">Human Review &amp; Audit Checkpoint</h3>
-          <p className="text-xs text-neutral-500">
-            AI/LangGraph never approves or rejects claims. Authorized reviewers record human
-            decisions here before resuming the workflow.
+          <h3 className="font-display text-xl font-medium text-[#162e26]">
+            Human Review Decision
+          </h3>
+          <p className="text-xs text-[#5e554a]">
+            AI never approves or rejects claims. Authorized reviewers record their decision here.
           </p>
         </div>
         {workflow.requires_human_review && (
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-600" aria-hidden="true" />
-            Human Review Required
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fef0d7] px-3 py-1 text-xs font-semibold text-[#92400e]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#d97706]" aria-hidden="true" />
+            Review Required
           </span>
         )}
       </div>
 
       {actionError && (
-        <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-2xl border border-[#b94a48]/25 bg-[#fdf2f2] px-4 py-2.5 text-xs font-medium text-[#9b2c25]">
           {actionError}
         </div>
       )}
 
       {feedback && (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="rounded-2xl border border-[#0f5c54]/20 bg-[#e6f5ec] px-4 py-2.5 text-xs font-medium text-[#0f5c54]">
           {feedback}
         </div>
       )}
@@ -127,117 +135,116 @@ export function CaseReviewPanel({ caseId, workflow }: CaseReviewPanelProps) {
       {/* Existing Review History */}
       {hasExistingReviews ? (
         <div className="space-y-2">
-          <div className="text-xs font-medium text-neutral-500 tabular-nums">
+          <p className="text-xs font-semibold text-[#5e554a]">
             Recorded Reviews ({workflow.reviews.length})
-          </div>
+          </p>
           <div className="space-y-2">
             {workflow.reviews.map((rev) => (
               <div
                 key={rev.id}
-                className="rounded-md border border-slate-200 bg-white p-3 text-xs space-y-1"
+                className="space-y-1.5 rounded-2xl border border-[#1f1b16]/10 bg-white p-4 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
-                    className={`inline-flex items-center rounded-full border px-2 py-0.5 font-medium ${
-                      OUTCOME_BADGE[rev.review_status] ?? "bg-slate-100 text-slate-700 border-slate-200"
+                    className={`inline-flex items-center rounded-full px-3 py-0.5 font-semibold ${
+                      OUTCOME_BADGE[rev.review_status] ?? "bg-[#efe9df] text-[#162e26]"
                     }`}
                   >
-                    {rev.review_status}
+                    {formatOutcomeLabel(rev.review_status)}
                   </span>
-                  <span className="text-slate-500">
+                  <span className="text-[#7b7266]">
                     {new Date(rev.created_at).toLocaleString()}
                   </span>
                 </div>
-                <p className="text-slate-800 whitespace-pre-wrap">{rev.review_notes}</p>
+                <p className="whitespace-pre-wrap text-[#162e26]">{rev.review_notes}</p>
               </div>
             ))}
           </div>
         </div>
       ) : (
-        <p className="text-xs text-slate-500 italic">No human reviews recorded for this run yet.</p>
+        <p className="text-xs text-[#7b7266]">No human reviews recorded for this run yet.</p>
       )}
 
       {/* Reviewer Action Form */}
       {isWaitingForReview && (
-        <div className="border-t border-slate-200 pt-3">
+        <div className="border-t border-[#1f1b16]/10 pt-4">
           {canReview ? (
-            <div className="space-y-4">
-              <form onSubmit={handleSubmitReview} className="space-y-3">
-                <div>
-                  <label
-                    htmlFor={`review-outcome-${workflow.id}`}
-                    className="block text-xs font-medium text-slate-700 mb-1"
-                  >
-                    Review Outcome
-                  </label>
-                  <select
-                    id={`review-outcome-${workflow.id}`}
-                    value={reviewStatus}
-                    onChange={(e) => setReviewStatus(e.target.value as HumanReviewOutcome)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
-                  >
-                    {REVIEW_OUTCOME_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {REVIEW_OUTCOME_OPTIONS.find((o) => o.value === reviewStatus)?.description}
-                  </p>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor={`review-notes-${workflow.id}`}
-                    className="block text-xs font-medium text-slate-700 mb-1"
-                  >
-                    Reviewer Notes (required for audit trail)
-                  </label>
-                  <textarea
-                    id={`review-notes-${workflow.id}`}
-                    rows={3}
-                    required
-                    value={reviewNotes}
-                    onChange={(e) => setReviewNotes(e.target.value)}
-                    placeholder="Document your findings, evidence verified, or reason for escalation..."
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <button
-                    type="submit"
-                    disabled={reviewMutation.isPending || !reviewNotes.trim()}
-                    className="rounded-lg bg-[#0f5c54] px-4 py-2 text-xs font-medium text-white hover:bg-[#0b4842] disabled:opacity-50"
-                  >
-                    {reviewMutation.isPending ? "Recording Review..." : "Submit Human Review"}
-                  </button>
-
-                  {hasExistingReviews && (
+            <form onSubmit={handleSubmitReview} className="space-y-4">
+              <div>
+                <p className="mb-2 text-xs font-semibold text-[#162e26]">
+                  Review Outcome
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {REVIEW_OUTCOME_OPTIONS.map((opt) => (
                     <button
+                      key={opt.value}
                       type="button"
-                      disabled={resumeMutation.isPending}
-                      onClick={() => {
-                        setFeedback(null);
-                        resumeMutation.mutate();
-                      }}
-                      className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+                      onClick={() => setReviewStatus(opt.value)}
+                      className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+                        reviewStatus === opt.value
+                          ? "bg-[#0f5c54] text-white"
+                          : "border border-[#1f1b16]/12 bg-white text-[#5e554a] hover:bg-[#efe9df]"
+                      }`}
                     >
-                      {resumeMutation.isPending
-                        ? "Resuming Workflow..."
-                        : "Resume & Complete Workflow"}
+                      {opt.label}
                     </button>
-                  )}
+                  ))}
                 </div>
-              </form>
-            </div>
+                <p className="mt-2 text-xs text-[#5e554a]">
+                  {REVIEW_OUTCOME_OPTIONS.find((o) => o.value === reviewStatus)?.description}
+                </p>
+              </div>
+
+              <div>
+                <label
+                  htmlFor={`review-notes-${workflow.id}`}
+                  className="mb-1.5 block text-xs font-semibold text-[#162e26]"
+                >
+                  Reviewer Notes *
+                </label>
+                <textarea
+                  id={`review-notes-${workflow.id}`}
+                  rows={3}
+                  required
+                  value={reviewNotes}
+                  onChange={(e) => setReviewNotes(e.target.value)}
+                  placeholder="Write your findings, verified proof, or reason for escalation..."
+                  className="w-full rounded-xl border border-[#1f1b16]/12 bg-white px-3.5 py-2.5 text-sm text-[#162e26] placeholder:text-[#7b7266] focus:border-[#0f5c54] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={reviewMutation.isPending || !reviewNotes.trim()}
+                  className="inline-flex h-10 items-center rounded-full bg-[#0f5c54] px-5 text-xs font-medium text-white transition-colors hover:bg-[#0b4842] disabled:opacity-50"
+                >
+                  {reviewMutation.isPending ? "Recording Review..." : "Submit Human Review"}
+                </button>
+
+                {hasExistingReviews && (
+                  <button
+                    type="button"
+                    disabled={resumeMutation.isPending}
+                    onClick={() => {
+                      setFeedback(null);
+                      resumeMutation.mutate();
+                    }}
+                    className="inline-flex h-10 items-center rounded-full bg-[#162e26] px-5 text-xs font-medium text-white transition-colors hover:bg-[#0f5c54] disabled:opacity-50"
+                  >
+                    {resumeMutation.isPending
+                      ? "Finalizing..."
+                      : "Resume & Complete"}
+                  </button>
+                )}
+              </div>
+            </form>
           ) : (
-            <div className="rounded-md border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600">
-              This workflow is paused at a human review checkpoint. Only{" "}
-              <span className="font-semibold text-slate-800">Senior Reviewers</span> or{" "}
-              <span className="font-semibold text-slate-800">Admins</span> can submit a human review
-              and resume execution.
+            <div className="rounded-2xl border border-[#1f1b16]/10 bg-white px-4 py-3 text-xs text-[#5e554a]">
+              Paused for human review. Only{" "}
+              <span className="font-semibold text-[#162e26]">Senior Reviewers</span> or{" "}
+              <span className="font-semibold text-[#162e26]">Admins</span> can record a decision
+              here.
             </div>
           )}
         </div>

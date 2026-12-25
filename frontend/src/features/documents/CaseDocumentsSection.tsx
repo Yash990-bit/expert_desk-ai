@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { useCarDrive } from "../../components/NewCaseButton";
 import { extractApiError } from "../../services/api";
 import {
   downloadDocumentApi,
@@ -53,6 +54,7 @@ export function CaseDocumentsSection({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const { phase, onMouseEnter, onMouseLeave, onTransitionEnd } = useCarDrive();
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["case-documents", caseId],
@@ -126,29 +128,40 @@ export function CaseDocumentsSection({
     handleFile(e.dataTransfer.files?.[0]);
   };
 
+  const carTransformClass =
+    phase === "active"
+      ? "translate-x-0 opacity-100 transition-all duration-300 ease-out"
+      : phase === "exiting"
+        ? "translate-x-[520px] opacity-0 transition-all duration-350 ease-in"
+        : "-translate-x-12 opacity-0 transition-none";
+
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs space-y-5">
+    <section className="space-y-5 rounded-3xl border border-[#1f1b16]/10 bg-white p-6 sm:p-7 shadow-[0_8px_28px_rgba(31,27,22,0.04)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Case Documents</h2>
-          <p className="text-xs text-slate-500">
-            Upload PDF documents for Docling parsing, classification, and structured extraction.
+          <h2 className="font-display text-2xl font-medium text-[#162e26]">
+            Case Documents
+          </h2>
+          <p className="mt-1 text-xs text-[#7b7266]">
+            Upload your claim PDFs — policy, claim form, repair bill, or police report.
           </p>
         </div>
       </div>
 
       {canModify && (
         <div
+          onMouseEnter={onMouseEnter}
+          onMouseLeave={onMouseLeave}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`rounded-md border-2 border-dashed p-5 text-center transition-colors ${
+          className={`relative overflow-hidden rounded-2xl border-2 border-dashed p-7 text-center transition-colors ${
             isDragging
-              ? "border-slate-900 bg-slate-50"
-              : "border-slate-300 bg-slate-50/50"
+              ? "border-[#0f5c54] bg-[#e6f5ec]/40"
+              : "border-[#1f1b16]/20 bg-[#fdfbf7] hover:border-[#0f5c54]/50 hover:bg-white"
           }`}
         >
           <input
@@ -161,28 +174,63 @@ export function CaseDocumentsSection({
               e.target.value = "";
             }}
           />
-          <p className="text-sm text-slate-700">
+          <p className="text-sm font-medium text-[#162e26]">
             Drag and drop a PDF here, or{" "}
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploadMutation.isPending}
-              className="font-medium text-slate-900 underline hover:text-slate-700 disabled:opacity-50"
+              className="font-semibold text-[#0f5c54] underline hover:text-[#0b4842] disabled:opacity-50"
             >
               browse files
             </button>
           </p>
-          <p className="mt-1 text-xs text-slate-500">PDF only, up to 20 MB</p>
+          <p className="mt-1 text-xs text-[#7b7266]">PDF only, up to 20 MB</p>
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none mx-auto mt-4 flex max-w-md items-center"
+          >
+            <svg
+              viewBox="0 0 36 16"
+              fill="none"
+              onTransitionEnd={onTransitionEnd}
+              className={`h-4 w-8 shrink-0 motion-reduce:transition-none ${carTransformClass}`}
+            >
+              <path
+                d="M4 11H3C2.2 11 1.5 10.3 1.5 9.5V7.8C1.5 7 2.1 6.3 2.9 6.1L7 5.3L11.2 2C11.9 1.4 12.8 1.1 13.7 1.1H21.5C22.7 1.1 23.8 1.6 24.6 2.5L27.5 5.4L31.8 6.2C32.9 6.4 33.7 7.4 33.7 8.5V9.5C33.7 10.3 33 11 32.2 11H30.8"
+                stroke="#0f5c54"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M11.8 11H23.2"
+                stroke="#0f5c54"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+              <circle cx="8" cy="11.5" r="2.6" fill="#0f5c54" />
+              <circle cx="27" cy="11.5" r="2.6" fill="#0f5c54" />
+            </svg>
+            <div
+              className={`ml-2 h-px flex-1 border-b border-dashed border-[#0f5c54]/35 transition-opacity duration-300 ${
+                phase === "active" ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          </div>
 
           {uploadProgress !== null && (
             <div className="mx-auto mt-3 max-w-xs">
-              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[#efe9df]">
                 <div
-                  className="h-full bg-slate-900 transition-all"
+                  className="h-full bg-[#0f5c54] transition-all"
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
-              <p className="mt-1 text-xs text-slate-600">Uploading... {uploadProgress}%</p>
+              <p className="mt-1 text-xs text-[#5e554a]">
+                Uploading... {uploadProgress}%
+              </p>
             </div>
           )}
         </div>
