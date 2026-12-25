@@ -1,3 +1,13 @@
+---
+title: ExpertDesk AI
+emoji: 🛡️
+colorFrom: green
+colorTo: gray
+sdk: gradio
+app_file: app.py
+pinned: false
+---
+
 <p align="center">
   <img src="frontend/public/logo.svg" alt="ExpertDesk AI Logo" width="84" />
 </p>

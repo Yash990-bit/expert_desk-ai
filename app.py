@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent
 BACKEND_DIR = ROOT_DIR / "backend"
 
+os.environ["CUDA_VISIBLE_DEVICES"] = ""
 os.environ.setdefault("HF_HOME", "/tmp/huggingface")
 os.environ.setdefault("DOCUMENT_STORAGE_DIR", "/tmp/expertdesk/documents")
 Path(os.environ["HF_HOME"]).mkdir(parents=True, exist_ok=True)

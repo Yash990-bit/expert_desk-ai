@@ -34,6 +34,56 @@ def _get_converter(do_table_structure: bool = True) -> DocumentConverter:
     )
 
 
+def _parse_with_pypdfium2(pdf_path: Path, document_id: str, started: float) -> dict[str, Any]:
+    """Pure-CPU pypdfium2 fallback when Docling layout/table models cannot run."""
+    import pypdfium2 as pdfium
+
+    pdf = pdfium.PdfDocument(str(pdf_path))
+    page_count = len(pdf)
+    if page_count == 0:
+        raise DocumentParsingError("Parsed PDF contains zero pages.")
+
+    elements: list[dict[str, Any]] = []
+    page_texts: list[str] = []
+    elem_idx = 1
+
+    for page_no in range(1, page_count + 1):
+        page = pdf[page_no - 1]
+        textpage = page.get_textpage()
+        raw_text = (textpage.get_text_range() or "").strip()
+        if raw_text:
+            page_texts.append(raw_text)
+            for line in raw_text.splitlines():
+                cleaned = line.strip()
+                if not cleaned:
+                    continue
+                elements.append(
+                    {
+                        "element_id": f"element-{elem_idx}",
+                        "element_type": "text",
+                        "text": cleaned,
+                        "page_number": page_no,
+                        "bounding_box": None,
+                    }
+                )
+                elem_idx += 1
+
+    duration_ms = round((time.perf_counter() - started) * 1000, 2)
+    return {
+        "document_id": document_id,
+        "page_count": page_count,
+        "extracted_text": "\n\n".join(page_texts),
+        "elements": elements,
+        "tables": [],
+        "metadata": {
+            "parser": "pypdfium2_fallback",
+            "element_count": len(elements),
+            "table_count": 0,
+            "processing_duration_ms": duration_ms,
+        },
+    }
+
+
 def parse_pdf_with_docling(pdf_path: Path, document_id: str) -> dict[str, Any]:
     """Parse a PDF file using Docling and return normalized structured output."""
     if not pdf_path.exists() or not pdf_path.is_file():
@@ -49,10 +99,15 @@ def parse_pdf_with_docling(pdf_path: Path, document_id: str) -> dict[str, Any]:
             fallback_converter = _get_converter(do_table_structure=False)
             result = fallback_converter.convert(str(pdf_path))
             doc = result.document
-        except Exception as exc:
-            raise DocumentParsingError(
-                f"Docling conversion failed: {first_exc}; fallback failed: {exc}"
-            ) from exc
+        except Exception as second_exc:
+            try:
+                return _parse_with_pypdfium2(pdf_path, document_id, started)
+            except Exception as third_exc:
+                raise DocumentParsingError(
+                    f"Docling conversion failed: {first_exc}; "
+                    f"tableless fallback failed: {second_exc}; "
+                    f"pypdfium2 fallback failed: {third_exc}"
+                ) from third_exc
 
     page_count = len(doc.pages) if getattr(doc, "pages", None) else 0
     if page_count == 0:
