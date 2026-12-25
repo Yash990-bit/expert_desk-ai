@@ -84,14 +84,20 @@ def retrieve_evidence(
     bm25_hits: list[BM25SearchHit] = []
 
     if retrieval_mode in ("dense", "hybrid"):
-        query_vec = embedding_service.embed_query(query)
-        dense_hits = vector_store.search(
-            query_vec,
-            case_id=case_id,
-            document_id=document_id,
-            document_type=document_type,
-            top_k=settings.RETRIEVAL_DENSE_TOP_K,
-        )
+        try:
+            query_vec = embedding_service.embed_query(query)
+            dense_hits = vector_store.search(
+                query_vec,
+                case_id=case_id,
+                document_id=document_id,
+                document_type=document_type,
+                top_k=settings.RETRIEVAL_DENSE_TOP_K,
+            )
+        except Exception as exc:
+            if retrieval_mode == "dense":
+                raise
+            logger.warning("Qdrant dense search failed in hybrid mode; falling back to BM25: %s", exc)
+            dense_hits = []
 
     if retrieval_mode in ("bm25", "hybrid"):
         bm25_hits = bm25_service.search(
