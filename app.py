@@ -29,18 +29,6 @@ import gradio as gr  # noqa: E402
 import uvicorn  # noqa: E402
 from app.main import app as fastapi_app  # noqa: E402
 
-try:
-    import spaces  # noqa: E402
-except ImportError:
-    class _DummySpaces:
-        @staticmethod
-        def GPU(fn):
-            return fn
-
-    spaces = _DummySpaces()
-
-
-@spaces.GPU
 def _status_check() -> str:
     return "ExpertDesk AI FastAPI backend is running."
 
