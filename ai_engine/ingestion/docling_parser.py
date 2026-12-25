@@ -5,6 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from docling.datamodel.accelerator_options import AcceleratorDevice, AcceleratorOptions
 from docling.datamodel.base_models import InputFormat
 from docling.datamodel.pipeline_options import PdfPipelineOptions
 from docling.document_converter import DocumentConverter, PdfFormatOption
@@ -14,12 +15,17 @@ class DocumentParsingError(Exception):
     """Raised when Docling fails to parse or validate a PDF document."""
 
 
-@lru_cache(maxsize=1)
-def _get_converter() -> DocumentConverter:
+@lru_cache(maxsize=2)
+def _get_converter(do_table_structure: bool = True) -> DocumentConverter:
     """Cache DocumentConverter instance so layout/table models load once."""
+    accelerator_options = AcceleratorOptions(
+        num_threads=4,
+        device=AcceleratorDevice.CPU,
+    )
     pipeline_options = PdfPipelineOptions(
         do_ocr=False,
-        do_table_structure=True,
+        do_table_structure=do_table_structure,
+        accelerator_options=accelerator_options,
     )
     return DocumentConverter(
         format_options={
@@ -35,11 +41,18 @@ def parse_pdf_with_docling(pdf_path: Path, document_id: str) -> dict[str, Any]:
 
     started = time.perf_counter()
     try:
-        converter = _get_converter()
+        converter = _get_converter(do_table_structure=True)
         result = converter.convert(str(pdf_path))
         doc = result.document
-    except Exception as exc:
-        raise DocumentParsingError(f"Docling conversion failed: {exc}") from exc
+    except Exception as first_exc:
+        try:
+            fallback_converter = _get_converter(do_table_structure=False)
+            result = fallback_converter.convert(str(pdf_path))
+            doc = result.document
+        except Exception as exc:
+            raise DocumentParsingError(
+                f"Docling conversion failed: {first_exc}; fallback failed: {exc}"
+            ) from exc
 
     page_count = len(doc.pages) if getattr(doc, "pages", None) else 0
     if page_count == 0:
