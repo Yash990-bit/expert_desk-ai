@@ -9,6 +9,14 @@ interface CarJourneySectionProps {
   onExplore: () => void;
 }
 
+interface StageAccent {
+  stroke: string;
+  halo: string;
+  pillBg: string;
+  pillText: string;
+  cardClass: string;
+}
+
 interface StageSpec {
   id: string;
   num: string;
@@ -20,6 +28,7 @@ interface StageSpec {
   checkpointY: number;
   mobileY: number;
   mobileX: number;
+  accent: StageAccent;
 }
 
 const TRACK_WIDTH = 2200;
@@ -37,6 +46,13 @@ const STAGES: StageSpec[] = [
     checkpointY: 120,
     mobileX: 56,
     mobileY: 60,
+    accent: {
+      stroke: "#0f5c54",
+      halo: "#d8ed9e",
+      pillBg: "bg-[#e6f5ec]",
+      pillText: "text-[#0f5c54]",
+      cardClass: "border-[#0f5c54]/35 bg-[#fdfbf7]",
+    },
   },
   {
     id: "retrieval",
@@ -50,6 +66,13 @@ const STAGES: StageSpec[] = [
     checkpointY: 60,
     mobileX: 24,
     mobileY: 220,
+    accent: {
+      stroke: "#4338ca",
+      halo: "#ece9fc",
+      pillBg: "bg-[#ece9fc]",
+      pillText: "text-[#4338ca]",
+      cardClass: "border-[#4338ca]/30 bg-[#faf9ff]",
+    },
   },
   {
     id: "verification",
@@ -63,6 +86,13 @@ const STAGES: StageSpec[] = [
     checkpointY: 125,
     mobileX: 56,
     mobileY: 380,
+    accent: {
+      stroke: "#b45309",
+      halo: "#fef0d7",
+      pillBg: "bg-[#fef0d7]",
+      pillText: "text-[#92400e]",
+      cardClass: "border-[#d97706]/35 bg-[#fffdf8]",
+    },
   },
   {
     id: "analysis",
@@ -76,6 +106,13 @@ const STAGES: StageSpec[] = [
     checkpointY: 60,
     mobileX: 24,
     mobileY: 540,
+    accent: {
+      stroke: "#0f5c54",
+      halo: "#d8ed9e",
+      pillBg: "bg-[#d8ed9e]/75",
+      pillText: "text-[#162e26]",
+      cardClass: "border-[#0f5c54]/35 bg-[#f7fbf2]",
+    },
   },
   {
     id: "review",
@@ -89,6 +126,13 @@ const STAGES: StageSpec[] = [
     checkpointY: 110,
     mobileX: 56,
     mobileY: 700,
+    accent: {
+      stroke: "#162e26",
+      halo: "#d8ed9e",
+      pillBg: "bg-[#162e26]",
+      pillText: "text-[#d8ed9e]",
+      cardClass: "border-[#162e26] bg-[#f4f8f5]",
+    },
   },
 ];
 
@@ -528,15 +572,28 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                 strokeWidth="26"
                 strokeLinecap="round"
               />
-              {/* Progressively drawn active route */}
+              {/* Progressively drawn active route with stage-reactive color */}
               <path
                 ref={desktopRoadFillRef}
                 d={DESKTOP_ROAD_PATH}
                 fill="none"
-                stroke="#0f5c54"
-                strokeWidth="4.5"
+                stroke={currentStage.accent.stroke}
+                strokeWidth="5"
                 strokeLinecap="round"
+                style={{ transition: "stroke 450ms ease" }}
               />
+              {/* End-of-journey continuous flow pulse when all 5 stages connect */}
+              {overviewMode && (
+                <path
+                  d={DESKTOP_ROAD_PATH}
+                  fill="none"
+                  stroke="#d8ed9e"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeDasharray="10 14"
+                  className="animate-road-flow"
+                />
+              )}
 
               {/* 5 Checkpoints along the road */}
               {STAGES.map((stage, idx) => {
@@ -548,14 +605,15 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                     transform={`translate(${stage.checkpointX}, ${stage.checkpointY})`}
                   >
                     {isActive && (
-                      <circle r="24" fill="#d8ed9e" opacity="0.7" />
+                      <circle r="24" fill={stage.accent.halo} opacity="0.85" />
                     )}
                     <circle
                       r="15"
-                      fill={isDone || isActive ? "#0f5c54" : "#fdfbf7"}
+                      fill={isDone || isActive ? stage.accent.stroke : "#fdfbf7"}
                       stroke="#162e26"
                       strokeOpacity={isDone || isActive ? 1 : 0.28}
                       strokeWidth="2"
+                      style={{ transition: "fill 350ms ease" }}
                     />
                     <text
                       textAnchor="middle"
@@ -592,11 +650,11 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                 return (
                   <div
                     key={stage.id}
-                    className={`rounded-3xl border p-6 transition-all duration-300 space-y-3.5 ${
+                    className={`rounded-3xl border p-6 transition-all duration-500 space-y-3.5 ${
                       overviewMode
-                        ? "border-[#0f5c54]/30 bg-[#fdfbf7] shadow-[0_14px_32px_rgba(31,27,22,0.06)] opacity-100"
+                        ? `${stage.accent.cardClass} shadow-[0_14px_32px_rgba(31,27,22,0.06)] opacity-100`
                         : isActive
-                          ? "border-[#0f5c54]/35 bg-[#fdfbf7] shadow-[0_18px_42px_rgba(31,27,22,0.08)] scale-[1.01]"
+                          ? `${stage.accent.cardClass} shadow-[0_18px_42px_rgba(31,27,22,0.08)] scale-[1.01]`
                           : isDone
                             ? "border-[#0f5c54]/20 bg-[#fdfbf7]/85 opacity-85"
                             : "border-[#1f1b16]/10 bg-[#fdfbf7]/65 opacity-60"
@@ -607,9 +665,9 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                         {stage.tag}
                       </span>
                       <span
-                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
+                        className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold transition-colors duration-300 ${
                           isActive
-                            ? "bg-[#0f5c54] text-white"
+                            ? `${stage.accent.pillBg} ${stage.accent.pillText}`
                             : isDone
                               ? "bg-[#d8ed9e] text-[#162e26]"
                               : "bg-[#efe9df] text-[#5e554a]"

@@ -111,6 +111,34 @@
   animation: page-fade-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-dropdown-in {
+  animation: dropdown-in 150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes road-flow {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-road-flow {
+  animation: road-flow 1.2s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-flow-dot,
   .animate-flow-pingpong {
@@ -126,8 +154,10 @@
     animation: none;
     opacity: 1;
   }
-  .animate-page-fade {
+  .animate-page-fade,
+  .animate-dropdown-in {
     animation: none;
     opacity: 1;
+    transform: none;
   }
 }

@@ -1,9 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { getDashboardApi } from "../../services/casesApi";
-import { getLatestVerificationApi } from "../../services/verificationApi";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { AuthModal, type AuthModalMode } from "../auth/AuthModal";
 import { BrandLogo } from "../../components/BrandLogo";
 import { CapabilitiesBentoSection } from "./CapabilitiesBentoSection";
@@ -220,7 +217,7 @@ const HERO_PREVIEW_DATA: Record<
 
 export function LandingPage({
   defaultAuthMode,
-  section = "home",
+  section: _section = "home",
 }: {
   defaultAuthMode?: AuthModalMode;
   section?: PublicSection;
@@ -233,22 +230,6 @@ export function LandingPage({
   const [modalOpen, setModalOpen] = useState(Boolean(defaultAuthMode));
   const [modalMode, setModalMode] = useState<AuthModalMode>(defaultAuthMode ?? "login");
   const [redirectTo, setRedirectTo] = useState("/dashboard");
-
-  const dashboardQuery = useQuery({
-    queryKey: ["landing", "live-dashboard"],
-    queryFn: getDashboardApi,
-    enabled: isAuthenticated && section === "home",
-  });
-
-  const latestCase = dashboardQuery.data?.recent_cases?.[0] ?? null;
-
-  const latestVerificationQuery = useQuery({
-    queryKey: ["landing", "live-verification", latestCase?.id],
-    queryFn: () => getLatestVerificationApi(latestCase!.id),
-    enabled: Boolean(isAuthenticated && section === "home" && latestCase?.id),
-  });
-
-  const liveRun = latestVerificationQuery.data?.latest_run ?? null;
 
   useEffect(() => {
     const authParam = searchParams.get("auth");
@@ -527,9 +508,7 @@ export function LandingPage({
                   {/* Top Bar matching clean Switchboard-style header */}
                   <div className="flex items-center justify-between gap-3 border-b border-[#1f1b16]/8 pb-3.5">
                     <span className="text-sm font-semibold tracking-tight text-[#1f1b16]">
-                      {isAuthenticated
-                        ? "Claims Verification"
-                        : HERO_PREVIEW_DATA[selectedHeroChip].headerTitle}
+                      {HERO_PREVIEW_DATA[selectedHeroChip].headerTitle}
                     </span>
                     <div className="inline-flex items-center gap-2 rounded-xl border border-[#1f1b16]/12 bg-[#f7f4ee] px-3 py-1 text-xs font-medium text-[#1f1b16]">
                       <span className="font-mono text-[11px] text-[#5e554a]">
@@ -543,94 +522,6 @@ export function LandingPage({
                     </div>
                   </div>
                   <div className="space-y-4">
-                    {isAuthenticated ? (
-                      latestCase ? (
-                        <>
-                          <div className="flex items-center justify-between border-b border-[#1f1b16]/10 pb-4">
-                            <div>
-                              <div className="font-mono text-xs font-medium text-[#0f5c54] tabular-nums">
-                                {latestCase.case_number} · {latestCase.vehicle_registration_number}
-                              </div>
-                              <div className="mt-0.5 text-sm font-medium text-[#1f1b16]">
-                                {latestCase.title}
-                              </div>
-                            </div>
-                            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#1f1b16]/10 bg-[#f7f4ee] px-2.5 py-0.5 text-xs font-medium text-[#1f1b16]">
-                              <span className="h-1.5 w-1.5 rounded-full bg-[#0f5c54]" />
-                              {liveRun?.overall_status?.replace(/_/g, " ") ??
-                                latestCase.status.replace(/_/g, " ")}
-                            </span>
-                          </div>
-
-                          <div className="space-y-2.5 text-xs">
-                            {liveRun && liveRun.results.length > 0 ? (
-                              liveRun.results.slice(0, 3).map((r) => (
-                                <div
-                                  key={r.id}
-                                  className="flex items-center justify-between rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-2.5"
-                                >
-                                  <div>
-                                    <div className="font-medium text-[#1f1b16]">{r.rule_name}</div>
-                                    <div className="font-mono text-[11px] text-[#7b7266]">
-                                      {r.evidence_items[0]?.original_filename
-                                        ? `${r.evidence_items[0].original_filename}${
-                                            r.evidence_items[0].page_number != null
-                                              ? ` · Page ${r.evidence_items[0].page_number}`
-                                              : ""
-                                          }`
-                                        : r.rule_id}
-                                    </div>
-                                  </div>
-                                  <span
-                                    className={`font-mono font-medium ${
-                                      r.status === "PASS"
-                                        ? "text-emerald-700"
-                                        : r.status === "FAIL"
-                                          ? "text-red-700"
-                                          : "text-amber-700"
-                                    }`}
-                                  >
-                                    {r.status}
-                                  </span>
-                                </div>
-                              ))
-                            ) : (
-                              <div className="rounded-lg border border-[#1f1b16]/8 bg-[#f7f4ee] px-3.5 py-3 text-xs text-[#5e554a]">
-                                No verification run recorded for this case yet. Open the case to
-                                upload PDFs and run claim analysis.
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex items-center justify-between border-t border-[#1f1b16]/10 pt-3 text-xs text-[#7b7266]">
-                            <span>Live data from your workspace</span>
-                            <Link
-                              to={`/cases/${latestCase.id}`}
-                              className="font-medium text-[#0f5c54] hover:underline"
-                            >
-                              Open Case &rarr;
-                            </Link>
-                          </div>
-                        </>
-                      ) : (
-                        <div className="space-y-3 py-4 text-center">
-                          <div className="text-sm font-medium text-[#1f1b16]">
-                            {dashboardQuery.isLoading
-                              ? "Loading your latest claim..."
-                              : "No cases in your workspace yet"}
-                          </div>
-                          <p className="text-xs text-[#5e554a]">
-                            Create your first motor claim case to upload PDFs and run verification.
-                          </p>
-                          <Link
-                            to="/cases/new"
-                            className="inline-flex h-9 items-center rounded-lg bg-[#0f5c54] px-4 text-xs font-medium text-white hover:bg-[#0b4842]"
-                          >
-                            Create First Case
-                          </Link>
-                        </div>
-                      )
-                    ) : (
                       <div
                         key={selectedHeroChip}
                         className="flex min-h-[270px] flex-col justify-between space-y-4"
@@ -691,7 +582,6 @@ export function LandingPage({
                           </button>
                         </div>
                       </div>
-                    )}
                   </div>
                 </div>
               </div>
