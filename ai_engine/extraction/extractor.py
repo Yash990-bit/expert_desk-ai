@@ -73,6 +73,34 @@ DATE_FIELDS = {
     "incident_date",
 }
 
+_ALL_STOP_LABELS = sorted(
+    {
+        *(lbl for lbls in FIELD_LABELS.values() for lbl in lbls),
+        "document type",
+        "claim reference",
+        "incident description",
+        "repair work",
+        "customer name",
+        "coverage",
+        "compulsory deductible",
+    },
+    key=len,
+    reverse=True,
+)
+_NEXT_LABEL_RE = re.compile(
+    r"\s+(?:" + "|".join(re.escape(l) for l in _ALL_STOP_LABELS) + r")\b\s*[:\-–]",
+    flags=re.IGNORECASE,
+)
+
+
+def _trim_at_next_label(value: str) -> str:
+    """Stop a matched value before any subsequent 'Label:' on the same line."""
+    line = value.splitlines()[0].strip()
+    stop_match = _NEXT_LABEL_RE.search(line)
+    if stop_match:
+        return line[: stop_match.start()].strip()
+    return line
+
 AMOUNT_FIELDS = {
     "insured_declared_value",
     "premium_amount",
@@ -86,23 +114,36 @@ AMOUNT_FIELDS = {
 
 
 def _parse_date(raw: str) -> tuple[date | None, str | None]:
-    cleaned = raw.strip()
+    cleaned = _trim_at_next_label(raw)
     for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%Y/%m/%d", "%d %b %Y", "%d %B %Y"):
         try:
             return datetime.strptime(cleaned, fmt).date(), None
         except ValueError:
             continue
+    token_match = re.search(
+        r"\b(\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})\b",
+        cleaned,
+    )
+    if token_match:
+        token = token_match.group(1)
+        for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%Y/%m/%d", "%d %b %Y", "%d %B %Y"):
+            try:
+                return datetime.strptime(token, fmt).date(), None
+            except ValueError:
+                continue
     return None, f"Unable to parse date '{cleaned}'."
 
 
 def _parse_amount(raw: str) -> tuple[float | None, str | None]:
-    cleaned = re.sub(r"[^\d.\-]", "", raw.replace(",", ""))
-    if not cleaned:
-        return None, f"Unable to parse numeric amount '{raw.strip()}'."
+    trimmed = _trim_at_next_label(raw)
+    num_match = re.search(r"[-+]?\d[\d,]*(?:\.\d+)?", trimmed)
+    if not num_match:
+        return None, f"Unable to parse numeric amount '{trimmed}'."
+    cleaned = num_match.group(0).replace(",", "")
     try:
         return round(float(cleaned), 2), None
     except ValueError:
-        return None, f"Unable to parse numeric amount '{raw.strip()}'."
+        return None, f"Unable to parse numeric amount '{trimmed}'."
 
 
 def _find_field_in_elements_and_tables(
@@ -121,7 +162,7 @@ def _find_field_in_elements_and_tables(
             pattern = rf"\b{re.escape(label)}\b\s*[:\-–]\s*(.+)$"
             match = re.search(pattern, text, flags=re.IGNORECASE)
             if match:
-                val = match.group(1).strip()
+                val = _trim_at_next_label(match.group(1))
                 if val:
                     return val, FieldSourceProvenance(
                         document_id=document_id,
@@ -131,7 +172,7 @@ def _find_field_in_elements_and_tables(
                         bounding_box=el.get("bounding_box"),
                     )
             if lower.startswith(label) and len(text) > len(label) + 1:
-                remainder = text[len(label) :].lstrip(" :-–").strip()
+                remainder = _trim_at_next_label(text[len(label) :].lstrip(" :-–"))
                 if remainder:
                     return remainder, FieldSourceProvenance(
                         document_id=document_id,

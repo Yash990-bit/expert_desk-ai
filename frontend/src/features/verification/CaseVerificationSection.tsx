@@ -41,8 +41,40 @@ function cleanTechnicalCopy(text: string): string {
     .replace(/\bpolicy_start_date\b/g, "policy start date")
     .replace(/\bpolicy_end_date\b/g, "policy end date")
     .replace(/\bincident_date\b/g, "accident date")
+    .replace(/\bvehicle_registration_number\b/g, "vehicle number")
+    .replace(/\bMOTOR_INSURANCE_POLICY\b/g, "Motor Policy")
+    .replace(/\bREPAIR_INVOICE_OR_ESTIMATE\b/g, "Repair Bill / Estimate")
+    .replace(/\bCLAIM_FORM\b/g, "Claim Form")
     .replace(/\bCOMPLETED\b/g, "processed")
+    .replace(/\bFAILED\b/g, "failed")
+    .replace(/\bprocessing_status=/g, "status: ")
     .replace(/\bINSUFFICIENT_EVIDENCE\b/g, "missing proof");
+}
+
+function formatSourceType(sourceType: string): string {
+  switch (sourceType) {
+    case "EXTRACTION":
+      return "From PDF";
+    case "DOCUMENT_STATUS":
+      return "File Status";
+    case "CASE_METADATA":
+      return "Case Info";
+    case "RETRIEVAL":
+      return "Policy Match";
+    default:
+      return sourceType.replace(/_/g, " ");
+  }
+}
+
+function formatFieldName(fieldName: string): string {
+  const lower = fieldName.replace(/_/g, " ").toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
+function truncateText(text: string, maxLen = 120): string {
+  const cleaned = cleanTechnicalCopy(text).trim();
+  if (cleaned.length <= maxLen) return cleaned;
+  return `${cleaned.slice(0, maxLen).trimEnd()}…`;
 }
 
 /** Top-down car facing downward for the vertical verification rail. */
@@ -370,7 +402,7 @@ export function CaseVerificationSection({ caseId }: { caseId: string }) {
                 return (
                   <div
                     key={res.id}
-                    className={`relative space-y-2 rounded-2xl border p-4 transition-colors duration-300 ${
+                    className={`relative space-y-2 overflow-hidden break-words rounded-2xl border p-4 transition-colors duration-300 ${
                       !isRevealed
                         ? "border-transparent bg-[#f7f4ee]/40 opacity-20"
                         : isCarHere
@@ -408,15 +440,18 @@ export function CaseVerificationSection({ caseId }: { caseId: string }) {
                     </p>
 
                     {res.evidence_items.length > 0 && (
-                      <div className="mt-2 space-y-1.5 rounded-xl bg-white p-3 border border-[#1f1b16]/8">
+                      <div className="mt-2 space-y-1.5 overflow-hidden rounded-xl border border-[#1f1b16]/8 bg-white p-3">
                         <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5e554a]">
                           Supporting Proof ({res.evidence_items.length})
                         </p>
-                        <ul className="space-y-1 text-xs text-[#1f1b16]">
+                        <ul className="space-y-1.5 text-xs text-[#1f1b16]">
                           {res.evidence_items.map((ev) => (
-                            <li key={ev.id} className="leading-relaxed">
-                              <span className="rounded-md bg-[#efe9df] px-1.5 py-0.5 text-[10px] font-semibold text-[#162e26]">
-                                {ev.source_type}
+                            <li
+                              key={ev.id}
+                              className="break-words leading-relaxed"
+                            >
+                              <span className="inline-block rounded-md bg-[#efe9df] px-1.5 py-0.5 text-[10px] font-semibold text-[#162e26]">
+                                {formatSourceType(ev.source_type)}
                               </span>{" "}
                               {ev.original_filename && (
                                 <span className="font-medium text-[#162e26]">
@@ -424,11 +459,8 @@ export function CaseVerificationSection({ caseId }: { caseId: string }) {
                                 </span>
                               )}
                               {ev.page_number !== null && ` (Page ${ev.page_number})`}
-                              {ev.field_name && ` [${ev.field_name}]`}
-                              {ev.observed_value && `: "${ev.observed_value}"`}
-                              {ev.quoted_text && (
-                                <span className="text-[#5e554a]"> — {ev.quoted_text}</span>
-                              )}
+                              {ev.field_name && ` · ${formatFieldName(ev.field_name)}`}
+                              {ev.observed_value && `: "${truncateText(ev.observed_value, 90)}"`}
                             </li>
                           ))}
                         </ul>
