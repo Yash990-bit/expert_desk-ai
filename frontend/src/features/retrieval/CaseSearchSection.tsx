@@ -5,6 +5,19 @@ import { extractApiError } from "../../services/api";
 import { searchCaseApi } from "../../services/retrievalApi";
 import type { RetrievalMode, SearchResponse } from "../../types/retrieval";
 
+const QUICK_PROMPTS = [
+  "What is the policy expiry date?",
+  "Is collision repair covered?",
+  "What deductible applies?",
+  "Does the vehicle number match?",
+];
+
+const MODE_OPTIONS: Array<{ value: RetrievalMode; label: string }> = [
+  { value: "hybrid", label: "Best Match" },
+  { value: "dense", label: "By Meaning" },
+  { value: "bm25", label: "Exact Words" },
+];
+
 export function CaseSearchSection({ caseId }: { caseId: string }) {
   const [query, setQuery] = useState("");
   const [retrievalMode, setRetrievalMode] = useState<RetrievalMode>("hybrid");
@@ -33,133 +46,168 @@ export function CaseSearchSection({ caseId }: { caseId: string }) {
     e.preventDefault();
     setSearchError(null);
     if (!query.trim()) {
-      setSearchError("Enter a search query.");
+      setSearchError("Enter a question or keyword to search.");
       return;
     }
     searchMutation.mutate();
   };
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+    <section className="space-y-6 rounded-3xl border border-[#1f1b16]/10 bg-white p-6 sm:p-7 shadow-[0_8px_28px_rgba(31,27,22,0.04)]">
       <div>
-        <h2 className="text-base font-semibold text-slate-900">
-          Evidence Search (Policy &amp; Claim Documents)
+        <h2 className="font-display text-2xl font-medium text-[#162e26]">
+          Policy &amp; Claim Search
         </h2>
-        <p className="text-xs text-slate-500">
-          Search indexed documents in this case using dense vectors, BM25 lexical matching, or RRF hybrid retrieval.
+        <p className="mt-1 text-xs text-[#7b7266]">
+          Ask a question or search for any clause, vehicle number, or repair amount across uploaded PDFs.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-3">
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="e.g. What is the vehicle registration number or policy expiry date?"
-          className="min-w-[260px] flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-        />
+      {/* Quick Prompt Chips */}
+      <div className="flex flex-wrap items-center gap-2">
+        {QUICK_PROMPTS.map((sample) => (
+          <button
+            key={sample}
+            type="button"
+            onClick={() => setQuery(sample)}
+            className="rounded-full border border-[#1f1b16]/10 bg-[#f7f4ee] px-3 py-1 text-xs text-[#5e554a] transition-colors hover:bg-[#efe9df] hover:text-[#162e26]"
+          >
+            {sample}
+          </button>
+        ))}
+      </div>
 
-        <select
-          value={retrievalMode}
-          onChange={(e) => setRetrievalMode(e.target.value as RetrievalMode)}
-          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-        >
-          <option value="hybrid">Hybrid (RRF)</option>
-          <option value="dense">Dense (Qdrant)</option>
-          <option value="bm25">BM25 (Lexical)</option>
-        </select>
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-[260px] flex-1">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7b7266]"
+            >
+              <circle cx="9" cy="9" r="6" />
+              <path d="M13.5 13.5L17 17" strokeLinecap="round" />
+            </svg>
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="e.g. What is the vehicle registration number or policy expiry date?"
+              className="h-11 w-full rounded-full border border-[#1f1b16]/12 bg-[#f7f4ee]/60 pl-10 pr-4 text-sm text-[#1f1b16] placeholder:text-[#7b7266] focus:border-[#0f5c54] focus:bg-white focus:outline-none"
+            />
+          </div>
 
-        <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
-          <input
-            type="checkbox"
-            checked={rerank}
-            onChange={(e) => setRerank(e.target.checked)}
-            className="rounded border-slate-300"
-          />
-          Rerank
-        </label>
+          <button
+            type="submit"
+            disabled={searchMutation.isPending}
+            className="inline-flex h-11 items-center rounded-full bg-[#0f5c54] px-6 text-sm font-medium text-white transition-colors hover:bg-[#0b4842] disabled:opacity-50"
+          >
+            {searchMutation.isPending ? "Searching..." : "Search"}
+          </button>
+        </div>
 
-        <button
-          type="submit"
-          disabled={searchMutation.isPending}
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-        >
-          {searchMutation.isPending ? "Searching..." : "Search"}
-        </button>
+        {/* Mode Pills & Refine Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-xs font-medium text-[#7b7266]">
+              Search style:
+            </span>
+            {MODE_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setRetrievalMode(opt.value)}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                  retrievalMode === opt.value
+                    ? "bg-[#162e26] text-white"
+                    : "bg-[#f7f4ee] text-[#5e554a] hover:bg-[#efe9df]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setRerank((prev) => !prev)}
+            aria-pressed={rerank}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+              rerank
+                ? "bg-[#e6f5ec] text-[#0f5c54]"
+                : "bg-[#f7f4ee] text-[#7b7266] hover:bg-[#efe9df]"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                rerank ? "bg-[#0f5c54]" : "bg-[#7b7266]"
+              }`}
+            />
+            Refine top matches
+          </button>
+        </div>
       </form>
 
       {searchError && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+        <div className="rounded-2xl border border-[#b94a48]/25 bg-[#fdf2f2] px-4 py-3 text-xs font-medium text-[#9b2c25]">
           {searchError}
         </div>
       )}
 
       {searchResult && (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <div className="space-y-4 border-t border-[#1f1b16]/8 pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7b7266]">
             <span>
-              Mode: <strong>{searchResult.retrieval_mode}</strong> · Candidates:{" "}
-              {searchResult.total_candidates} · Reranked:{" "}
-              <strong>{searchResult.reranked ? "Yes" : "No"}</strong>
-              {searchResult.rerank_note ? ` (${searchResult.rerank_note})` : ""}
+              {searchResult.results.length}{" "}
+              {searchResult.results.length === 1 ? "match" : "matches"} found
             </span>
             <span>{searchResult.duration_ms} ms</span>
           </div>
 
           {searchResult.results.length === 0 ? (
-            <p className="rounded-md border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-              No matching passages found. Make sure completed documents have been indexed.
-            </p>
+            <div className="rounded-2xl border border-dashed border-[#1f1b16]/20 bg-[#fdfbf7] p-6 text-center text-sm text-[#5e554a]">
+              No matching passages found. Make sure your claim PDFs have been uploaded and processed.
+            </div>
           ) : (
             <div className="space-y-3">
               {searchResult.results.map((item) => (
                 <div
                   key={item.chunk_id}
-                  className="rounded-md border border-slate-200 bg-slate-50 p-4 space-y-2"
+                  className="space-y-2.5 rounded-2xl border border-[#1f1b16]/10 bg-[#fdfbf7] p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Link
                         to={`/documents/${item.document_id}`}
-                        className="font-semibold text-slate-900 hover:underline"
+                        className="font-semibold text-[#0f5c54] hover:underline"
                       >
                         {item.original_filename}
                       </Link>
-                      <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[11px] text-slate-700">
+                      <span className="rounded-full bg-[#efe9df] px-2.5 py-0.5 text-[11px] font-medium text-[#162e26]">
                         {item.document_type.replace(/_/g, " ")}
                       </span>
-                      {item.page_start !== null && (
-                        <span className="text-slate-600">
-                          Page {item.page_start}
-                          {item.page_end && item.page_end !== item.page_start
-                            ? `–${item.page_end}`
-                            : ""}
-                        </span>
-                      )}
                     </div>
-                    <div className="font-mono text-[11px] text-slate-600 space-x-2">
-                      {item.dense_score !== null && (
-                        <span>dense={item.dense_score.toFixed(3)}</span>
-                      )}
-                      {item.bm25_score !== null && (
-                        <span>bm25={item.bm25_score.toFixed(3)}</span>
-                      )}
-                      {item.rrf_score !== null && (
-                        <span>rrf={item.rrf_score.toFixed(4)}</span>
-                      )}
-                      {item.rerank_score !== null && (
-                        <span>rerank={item.rerank_score.toFixed(3)}</span>
-                      )}
-                    </div>
+
+                    {item.page_start !== null && (
+                      <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#5e554a] border border-[#1f1b16]/10">
+                        Page {item.page_start}
+                        {item.page_end && item.page_end !== item.page_start
+                          ? `–${item.page_end}`
+                          : ""}
+                      </span>
+                    )}
                   </div>
 
                   {item.heading_context && (
-                    <p className="text-xs font-medium text-slate-700">
-                      Section: {item.heading_context}
+                    <p className="text-xs font-semibold text-[#162e26]">
+                      {item.heading_context}
                     </p>
                   )}
 
-                  <p className="whitespace-pre-wrap text-sm text-slate-800">
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#1f1b16]">
                     {item.retrieved_text}
                   </p>
                 </div>

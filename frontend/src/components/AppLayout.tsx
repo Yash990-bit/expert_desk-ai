@@ -202,7 +202,7 @@ export function AppLayout() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
+      <main className="animate-page-fade mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 print:max-w-none print:px-0 print:py-0">
         <Outlet />
       </main>
 

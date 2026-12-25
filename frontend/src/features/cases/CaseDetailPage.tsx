@@ -365,7 +365,7 @@ export function CaseDetailPage() {
 
       {/* Tab 1: Overview & Details */}
       {activeTab === "overview" && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div key="overview" className="animate-page-fade grid grid-cols-1 gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleSave}
             className="space-y-4 rounded-3xl border border-[#1f1b16]/10 bg-white p-6 sm:p-7 shadow-[0_8px_28px_rgba(31,27,22,0.04)] lg:col-span-8"
@@ -648,19 +648,25 @@ export function CaseDetailPage() {
 
       {/* Tab 2: Documents */}
       {activeTab === "documents" && (
-        <CaseDocumentsSection caseId={claimCase.id} canModify={Boolean(canModify)} />
+        <div key="documents" className="animate-page-fade">
+          <CaseDocumentsSection caseId={claimCase.id} canModify={Boolean(canModify)} />
+        </div>
       )}
 
       {/* Tab 3: Analysis & Checks */}
       {activeTab === "analysis" && (
-        <div className="space-y-6">
+        <div key="analysis" className="animate-page-fade space-y-6">
           <CaseWorkflowSection caseId={claimCase.id} />
           <CaseVerificationSection caseId={claimCase.id} />
         </div>
       )}
 
       {/* Tab 4: Policy Search */}
-      {activeTab === "search" && <CaseSearchSection caseId={claimCase.id} />}
+      {activeTab === "search" && (
+        <div key="search" className="animate-page-fade">
+          <CaseSearchSection caseId={claimCase.id} />
+        </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { extractApiError } from "../../services/api";
 import {
@@ -88,7 +88,10 @@ export function CaseVerificationSection({ caseId }: { caseId: string }) {
   const [resultsExpanded, setResultsExpanded] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
   const [animatingRunId, setAnimatingRunId] = useState<string | null>(null);
-  const [driveProgress, setDriveProgress] = useState<number>(1);
+  const [revealedCount, setRevealedCount] = useState<number>(0);
+  const roadContainerRef = useRef<HTMLDivElement | null>(null);
+  const roadFillRef = useRef<HTMLDivElement | null>(null);
+  const carRef = useRef<HTMLDivElement | null>(null);
 
   const latestQuery = useQuery({
     queryKey: ["case-verification", caseId],
@@ -111,10 +114,10 @@ export function CaseVerificationSection({ caseId }: { caseId: string }) {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduced) {
         setAnimatingRunId(null);
-        setDriveProgress(1);
+        setRevealedCount(createdRun.results.length);
       } else {
         setAnimatingRunId(createdRun.id);
-        setDriveProgress(0);
+        setRevealedCount(1);
       }
 
       await queryClient.invalidateQueries({ queryKey: ["case-verification", caseId] });
@@ -124,7 +127,6 @@ export function CaseVerificationSection({ caseId }: { caseId: string }) {
     },
     onError: (err) => {
       setAnimatingRunId(null);
-      setDriveProgress(1);
       setRunError(extractApiError(err, "Failed to run verification."));
     },
   });
@@ -135,24 +137,52 @@ export function CaseVerificationSection({ caseId }: { caseId: string }) {
 
   const history = latestQuery.data?.history ?? [];
 
-  // Smooth 60fps downward car drive across all 8 rules
+  // Butter-smooth 60fps downward car drive using direct DOM refs (zero React re-render jitter)
   useEffect(() => {
     if (!animatingRunId || !activeRun || activeRun.id !== animatingRunId) return;
-    if (activeRun.results.length === 0) return;
+    const total = activeRun.results.length;
+    if (total === 0) return;
 
-    const durationMs = 2200;
+    const durationMs = 2400;
     const startTime = performance.now();
     let rafId = 0;
+    let lastRevealed = 1;
 
     const tick = (now: number) => {
       const raw = Math.min(1, (now - startTime) / durationMs);
-      // Smooth ease-in-out curve
       const eased =
         raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
-      setDriveProgress(eased);
+      const pct = Math.max(2, Math.min(98, eased * 100));
+
+      if (roadFillRef.current) {
+        roadFillRef.current.style.height = `${pct}%`;
+      }
+      if (carRef.current) {
+        carRef.current.style.top = `calc(${pct}% - 22px)`;
+      }
+
+      const nextRevealed = Math.max(1, Math.ceil(eased * total));
+      if (nextRevealed !== lastRevealed) {
+        lastRevealed = nextRevealed;
+        setRevealedCount(nextRevealed);
+      }
+
+      const container = roadContainerRef.current;
+      if (container) {
+        const rect = container.getBoundingClientRect();
+        const carDocY = window.scrollY + rect.top + eased * rect.height;
+        const targetY = carDocY - window.innerHeight * 0.52;
+        if (targetY > window.scrollY) {
+          const smoothedY =
+            window.scrollY + (targetY - window.scrollY) * 0.16;
+          window.scrollTo(0, smoothedY);
+        }
+      }
+
       if (raw < 1) {
         rafId = window.requestAnimationFrame(tick);
       } else {
+        setRevealedCount(total);
         setAnimatingRunId(null);
       }
     };
@@ -166,12 +196,7 @@ export function CaseVerificationSection({ caseId }: { caseId: string }) {
   );
 
   const totalResults = activeRun?.results.length ?? 0;
-  const carProgressPct = isAnimatingDown
-    ? Math.round(driveProgress * 100)
-    : 100;
-  const revealedCount = isAnimatingDown
-    ? Math.max(1, Math.ceil(driveProgress * totalResults))
-    : totalResults;
+  const visibleRulesCount = isAnimatingDown ? revealedCount : totalResults;
 
   return (
     <section className="space-y-6 rounded-3xl border border-[#1f1b16]/10 bg-white p-6 sm:p-7 shadow-[0_8px_28px_rgba(31,27,22,0.04)]">
@@ -197,7 +222,6 @@ export function CaseVerificationSection({ caseId }: { caseId: string }) {
                     type="button"
                     onClick={() => {
                       setAnimatingRunId(null);
-                      setDriveProgress(1);
                       setSelectedRunId(h.id);
                       setResultsExpanded((prev) =>
                         (selectedRunId ?? activeRun?.id) === h.id ? !prev : true
@@ -313,26 +337,26 @@ export function CaseVerificationSection({ caseId }: { caseId: string }) {
           )}
 
           {/* Vertical Car Road + Progressive Rules List */}
-          <div className="relative pl-14">
+          <div ref={roadContainerRef} className="relative pl-14">
             {/* Vertical Road Track */}
             <div
               aria-hidden="true"
               className="absolute bottom-5 left-4 top-5 w-4 overflow-hidden rounded-full border border-[#1f1b16]/10 bg-[#efe9df]"
             >
               <div
+                ref={roadFillRef}
                 className="w-full rounded-full bg-[#0f5c54]"
-                style={{ height: `${carProgressPct}%` }}
+                style={{ height: isAnimatingDown ? "2%" : "100%" }}
               />
             </div>
 
             {/* Downward Driving Car — only shown while actively running */}
             {isAnimatingDown && (
               <div
+                ref={carRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-[10px] z-20"
-                style={{
-                  top: `calc(${Math.max(2, Math.min(97, carProgressPct))}% - 22px)`,
-                }}
+                className="pointer-events-none absolute left-[10px] z-20 will-change-[top]"
+                style={{ top: "calc(2% - 22px)" }}
               >
                 <DownwardCarIcon />
               </div>
@@ -340,18 +364,18 @@ export function CaseVerificationSection({ caseId }: { caseId: string }) {
 
             <div className="space-y-3">
               {activeRun.results.map((res, idx) => {
-                const isRevealed = !isAnimatingDown || idx < revealedCount;
-                const isCarHere = isAnimatingDown && idx === revealedCount - 1;
+                const isRevealed = !isAnimatingDown || idx < visibleRulesCount;
+                const isCarHere = isAnimatingDown && idx === visibleRulesCount - 1;
 
                 return (
                   <div
                     key={res.id}
-                    className={`relative space-y-2 rounded-2xl border p-4 transition-all duration-300 ${
+                    className={`relative space-y-2 rounded-2xl border p-4 transition-colors duration-300 ${
                       !isRevealed
-                        ? "translate-y-2 border-transparent bg-[#f7f4ee]/40 opacity-20"
+                        ? "border-transparent bg-[#f7f4ee]/40 opacity-20"
                         : isCarHere
-                          ? "translate-y-0 border-[#0f5c54]/45 bg-[#fdfbf7] shadow-[0_8px_24px_rgba(15,92,84,0.08)] opacity-100"
-                          : "translate-y-0 border-[#1f1b16]/10 bg-[#fdfbf7] opacity-100"
+                          ? "border-[#0f5c54]/45 bg-[#fdfbf7] shadow-[0_8px_24px_rgba(15,92,84,0.08)] opacity-100"
+                          : "border-[#1f1b16]/10 bg-[#fdfbf7] opacity-100"
                     }`}
                   >
                     {/* Checkpoint Dot on the Road */}
