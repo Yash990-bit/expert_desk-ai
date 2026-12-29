@@ -12,81 +12,63 @@ pinned: false
   <img src="frontend/public/logo.svg" alt="ExpertDesk AI Logo" width="84" />
 </p>
 
-<h1 align="center">ExpertDesk AI</h1>
+# 🚀 ExpertDesk AI
 
-<p align="center">
-  <strong>Explainable Motor Insurance Claims Processing &amp; Decision-Support Platform</strong>
-</p>
+**An explainable, human-in-the-loop motor insurance claims processing and decision-support platform built for claims teams and senior reviewers.**
 
-<p align="center">
-  <a href="https://expert-desk-ai.vercel.app/">Live App</a> •
-  <a href="https://whyash07-expert-desk-ai.hf.space/docs">API Docs</a> •
-  <a href="docs/architecture.md">Architecture</a> •
-  <a href="docs/security.md">Security</a>
-</p>
+🔗 **[Live Demo](https://expert-desk-ai.vercel.app/)** | 📘 **[Backend API Docs](https://whyash07-expert-desk-ai.hf.space/docs)**
+
+> **Decision-Support Boundary:** ExpertDesk AI never independently approves or rejects insurance claims. Final decisions always remain with authorized human reviewers.
 
 ---
 
-**ExpertDesk AI** helps motor insurance claims teams turn scattered PDF packets—policies, claim forms, repair estimates, invoices, and police reports—into structured fields, page-cited policy evidence, deterministic rule checks, and printable audit reports.
+## 🎯 The Problem & Solution
 
-> **Human-in-the-Loop Boundary:** ExpertDesk AI is strictly a decision-support system. It never independently approves or rejects insurance claims, determines legal entitlement, or authorizes payments—final decisions always remain with authorized human reviewers.
-
----
-
-## Key Capabilities
-
-- **Document Intelligence (Docling):** Parses uploaded motor claim PDFs into structured Pydantic-validated fields with exact page provenance.
-- **Hybrid Policy Search (Qdrant + BM25 + RRF + Reranker):** Combines semantic vector search (`BAAI/bge-small-en-v1.5`) with lexical BM25 matching and Cross-Encoder reranking to locate exact policy clauses and page numbers.
-- **8-Rule Deterministic Verification:** Evaluates policy validity, vehicle registration, incident dates, claimant identity, invoice-to-claim totals, duplicate guards, and required documents before any AI narrative is generated.
-- **Grounded Reports & Printable Audit View:** Generates structured verification reports backed by persisted evidence with JSON export and print-ready PDF output.
-- **LangGraph Review Checkpoints & RBAC:** Pauses workflows in PostgreSQL for `Senior Reviewer` / `Admin` sign-off with Argon2id + JWT role-based access control (`CLAIMS_PROCESSOR`, `SENIOR_REVIEWER`, `ADMIN`).
+* **The Problem:** Motor insurance claims arrive as scattered multi-page PDFs—policy schedules, claim forms, repair estimates, garage invoices, and police reports. Adjusters spend hours manually cross-checking vehicle numbers, policy dates, and billed amounts across tabs while risking missed clauses or unverified numbers.
+* **The Solution:** ExpertDesk AI brings all claim documents into one structured desk. It extracts fields with exact page provenance, searches policy clauses using hybrid retrieval, runs eight deterministic Python verification rules before any AI summary, and pauses for human reviewer sign-off with a printable audit report.
 
 ---
 
-## Live Deployment
+## ✨ Key Features
 
-| Component | Platform | Link |
-| :--- | :--- | :--- |
-| **Frontend** | Vercel | [expert-desk-ai.vercel.app](https://expert-desk-ai.vercel.app/) |
-| **Backend API** | Hugging Face Spaces | [whyash07-expert-desk-ai.hf.space](https://whyash07-expert-desk-ai.hf.space) |
-| **Database** | Neon PostgreSQL | Managed Serverless Postgres |
-| **Vector Search** | Qdrant Cloud | Managed Vector Collection |
+* **PDF Intelligence & Field Extraction:** Parses motor policies, claim forms, repair estimates, invoices, and police reports into validated schemas with page-level source provenance and CPU-resilient fallback parsing.
+* **Hybrid Policy & Claim Search:** Combines Qdrant dense vector search (`BAAI/bge-small-en-v1.5`), PostgreSQL BM25 lexical matching, Reciprocal Rank Fusion (RRF), and Cross-Encoder reranking to locate exact clauses and page numbers.
+* **8-Rule Deterministic Verification:** Automatically checks policy coverage dates, policy number consistency, vehicle registration match, accident dates, claimant identity, invoice-to-claim totals, duplicate guards, and required document completeness.
+* **Human-in-the-Loop Workflows & Printable Reports:** Persists LangGraph review checkpoints in Neon PostgreSQL with Argon2id + JWT role-based access control (`Claims Processor`, `Senior Reviewer`, `Admin`), JSON export, and single-page print/PDF audit reports.
 
 ---
 
-## Tech Stack
+## 🛠️ Tech Stack
 
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS, GSAP (ScrollTrigger), TanStack Query, React Router, Axios (`pnpm`)
-- **Backend:** Python 3, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL, Pytest
-- **AI & Retrieval:** Docling, Qdrant, BM25, Sentence Transformers, LangGraph, Ollama (`qwen2.5:3b-instruct`)
-- **Infrastructure:** Docker, Docker Compose
+* **Frontend:** React, TypeScript, Vite, Tailwind CSS, GSAP (ScrollTrigger), TanStack Query, React Router, Axios (`pnpm`)
+* **Backend:** Python 3, FastAPI, Pydantic, SQLAlchemy, Alembic, Pytest
+* **AI & Retrieval:** Docling, `pypdfium2`, Sentence Transformers, Qdrant, BM25, LangGraph, Ollama (`qwen2.5:3b-instruct`)
+* **Database & Deployment:** Neon PostgreSQL, Qdrant Cloud, Vercel (Frontend), Hugging Face Spaces (Backend)
 
 ---
 
-## Local Setup
+## 💻 Run Locally
 
-### 1. Environment Configuration
 ```bash
+# 1. Clone the repository
+git clone https://github.com/Yash990-bit/expert_desk-ai.git
+cd expert_desk-ai
+
+# 2. Configure environment variables
 cp .env.example .env
-```
 
-### 2. Infrastructure (PostgreSQL & Qdrant)
-```bash
+# 3. Start PostgreSQL & Qdrant
 docker compose up -d postgres qdrant
-```
 
-### 3. Backend
-```bash
+# 4. Run Backend (Terminal 1)
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 alembic upgrade head
 uvicorn app.main:app --reload --port 8001
-```
 
-### 4. Frontend
-```bash
+# 5. Run Frontend (Terminal 2)
 cd frontend
 pnpm install
 pnpm dev
@@ -94,10 +76,19 @@ pnpm dev
 
 ---
 
-## Documentation
+## 🔮 Future Scope
 
-- [Architecture Overview](docs/architecture.md)
-- [Database Design](docs/database.md)
-- [API Contracts](docs/api.md)
-- [Security Guidelines](docs/security.md)
-- [Evaluation Plan](docs/evaluation.md)
+* **OCR for Scanned & Handwritten Documents:** Enable OCR pipelines for scanned garage receipts, handwritten police FIRs, and mobile-captured policy copies.
+* **Vehicle Damage Photo Inspection:** Add multimodal vision checks to compare uploaded accident photos against repair estimate line items.
+* **Multi-Line Insurance Expansion:** Extend verification schemas and rule packs beyond motor claims to health, property, and commercial insurance workflows.
+* **Core Insurer & Webhook Integrations:** Connect directly with insurer policy administration systems, repair-network portals, and automated audit-log exports.
+
+---
+
+## 📚 Documentation
+
+* [Architecture Overview](docs/architecture.md)
+* [Database Design](docs/database.md)
+* [API Contracts](docs/api.md)
+* [Security Guidelines](docs/security.md)
+* [Evaluation Plan](docs/evaluation.md)
