@@ -1,13 +1,3 @@
----
-title: ExpertDesk AI
-emoji: 🛡️
-colorFrom: green
-colorTo: gray
-sdk: gradio
-app_file: app.py
-pinned: false
----
-
 <p align="center">
   <img src="frontend/public/logo.svg" alt="ExpertDesk AI Logo" width="84" />
 </p>
@@ -83,12 +73,3 @@ pnpm dev
 * **Multi-Line Insurance Expansion:** Extend verification schemas and rule packs beyond motor claims to health, property, and commercial insurance workflows.
 * **Core Insurer & Webhook Integrations:** Connect directly with insurer policy administration systems, repair-network portals, and automated audit-log exports.
 
----
-
-## 📚 Documentation
-
-* [Architecture Overview](docs/architecture.md)
-* [Database Design](docs/database.md)
-* [API Contracts](docs/api.md)
-* [Security Guidelines](docs/security.md)
-* [Evaluation Plan](docs/evaluation.md)
