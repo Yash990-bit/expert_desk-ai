@@ -559,3 +559,42 @@ def test_reverse_grounding_check_and_resolution_checklist(
     assert len(rep["resolution_checklist"]) == 2
     assert rep["resolution_checklist"][0]["rule_id"] == "R_POLICY_MATCH"
     assert rep["resolution_checklist"][1]["rule_id"] == "R_INVOICE_PRESENT"
+
+
+def test_duplicate_workflow_run_and_duplicate_review_blocked(
+    client: TestClient, db_session: Session
+) -> None:
+    owner, h_owner = _create_user_and_headers(
+        client, db_session, "wfdup_owner@example.com", UserRole.CLAIMS_PROCESSOR
+    )
+    reviewer, h_rev = _create_user_and_headers(
+        client, db_session, "wfdup_rev@example.com", UserRole.SENIOR_REVIEWER
+    )
+    case = _seed_consistent_case(db_session, owner, conflict=True)
+    case.assigned_to = reviewer.id
+    db_session.commit()
+
+    # First workflow run succeeds
+    r1 = client.post(f"/api/v1/cases/{case.id}/workflow/run", headers=h_owner)
+    assert r1.status_code == 201
+    wf_id = r1.json()["id"]
+
+    # Immediate duplicate workflow run is blocked with 409
+    r2 = client.post(f"/api/v1/cases/{case.id}/workflow/run", headers=h_owner)
+    assert r2.status_code == 409
+
+    # First human review succeeds
+    rev1 = client.post(
+        f"/api/v1/cases/{case.id}/workflow/{wf_id}/review",
+        headers=h_rev,
+        json={"review_status": "REVIEW_COMPLETED", "review_notes": "Checked."},
+    )
+    assert rev1.status_code == 201
+
+    # Duplicate review with same decision by same reviewer is blocked with 409
+    rev2 = client.post(
+        f"/api/v1/cases/{case.id}/workflow/{wf_id}/review",
+        headers=h_rev,
+        json={"review_status": "REVIEW_COMPLETED", "review_notes": "Checked again."},
+    )
+    assert rev2.status_code == 409

@@ -218,6 +218,7 @@ export function CaseDetailPage() {
         claimant_name: claimantName.trim(),
         vehicle_registration_number: vehicleReg.trim().toUpperCase(),
         accident_date: accidentDate,
+        version: claimCase?.version,
       }),
     onSuccess: async () => {
       setActionError(null);
@@ -279,7 +280,10 @@ export function CaseDetailPage() {
     claimCase.created_by === user?.id ||
     (user?.role === "SENIOR_REVIEWER" && claimCase.assigned_to === user?.id);
 
-  const allowedNext = NEXT_STATUS_OPTIONS[claimCase.status] || [];
+  const canComplete = user?.role === "ADMIN" || user?.role === "SENIOR_REVIEWER";
+  const allowedNext = (NEXT_STATUS_OPTIONS[claimCase.status] || []).filter(
+    (s) => s !== "COMPLETED" || canComplete
+  );
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();

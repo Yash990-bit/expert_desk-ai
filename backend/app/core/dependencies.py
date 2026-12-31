@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import decode_access_token
-from app.models.user import User, UserRole
+from app.models.user import RevokedToken, User, UserRole
 from app.repositories import user_repository
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -31,10 +31,18 @@ def get_current_user(
     try:
         payload = decode_access_token(credentials.credentials)
         user_id = uuid.UUID(str(payload["sub"]))
-    except (jwt.PyJWTError, ValueError):
+    except (jwt.PyJWTError, ValueError) as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired authentication token.",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc
+
+    jti = payload.get("jti")
+    if jti and db.get(RevokedToken, str(jti)) is not None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication token has been revoked.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 

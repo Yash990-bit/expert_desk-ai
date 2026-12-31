@@ -187,3 +187,79 @@ def test_missing_invalid_and_expired_tokens_rejected(
         ).status_code
         == 401
     )
+
+
+def test_login_rate_limiting_blocks_after_repeated_failures(
+    client: TestClient,
+) -> None:
+    client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Rate Limit User",
+            "email": "ratelimit@example.com",
+            "password": "StrongPassword123",
+        },
+    )
+
+    for _ in range(5):
+        resp = client.post(
+            "/api/v1/auth/login",
+            json={"email": "ratelimit@example.com", "password": "WrongPassword123"},
+        )
+        assert resp.status_code == 401
+
+    # 6th attempt must be blocked with 429 even with valid password
+    blocked = client.post(
+        "/api/v1/auth/login",
+        json={"email": "ratelimit@example.com", "password": "StrongPassword123"},
+    )
+    assert blocked.status_code == 429
+    assert "Retry-After" in blocked.headers
+
+
+def test_logout_revokes_token_immediately(client: TestClient) -> None:
+    client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Logout User",
+            "email": "logout@example.com",
+            "password": "StrongPassword123",
+        },
+    )
+    login_resp = client.post(
+        "/api/v1/auth/login",
+        json={"email": "logout@example.com", "password": "StrongPassword123"},
+    )
+    token = login_resp.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Token works before logout
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 200
+
+    # Logout revokes the token server-side
+    logout_resp = client.post("/api/v1/auth/logout", headers=headers)
+    assert logout_resp.status_code == 200
+
+    # Old token is immediately rejected
+    after_logout = client.get("/api/v1/auth/me", headers=headers)
+    assert after_logout.status_code == 401
+
+
+def test_demo_login_creates_and_authenticates_demo_roles(
+    client: TestClient,
+) -> None:
+    proc_resp = client.post(
+        "/api/v1/auth/demo",
+        json={"role": "CLAIMS_PROCESSOR"},
+    )
+    assert proc_resp.status_code == 200
+    assert proc_resp.json()["user"]["role"] == "CLAIMS_PROCESSOR"
+    assert proc_resp.json()["access_token"]
+
+    rev_resp = client.post(
+        "/api/v1/auth/demo",
+        json={"role": "SENIOR_REVIEWER"},
+    )
+    assert rev_resp.status_code == 200
+    assert rev_resp.json()["user"]["role"] == "SENIOR_REVIEWER"
+    assert rev_resp.json()["access_token"]

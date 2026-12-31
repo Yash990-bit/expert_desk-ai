@@ -1,12 +1,14 @@
 """Authentication API routes."""
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, status
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import get_current_user
+from app.core.dependencies import bearer_scheme, get_current_user
 from app.models.user import User
 from app.schemas.auth import (
+    DemoLoginRequest,
     LoginRequest,
     LogoutResponse,
     RegisterRequest,
@@ -39,11 +41,26 @@ def register(
     summary="Authenticate and issue a JWT access token",
 )
 def login(
+    request: Request,
     payload: LoginRequest,
     db: Session = Depends(get_db),
 ) -> TokenResponse:
     """Authenticate with email and password."""
-    return auth_service.authenticate_user(db, payload)
+    client_ip = request.client.host if request.client else "unknown"
+    return auth_service.authenticate_user(db, payload, client_ip=client_ip)
+
+
+@router.post(
+    "/demo",
+    response_model=TokenResponse,
+    summary="One-click demo workspace login for evaluation",
+)
+def demo_login(
+    payload: DemoLoginRequest | None = None,
+    db: Session = Depends(get_db),
+) -> TokenResponse:
+    """Sign in with a provisioned demo Claims Processor or Senior Reviewer account."""
+    return auth_service.demo_login(db, payload or DemoLoginRequest())
 
 
 @router.get(
@@ -59,10 +76,16 @@ def get_me(current_user: User = Depends(get_current_user)) -> UserResponse:
 @router.post(
     "/logout",
     response_model=LogoutResponse,
-    summary="Stateless logout acknowledgement",
+    summary="Revoke the current access token and end session",
 )
-def logout(current_user: User = Depends(get_current_user)) -> LogoutResponse:
-    """Acknowledge logout. Clients must discard their JWT access token."""
+def logout(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> LogoutResponse:
+    """Revoke the active JWT access token server-side and end the session."""
+    if credentials is not None:
+        auth_service.revoke_access_token(db, credentials.credentials, current_user.id)
     return LogoutResponse(
-        message="Logged out. Discard the client access token to complete sign-out."
+        message="Logged out successfully. Access token has been revoked."
     )

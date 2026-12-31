@@ -10,7 +10,7 @@ BACKEND_DIR = ROOT_DIR / "backend"
 
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
 os.environ.setdefault("HF_HOME", "/tmp/huggingface")
-os.environ.setdefault("DOCUMENT_STORAGE_DIR", "/tmp/expertdesk/documents")
+os.environ.setdefault("DOCUMENT_STORAGE_DIR", "./storage/documents")
 Path(os.environ["HF_HOME"]).mkdir(parents=True, exist_ok=True)
 Path(os.environ["DOCUMENT_STORAGE_DIR"]).mkdir(parents=True, exist_ok=True)
 

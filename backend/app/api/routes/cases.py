@@ -3,7 +3,7 @@
 import uuid
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, Header, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -50,11 +50,16 @@ def get_dashboard(
 )
 def create_case(
     payload: CaseCreateRequest,
+    response: Response,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> CaseResponse:
     """Create a new claim case assigned to the authenticated creator."""
-    case = case_service.create_case(db, current_user, payload)
+    case = case_service.create_case(
+        db, current_user, payload, idempotency_key=idempotency_key
+    )
+    response.headers["ETag"] = f'"{case.version}"'
     return CaseResponse.model_validate(case)
 
 
@@ -66,6 +71,7 @@ def create_case(
 def list_cases(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=100),
+    cursor: str | None = Query(default=None, max_length=256),
     search: str | None = Query(default=None, max_length=100),
     status_filter: CaseStatus | None = Query(default=None, alias="status"),
     claim_type: ClaimType | None = Query(default=None),
@@ -74,7 +80,7 @@ def list_cases(
     db: Session = Depends(get_db),
 ) -> CaseListResponse:
     """List cases authorized for the current user."""
-    items, total, total_pages = case_repository.list_cases(
+    items, total, total_pages, next_cursor, has_more = case_repository.list_cases(
         db,
         user=current_user,
         search=search,
@@ -83,6 +89,7 @@ def list_cases(
         sort_order=sort_order,
         page=page,
         page_size=page_size,
+        cursor=cursor,
     )
     return CaseListResponse(
         items=[CaseResponse.model_validate(c) for c in items],
@@ -90,6 +97,8 @@ def list_cases(
         page=page,
         page_size=page_size,
         total_pages=total_pages,
+        next_cursor=next_cursor,
+        has_more=has_more,
     )
 
 
@@ -100,11 +109,13 @@ def list_cases(
 )
 def get_case(
     case_id: uuid.UUID,
+    response: Response,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> CaseResponse:
     """Return case details if authorized; 404 otherwise."""
     case = case_service.get_authorized_case(db, current_user, case_id)
+    response.headers["ETag"] = f'"{case.version}"'
     return CaseResponse.model_validate(case)
 
 
@@ -116,11 +127,16 @@ def get_case(
 def update_case(
     case_id: uuid.UUID,
     payload: CaseUpdateRequest,
+    response: Response,
+    if_match: str | None = Header(default=None, alias="If-Match"),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> CaseResponse:
     """Update case metadata if authorized."""
-    case = case_service.update_case(db, current_user, case_id, payload)
+    case = case_service.update_case(
+        db, current_user, case_id, payload, if_match=if_match
+    )
+    response.headers["ETag"] = f'"{case.version}"'
     return CaseResponse.model_validate(case)
 
 

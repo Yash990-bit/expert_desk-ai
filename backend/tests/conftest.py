@@ -12,6 +12,7 @@ from sqlalchemy.pool import StaticPool
 import app.models  # noqa: F401
 from app.core.config import get_settings
 from app.core.database import Base, get_db
+from app.core.rate_limiter import login_rate_limiter
 from app.main import app
 from app.services import document_service
 
@@ -25,6 +26,7 @@ def db_session(
     storage_dir.mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("DOCUMENT_STORAGE_DIR", str(storage_dir))
     get_settings.cache_clear()
+    login_rate_limiter.clear_all()
 
     engine = create_engine(
         "sqlite:///:memory:",
@@ -42,6 +44,7 @@ def db_session(
         session.close()
         Base.metadata.drop_all(bind=engine)
         get_settings.cache_clear()
+        login_rate_limiter.clear_all()
 
 
 @pytest.fixture()

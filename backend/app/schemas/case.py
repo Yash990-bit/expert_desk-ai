@@ -63,12 +63,13 @@ class CaseUpdateRequest(BaseModel):
     claimant_name: str | None = Field(default=None, min_length=2, max_length=150)
     accident_date: date | None = None
     assigned_to: uuid.UUID | None = None
+    version: int | None = Field(default=None, ge=1)
 
     @field_validator("title", "claimant_name")
     @classmethod
-    def strip_optional_text(cls, value: str | None) -> str | None:
+    def strip_optional_text(cls, value: str | None) -> str:
         if value is None:
-            return None
+            raise ValueError("Field cannot be null.")
         cleaned = value.strip()
         if not cleaned:
             raise ValueError("Field cannot be blank.")
@@ -76,9 +77,9 @@ class CaseUpdateRequest(BaseModel):
 
     @field_validator("vehicle_registration_number")
     @classmethod
-    def normalize_optional_registration(cls, value: str | None) -> str | None:
+    def normalize_optional_registration(cls, value: str | None) -> str:
         if value is None:
-            return None
+            raise ValueError("Vehicle registration number cannot be null.")
         cleaned = value.strip().upper()
         if len(cleaned) < 2:
             raise ValueError("Vehicle registration number is too short.")
@@ -86,8 +87,10 @@ class CaseUpdateRequest(BaseModel):
 
     @field_validator("accident_date")
     @classmethod
-    def validate_optional_accident_date(cls, value: date | None) -> date | None:
-        if value is not None and value > date.today():
+    def validate_optional_accident_date(cls, value: date | None) -> date:
+        if value is None:
+            raise ValueError("Accident date cannot be null.")
+        if value > date.today():
             raise ValueError("Accident date cannot be in the future.")
         return value
 
@@ -112,6 +115,7 @@ class CaseResponse(BaseModel):
     claimant_name: str
     accident_date: date
     status: CaseStatus
+    version: int = 1
     created_by: uuid.UUID
     assigned_to: uuid.UUID | None
     creator: CaseUserSummary | None = None
@@ -121,13 +125,15 @@ class CaseResponse(BaseModel):
 
 
 class CaseListResponse(BaseModel):
-    """Paginated list of cases."""
+    """Paginated list of cases supporting both offset and keyset cursor pagination."""
 
     items: list[CaseResponse]
     total: int
     page: int
     page_size: int
     total_pages: int
+    next_cursor: str | None = None
+    has_more: bool = False
 
 
 class CaseDashboardSummary(BaseModel):

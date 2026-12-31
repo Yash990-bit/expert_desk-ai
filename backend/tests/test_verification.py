@@ -424,7 +424,7 @@ def test_audit_cross_case_run_isolation_and_partial_db_failure_rollback(
     )
 
     # Simulate partial DB failure during result persistence -> run marked FAILED, 0 partial results
-    from app.models.verification import VerificationResult, VerificationRun
+    from app.models.verification import VerificationResult
 
     orig_add = Session.add
 

@@ -11,7 +11,6 @@ from app.core.security import hash_password
 from app.models.case import Case, CaseStatus, ClaimType
 from app.models.document import (
     Document,
-    DocumentIndexingStatus,
     DocumentProcessingStatus,
     DocumentType,
 )

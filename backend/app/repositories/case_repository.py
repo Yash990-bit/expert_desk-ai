@@ -1,11 +1,14 @@
 """Database operations for Case entities."""
 
+import base64
+import json
 import math
 import secrets
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Select, func, or_, select
+from fastapi import HTTPException, status
+from sqlalchemy import Select, and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.case import Case, CaseStatus, ClaimType
@@ -52,6 +55,27 @@ def get_by_id(db: Session, case_id: uuid.UUID) -> Case | None:
     return db.execute(stmt).scalar_one_or_none()
 
 
+def encode_case_cursor(created_at: datetime, case_id: uuid.UUID) -> str:
+    """Encode keyset pagination cursor as URL-safe base64."""
+    payload = json.dumps({"ts": created_at.isoformat(), "id": str(case_id)})
+    return base64.urlsafe_b64encode(payload.encode("utf-8")).decode("ascii")
+
+
+def decode_case_cursor(cursor: str) -> tuple[datetime, uuid.UUID]:
+    """Decode keyset pagination cursor; raise 400 on malformed cursor."""
+    try:
+        raw = base64.urlsafe_b64decode(cursor.encode("ascii")).decode("utf-8")
+        data = json.loads(raw)
+        ts = datetime.fromisoformat(str(data["ts"]))
+        cid = uuid.UUID(str(data["id"]))
+        return ts, cid
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid pagination cursor.",
+        ) from exc
+
+
 def list_cases(
     db: Session,
     *,
@@ -62,8 +86,9 @@ def list_cases(
     sort_order: str = "desc",
     page: int = 1,
     page_size: int = 10,
-) -> tuple[list[Case], int, int]:
-    """List authorized cases with filtering, search, sorting, and pagination."""
+    cursor: str | None = None,
+) -> tuple[list[Case], int, int, str | None, bool]:
+    """List authorized cases with filtering, search, sorting, and offset/cursor pagination."""
     base_stmt = select(Case).where(Case.is_deleted.is_(False))
     base_stmt = _apply_access_filter(base_stmt, user)
 
@@ -85,13 +110,39 @@ def list_cases(
     count_stmt = select(func.count()).select_from(base_stmt.subquery())
     total = int(db.execute(count_stmt).scalar_one())
 
-    order_col = Case.created_at.asc() if sort_order == "asc" else Case.created_at.desc()
-    offset = (page - 1) * page_size
-    items_stmt = base_stmt.order_by(order_col).offset(offset).limit(page_size)
-    items = list(db.execute(items_stmt).scalars().all())
+    if sort_order == "asc":
+        order_cols = (Case.created_at.asc(), Case.id.asc())
+    else:
+        order_cols = (Case.created_at.desc(), Case.id.desc())
+
+    if cursor is not None:
+        cur_ts, cur_id = decode_case_cursor(cursor)
+        if sort_order == "asc":
+            cursor_filter = or_(
+                Case.created_at > cur_ts,
+                and_(Case.created_at == cur_ts, Case.id > cur_id),
+            )
+        else:
+            cursor_filter = or_(
+                Case.created_at < cur_ts,
+                and_(Case.created_at == cur_ts, Case.id < cur_id),
+            )
+        items_stmt = base_stmt.where(cursor_filter).order_by(*order_cols).limit(page_size + 1)
+    else:
+        offset = (page - 1) * page_size
+        items_stmt = base_stmt.order_by(*order_cols).offset(offset).limit(page_size + 1)
+
+    fetched = list(db.execute(items_stmt).scalars().all())
+    has_more = len(fetched) > page_size
+    items = fetched[:page_size]
+    next_cursor = (
+        encode_case_cursor(items[-1].created_at, items[-1].id)
+        if has_more and items
+        else None
+    )
 
     total_pages = max(1, math.ceil(total / page_size)) if total > 0 else 1
-    return items, total, total_pages
+    return items, total, total_pages, next_cursor, has_more
 
 
 def get_dashboard_summary(

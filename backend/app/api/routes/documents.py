@@ -7,6 +7,7 @@ from fastapi import (
     BackgroundTasks,
     Depends,
     File,
+    HTTPException,
     Query,
     Response,
     UploadFile,
@@ -164,7 +165,16 @@ def download_document(
     """Stream the stored PDF bytes for an authorized user."""
     doc = document_service.get_authorized_document(db, current_user, document_id)
     storage = get_document_storage()
-    content = storage.read(doc.storage_key)
+    try:
+        content = storage.read(doc.storage_key)
+    except FileNotFoundError as exc:
+        if not doc.file_content:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Document file content is unavailable.",
+            ) from exc
+        storage.save(doc.storage_key, doc.file_content)
+        content = doc.file_content
     safe_download_name = doc.original_filename.replace('"', "")
     return Response(
         content=content,

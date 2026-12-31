@@ -1,5 +1,6 @@
 """Password hashing (Argon2) and JWT token utilities."""
 
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -40,6 +41,7 @@ def create_access_token(
         "sub": subject,
         "role": role,
         "type": "access",
+        "jti": str(uuid.uuid4()),
         "iat": now,
         "exp": expire,
     }
