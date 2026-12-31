@@ -28,6 +28,7 @@ export interface ClaimCase {
   claimant_name: string;
   accident_date: string;
   status: CaseStatus;
+  version: number;
   created_by: string;
   assigned_to: string | null;
   creator: CaseUserSummary | null;
@@ -52,6 +53,7 @@ export interface CaseUpdateRequest {
   claimant_name?: string;
   accident_date?: string;
   assigned_to?: string | null;
+  version?: number;
 }
 
 export interface CaseListResponse {

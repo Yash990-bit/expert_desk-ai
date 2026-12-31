@@ -8,6 +8,8 @@
 
 🔗 **[Live Demo](https://expert-desk-ai.vercel.app/)** | 📘 **[Backend API Docs](https://whyash07-expert-desk-ai.hf.space/docs)**
 
+> **Quick Demo Login:** Open the [Live Demo](https://expert-desk-ai.vercel.app/) and click **Sign in** → **Demo Processor** (`demo.processor@expertdesk.ai`) or **Demo Reviewer** (`demo.reviewer@expertdesk.ai`) for 1-click workspace access (or call `POST /api/v1/auth/demo`).
+
 > **Decision-Support Boundary:** ExpertDesk AI never independently approves or rejects insurance claims. Final decisions always remain with authorized human reviewers.
 
 ---

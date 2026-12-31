@@ -20,7 +20,7 @@ export function AuthModal({
   redirectTo = "/dashboard",
   onClose,
 }: AuthModalProps) {
-  const { login, register } = useAuth();
+  const { login, demoLogin, register } = useAuth();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<AuthModalMode>(initialMode);
@@ -128,17 +128,16 @@ export function AuthModal({
     }
   };
 
-  const handleDevDemoLogin = async () => {
-    if (!import.meta.env.DEV) return;
+  const handleDemoLogin = async (role: "CLAIMS_PROCESSOR" | "SENIOR_REVIEWER") => {
     setError(null);
     setNotice(null);
     setIsSubmitting(true);
     try {
-      await login({ email: "e2e_admin@example.com", password: "AdminPassword123!" });
+      await demoLogin(role);
       onClose();
       navigate(redirectTo || "/dashboard", { replace: true });
     } catch (err) {
-      setError(extractApiError(err, "Demo login failed. Ensure local backend is running."));
+      setError(extractApiError(err, "Demo sign-in failed. Please try again."));
     } finally {
       setIsSubmitting(false);
     }
@@ -263,16 +262,29 @@ export function AuthModal({
               {isSubmitting ? "Signing in..." : "Sign In"}
             </button>
 
-            {import.meta.env.DEV && (
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={handleDevDemoLogin}
-                className="flex h-9 w-full items-center justify-center rounded-lg border border-[#1f1b16]/15 bg-[#f7f4ee] px-4 text-xs font-medium text-[#5e554a] hover:bg-[#efe9df] hover:text-[#1f1b16] disabled:opacity-50"
-              >
-                1-Click Demo Sign-In (Dev Only)
-              </button>
-            )}
+            <div className="space-y-2 border-t border-[#1f1b16]/10 pt-3">
+              <p className="text-center text-xs font-medium text-[#5e554a]">
+                Quick Demo Workspace (1-click sign in)
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => void handleDemoLogin("CLAIMS_PROCESSOR")}
+                  className="rounded-lg border border-[#1f1b16]/15 bg-white px-2.5 py-2 text-xs font-medium text-[#162e26] transition-colors hover:bg-[#f2ede3] disabled:opacity-50"
+                >
+                  Demo Processor
+                </button>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => void handleDemoLogin("SENIOR_REVIEWER")}
+                  className="rounded-lg border border-[#0f5c54]/25 bg-[#f2f7f5] px-2.5 py-2 text-xs font-medium text-[#0f5c54] transition-colors hover:bg-[#e5f0ec] disabled:opacity-50"
+                >
+                  Demo Reviewer
+                </button>
+              </div>
+            </div>
           </form>
         ) : (
           <form onSubmit={handleRegister} className="mt-5 space-y-3.5">

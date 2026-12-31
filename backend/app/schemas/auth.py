@@ -1,5 +1,7 @@
 """Pydantic schemas for authentication endpoints."""
 
+from typing import Literal
+
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from app.schemas.user import UserResponse, validate_password_complexity
@@ -41,6 +43,12 @@ class LoginRequest(BaseModel):
     @classmethod
     def normalize_email(cls, value: EmailStr) -> str:
         return str(value).strip().lower()
+
+
+class DemoLoginRequest(BaseModel):
+    """One-click demo workspace sign-in (restricted to non-admin demo roles)."""
+
+    role: Literal["CLAIMS_PROCESSOR", "SENIOR_REVIEWER"] = "CLAIMS_PROCESSOR"
 
 
 class TokenResponse(BaseModel):

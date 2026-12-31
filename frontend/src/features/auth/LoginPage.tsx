@@ -6,7 +6,7 @@ import { PasswordInput } from "../../components/PasswordInput";
 import { useAuth } from "./AuthContext";
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, demoLogin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from =
@@ -33,6 +33,19 @@ export function LoginPage() {
       navigate(from, { replace: true });
     } catch (err) {
       setError(extractApiError(err, "Unable to sign in. Please check your credentials."));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDemoLogin = async (role: "CLAIMS_PROCESSOR" | "SENIOR_REVIEWER") => {
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      await demoLogin(role);
+      navigate(from, { replace: true });
+    } catch (err) {
+      setError(extractApiError(err, "Unable to start demo session."));
     } finally {
       setIsSubmitting(false);
     }
@@ -169,6 +182,30 @@ export function LoginPage() {
               {isSubmitting ? "Signing in..." : "Sign in"}
             </button>
           </form>
+
+          <div className="space-y-2 border-t border-[#1f1b16]/10 pt-4">
+            <p className="text-center text-xs font-medium text-[#5e554a]">
+              Quick Demo Workspace (1-click sign in)
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => void handleDemoLogin("CLAIMS_PROCESSOR")}
+                className="rounded-lg border border-[#1f1b16]/15 bg-white px-2.5 py-2 text-xs font-medium text-[#162e26] transition-colors hover:bg-[#f2ede3] disabled:opacity-50"
+              >
+                Demo Processor
+              </button>
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => void handleDemoLogin("SENIOR_REVIEWER")}
+                className="rounded-lg border border-[#0f5c54]/25 bg-[#f2f7f5] px-2.5 py-2 text-xs font-medium text-[#0f5c54] transition-colors hover:bg-[#e5f0ec] disabled:opacity-50"
+              >
+                Demo Reviewer
+              </button>
+            </div>
+          </div>
 
           <p className="text-center text-sm text-[#5e554a]">
             Need an employee account?{" "}

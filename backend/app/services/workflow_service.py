@@ -2,7 +2,7 @@
 
 import logging
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session, selectinload
 from app.models.user import User, UserRole
 from app.models.workflow import (
     WorkflowEvent,
-    WorkflowReport,
     WorkflowReview,
     WorkflowRun,
     WorkflowStatus,
@@ -31,6 +30,33 @@ def start_workflow(
 ) -> WorkflowRun:
     """Create and execute a LangGraph workflow for an authorized case."""
     claim_case = case_service.get_authorized_case(db, user, case_id)
+
+    active_run = db.execute(
+        select(WorkflowRun).where(
+            WorkflowRun.case_id == claim_case.id,
+            WorkflowRun.status.in_([WorkflowStatus.PENDING, WorkflowStatus.RUNNING]),
+        )
+    ).scalar_one_or_none()
+    if active_run is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A workflow run is already in progress for this case.",
+        )
+
+    recent_cutoff = datetime.now(timezone.utc) - timedelta(seconds=10)
+    recent_run = db.execute(
+        select(WorkflowRun).where(
+            WorkflowRun.case_id == claim_case.id,
+            WorkflowRun.initiated_by == user.id,
+            WorkflowRun.status.notin_([WorkflowStatus.CANCELLED, WorkflowStatus.FAILED]),
+            WorkflowRun.created_at >= recent_cutoff,
+        )
+    ).scalar_one_or_none()
+    if recent_run is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A workflow run was just submitted for this case. Please wait or review the existing run.",
+        )
 
     run = WorkflowRun(
         case_id=claim_case.id,
@@ -161,6 +187,19 @@ def submit_human_review(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Workflow in status '{run.status.value}' cannot accept a review.",
+        )
+
+    existing_review = db.execute(
+        select(WorkflowReview).where(
+            WorkflowReview.workflow_run_id == run.id,
+            WorkflowReview.reviewer_id == reviewer.id,
+            WorkflowReview.review_status == payload.review_status,
+        )
+    ).scalar_one_or_none()
+    if existing_review is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Duplicate review submission: you have already recorded this review decision for this workflow run.",
         )
 
     review = WorkflowReview(

@@ -383,3 +383,35 @@ def test_processing_failure_sets_failed_status(
     assert st_resp.status_code == 200
     assert st_resp.json()["processing_status"] == "FAILED"
     assert "Simulated Docling failure" in st_resp.json()["processing_error"]
+
+
+def test_download_restores_from_db_if_local_file_wiped(
+    client: TestClient, db_session: Session
+) -> None:
+    from app.models.document import Document
+    from app.services.storage_service import get_document_storage
+
+    headers, case_id = _create_user_and_case(client, db_session, "persist@example.com")
+    pdf_bytes = _make_pdf_bytes([["Motor Insurance Policy", "Policy Number: POL-777"]])
+
+    up_resp = client.post(
+        f"/api/v1/cases/{case_id}/documents",
+        headers=headers,
+        files={"file": ("policy.pdf", io.BytesIO(pdf_bytes), "application/pdf")},
+    )
+    assert up_resp.status_code == 201
+    doc_id = up_resp.json()["id"]
+    doc_row = db_session.get(Document, uuid.UUID(doc_id))
+    assert doc_row is not None
+    storage_key = doc_row.storage_key
+
+    # Simulate container restart wiping local filesystem
+    storage = get_document_storage()
+    storage.delete(storage_key)
+    assert not storage.exists(storage_key)
+
+    # Download must transparently restore from DB file_content and succeed
+    dl_resp = client.get(f"/api/v1/documents/{doc_id}/download", headers=headers)
+    assert dl_resp.status_code == 200
+    assert dl_resp.content == pdf_bytes
+    assert storage.exists(storage_key)

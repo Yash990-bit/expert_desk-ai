@@ -9,7 +9,7 @@ import {
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { configureApiAuth } from "../../services/api";
-import { loginApi, logoutApi, registerApi } from "../../services/authApi";
+import { demoLoginApi, loginApi, logoutApi, registerApi } from "../../services/authApi";
 import type { LoginRequest, RegisterRequest, User } from "../../types/auth";
 
 interface AuthContextValue {
@@ -17,6 +17,7 @@ interface AuthContextValue {
   token: string | null;
   isAuthenticated: boolean;
   login: (payload: LoginRequest) => Promise<User>;
+  demoLogin: (role?: "CLAIMS_PROCESSOR" | "SENIOR_REVIEWER") => Promise<User>;
   register: (payload: RegisterRequest) => Promise<User>;
   logout: () => Promise<void>;
 }
@@ -38,10 +39,10 @@ function readStoredSession(): { token: string | null; user: User | null } {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const initialSession = useRef(readStoredSession());
-  const [user, setUser] = useState<User | null>(initialSession.current.user);
-  const [token, setToken] = useState<string | null>(initialSession.current.token);
-  const tokenRef = useRef<string | null>(initialSession.current.token);
+  const [initialSession] = useState(readStoredSession);
+  const [user, setUser] = useState<User | null>(initialSession.user);
+  const [token, setToken] = useState<string | null>(initialSession.token);
+  const tokenRef = useRef<string | null>(initialSession.token);
   const queryClient = useQueryClient();
 
   const clearSession = useCallback(() => {
@@ -75,6 +76,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.user;
   }, []);
 
+  const demoLogin = useCallback(
+    async (
+      role: "CLAIMS_PROCESSOR" | "SENIOR_REVIEWER" = "CLAIMS_PROCESSOR"
+    ): Promise<User> => {
+      const res = await demoLoginApi(role);
+      tokenRef.current = res.access_token;
+      setToken(res.access_token);
+      setUser(res.user);
+      try {
+        sessionStorage.setItem(TOKEN_STORAGE_KEY, res.access_token);
+        sessionStorage.setItem(USER_STORAGE_KEY, JSON.stringify(res.user));
+      } catch {
+        // ignore storage errors
+      }
+      return res.user;
+    },
+    []
+  );
+
   const register = useCallback(async (payload: RegisterRequest): Promise<User> => {
     return registerApi(payload);
   }, []);
@@ -98,6 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token,
         isAuthenticated: Boolean(user && token),
         login,
+        demoLogin,
         register,
         logout,
       }}

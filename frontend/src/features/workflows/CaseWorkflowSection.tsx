@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { extractApiError } from "../../services/api";
@@ -52,7 +52,10 @@ export function CaseWorkflowSection({ caseId }: CaseWorkflowSectionProps) {
     queryFn: () => listWorkflowsApi(caseId),
   });
 
-  const workflows = workflowsQuery.data ?? [];
+  const workflows = useMemo(
+    () => workflowsQuery.data ?? [],
+    [workflowsQuery.data]
+  );
 
   useEffect(() => {
     if (workflows.length === 0) {

@@ -50,6 +50,7 @@ async def upload_case_document(
             file_extension=validated.file_extension,
             file_size_bytes=validated.file_size_bytes,
             sha256_hash=validated.sha256_hash,
+            file_content=validated.content,
             document_type=DocumentType.UNKNOWN,
             processing_status=DocumentProcessingStatus.QUEUED,
         )
@@ -78,7 +79,13 @@ def process_document_pipeline(
         doc.processing_error = None
         document_repository.save(session, doc)
 
-        pdf_path = store.resolve_path(doc.storage_key)
+        try:
+            pdf_path = store.resolve_path(doc.storage_key)
+        except FileNotFoundError:
+            if not doc.file_content:
+                raise
+            store.save(doc.storage_key, doc.file_content)
+            pdf_path = store.resolve_path(doc.storage_key)
         parsed = parse_pdf_with_docling(pdf_path, str(doc.id))
 
         doc.page_count = parsed["page_count"]

@@ -104,11 +104,11 @@ async def validate_pdf_upload(upload: UploadFile) -> ValidatedUpload:
         pdf_doc.close()
         if page_count < 1:
             raise ValueError("PDF has no pages.")
-    except Exception:
+    except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Malformed or unreadable PDF document.",
-        )
+        ) from exc
 
     sha256_hash = hashlib.sha256(content).hexdigest()
 

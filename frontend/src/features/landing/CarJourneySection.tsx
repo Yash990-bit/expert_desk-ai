@@ -408,7 +408,7 @@ export function CarJourneySection({ onExplore }: CarJourneySectionProps) {
                 setOverviewMode(false);
                 return;
               }
-              let idx = 0;
+              let idx: number;
               if (driveProgress >= 0.90) idx = 4;
               else if (driveProgress >= 0.70) idx = 3;
               else if (driveProgress >= 0.49) idx = 2;

@@ -8,7 +8,7 @@ from app.models.document import (
     DocumentType,
 )
 from app.models.document_chunk import DocumentChunk
-from app.models.user import User, UserRole
+from app.models.user import RevokedToken, User, UserRole
 from app.models.verification import (
     RuleSeverity,
     VerificationEvidence,
@@ -29,6 +29,7 @@ from app.models.workflow import (
 __all__ = [
     "User",
     "UserRole",
+    "RevokedToken",
     "Case",
     "CaseStatus",
     "ClaimType",
